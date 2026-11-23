@@ -1438,6 +1438,55 @@ SOLUTIONS["RIGGING"] = () => {
   }
   Bot.walkTo(590);
 };
+// Hand over hand: one attempt from the ledge. Jump out, grab the rope, pump, let go forward past relTh and carry on to the next rope.
+// stopAfter (recording run): return that many ticks after letting go of the first rope. withSecond: swing on the second rope too,
+// staying on it until the lantern is in and then letting go for the bank.
+const HOH = { sx: 100, hold: 30, rel1: 1.2, tmin1: 110, rel2: 0.8, tmin2: 100, stop: 20 };
+const ropesFull = (n) => G.ropes.length >= n && G.ropes.every((r) => r.len >= 119);
+const handOver = (stopAfter, withSecond) => {
+  Bot.walkTo(HOH.sx, 2);
+  Bot.dir(1); Bot.jumpKey(true);
+  let grabbed = -1, rel = -1, tOn = 0, cur = null, n = 0;
+  for (let i = 0; i < 1500; i++) {
+    const p = G.p;
+    if (p.rope) {
+      if (p.rope.echo !== cur) { cur = p.rope.echo; n++; tOn = 0; }
+      if (grabbed < 0) grabbed = i;
+      tOn++;
+      Bot.jumpKey(false);
+      Bot.dir(p.rope.w >= 0 ? 1 : -1);
+      const ready = n === 1 ? tOn > HOH.tmin1 && p.rope.th > HOH.rel1 : withSecond && G.lanternsGot >= 1 && tOn > HOH.tmin2 && p.rope.th > HOH.rel2;
+      if (ready && p.rope.w > 0) { Bot.jumpKey(true); if (n === 1 && rel < 0) rel = i; }
+    } else if (grabbed >= 0) { Bot.dir(1); Bot.jumpKey(false); }
+    else if (i >= HOH.hold) Bot.jumpKey(false);
+    Bot.tick();
+    if (G.dead) Bot.fail("fell off the ropes");
+    if (stopAfter !== null && rel >= 0 && i - rel >= stopAfter) return;
+    if (!G.p.rope && G.p.onGround && grabbed >= 0) break;
+  }
+  Bot.jumpKey(false); Bot.dir(0);
+};
+SOLUTIONS["HAND OVER HAND"] = () => {
+  // Rope one at the top of a jump off the ledge. Rope two is recorded while swinging on rope one: let go at the front of the arc and
+  // stop on the way up, out over the water. Then swing on one, let go into two, and swing on two (far enough back for the lantern)
+  // up onto the high bank.
+  Bot.record("swing");
+  Bot.walkTo(HOH.sx, 2);
+  Bot.dir(1); Bot.jumpKey(true);
+  for (let i = 0; i < 26; i++) Bot.tick();
+  Bot.dir(0); Bot.jumpKey(false);
+  Bot.stop();
+  Bot.waitUntil(() => ropesFull(1), 900, "the first rope");
+  Bot.record("swing2");
+  Bot.waitUntil(() => ropesFull(1), 900, "the first rope again");
+  handOver(HOH.stop, false);
+  Bot.stop();
+  Bot.waitUntil(() => ropesFull(2) && G.echoes.swing2.restT > 40, 1500, "both ropes");
+  handOver(null, true);
+  Bot.expect(G.lanternsGot === 1, "the lantern under the deck");
+  Bot.expect(G.p.onGround && Bot.px() > 424, "on the high bank");
+  Bot.walkTo(590);
+};
 SOLUTIONS["FLING"] = () => {
   // A well over the gap first. Then, hanging in it, walk out the far side and stop on the way down: the rope hangs out there.
   const intoWell = () => {

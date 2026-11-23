@@ -1023,6 +1023,21 @@ def(6, "RIGGING", {
   g.set(3, 7, "L").set(18, 4, "L").set(28, 4, "L");
 });
 
+def(6, "HAND OVER HAND", {
+  echoes: ["swing", "swing"], recMax: 16,
+  hint: "THE FAR BANK IS HIGHER THAN ANY ONE ROPE CAN THROW YOU. A ROPE IS RECORDED WHEREVER YOU STOP, EVEN WHILE YOU SWING ON ANOTHER.",
+}, (g) => {
+  g.base();
+  g.fill(1, 12, 5, 12, "#");
+  g.set(2, 11, "@");
+  g.fill(6, 1, 13, 6, "#");
+  g.pit(1, 20);
+  g.fill(21, 4, 30, 14, "#");
+  g.fill(29, 2, 29, 3, "X");
+  g.set(10, 7, "o");
+  g.set(3, 8, "L").set(16, 8, "L").set(26, 3, "L");
+});
+
 def(6, "HAUL ACROSS", {
   echoes: ["swing", "shade"], recMax: 16,
   hint: "THE PLATE IS ACROSS THE DROP, AND THE DOOR IT OPENS IS RIGHT BESIDE IT. WHATEVER HOLDS THE PLATE HAS TO CROSS THE WAY YOU DO.",
@@ -1979,6 +1994,7 @@ const PAR = {
   "ROPE": { t: 30, r: 1 },
   "HAUL ACROSS": { t: 35, r: 2 },
   "RIGGING": { t: 45, r: 1 },
+  "HAND OVER HAND": { t: 40, r: 2 },
   "FLING": { t: 30, r: 2 },
   "BOUGH": { t: 20, r: 1 },
   "ROOT BRIDGE": { t: 25, r: 1 },
