@@ -1099,18 +1099,23 @@ def(6, "SALVAGE", {
 
 
 def(6, "DOCKSIDE", {
-  bonus: 20, echoes: ["pull", "shade"], recMax: 60,
-  hint: "A PLATFORM, A WELL AND A LIFT, IN THAT ORDER. THE LIFT STOPS FAR BELOW THE LEDGE: AN ECHO HUNG AT THE TOP OF ITS TRAVEL IS THE STEP THAT REACHES IT.",
+  bonus: 20, echoes: ["pull", "swing", "swing"], recMax: 16,
+  hint: "THE DOOR WANTS A WEIGHT ON ITS PLATE, AND YOU HAVE NO SHADE TO LEAVE THERE.",
 }, (g) => {
   g.base();
-  g.set(2, 14, "@");
-  g.pit(7, 13);
-  g.mover(6, 15, 11, 15, 3, { sp: 40, dwell: 60 });
-  g.pit(16, 21);
-  g.mover(24, 15, 24, 8, 3, { sp: 40, dwell: 90 });
-  g.fill(28, 4, 30, 14, "#");
-  g.fill(29, 2, 29, 3, "X");
-  g.set(4, 8, "L").set(10, 5, "L").set(17, 4, "L").set(25, 3, "L");
+  g.fill(1, 12, 3, 12, "#");
+  g.set(2, 11, "@");
+  g.fill(1, 1, 5, 9, "#");
+  g.fill(6, 1, 16, 6, "#");
+  g.pit(4, 25);
+  g.mover(4, 12, 5, 12, 2, { sp: 40, dwell: 60 });
+  g.fill(26, 6, 28, 14, "#");
+  g.set(27, 5, "a");
+  g.fill(29, 1, 29, 5, "A").fill(29, 6, 29, 14, "#");
+  g.fill(30, 3, 30, 14, "#");
+  g.fill(30, 1, 30, 2, "X");
+  g.set(3, 10, "L").set(12, 8, "L").set(21, 4, "L").set(24, 2, "L");
+  g.set(23, 3, "o");
 });
 
 // ================================================================ tier 8: the garden (vine, mushrooms, roots)
@@ -2002,7 +2007,7 @@ const PAR = {
   "THE FIRST LIGHT": { t: 90, r: 4 },
   "WINDFALL": { t: 40, r: 2 },
   "SALVAGE": { t: 90, r: 3 },
-  "DOCKSIDE": { t: 130, r: 2 },
+  "DOCKSIDE": { t: 80, r: 3 },
   "CANOPY": { t: 35, r: 2 },
   "DEEP END": { t: 35, r: 2 },
   "GOLDEN HOUR": { t: 80, r: 3 },

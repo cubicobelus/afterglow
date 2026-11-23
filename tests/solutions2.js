@@ -1172,12 +1172,71 @@ const stHoist = (key, footX, onX, shadeAbove, ledgeX) => ({
     Bot.expect(G.won || (G.p.onGround && G.p.y + PH < 85), "up on the ledge");
   },
 });
+// Dockside: the platform, a well and one rope get you onto the wreck, and the second rope slot is left over to stand on the plate.
+const DK = { wellHold: 22, wellStop: 26, ropeX: 285, rel: 1.1 };
+const dkSettled = () => G.ropes.every((r) => r.len >= 119) && Object.values(G.echoes).every((e) => e.restT > 40);
+// Wait at the dock for the platform, board it and walk to its front. The well, if it is already there, draws you off.
+const dkBoard = (m) => {
+  Bot.waitUntil(() => m.x <= m.x0 + 1 && m.dx === 0, 1200, "the platform at the dock");
+  Bot.walkTo(m.x + 20, 3);
+  Bot.waitUntil(() => G.p.stand === m, 300, "on the platform");
+  for (let i = 0; i < 120 && Bot.px() - m.x < 30; i++) { Bot.dir(1); Bot.tick(); }
+  Bot.dir(0);
+  Bot.waitUntil(() => (G.p.stand === m && m.x >= m.x1 - 1) || (!G.p.onGround && G.p.stand !== m), 1200, "the far end");
+};
+// Hanging in the well, steer right to the rope, pump it and let go at the front of the swing.
+const dkThrow = () => {
+  let tOn = 0, rel = -1, grabbed = -1;
+  Bot.dir(1);
+  for (let i = 0; i < 900; i++) {
+    if (G.p.rope) {
+      if (grabbed < 0) grabbed = i;
+      tOn++;
+      Bot.jumpKey(false);
+      Bot.dir(G.p.rope.w >= 0 ? 1 : -1);
+      if (G.p.rope.th > DK.rel && G.p.rope.w > 0 && tOn > 40 && rel < 0) { Bot.jumpKey(true); rel = i; }
+    } else if (grabbed >= 0) { Bot.dir(1); Bot.jumpKey(false); }
+    Bot.tick();
+    if (G.dead) Bot.fail("fell from the throw");
+    if (rel >= 0 && !G.p.rope && G.p.onGround) break;
+  }
+  Bot.jumpKey(false); Bot.dir(0);
+  Bot.expect(rel >= 0 && G.p.onGround && Bot.px() > 520, "thrown onto the wreck");
+};
 SOLUTIONS["DOCKSIDE"] = () => {
-  runChain([
-    stFerry(),
-    stPull("pull", 320, 455),
-    stHoist("shade", 472, 528, 0, 582),
-  ], () => { if (!G.won) Bot.walkTo(592); });
+  const m = G.L.movers[0];
+  // The well: ride out, jump from the front of the platform and stop at the top. It hangs over the water.
+  Bot.record("pull");
+  dkBoard(m);
+  Bot.dir(1); Bot.jumpKey(true);
+  for (let i = 0; i < DK.wellStop; i++) { if (i === DK.wellHold) Bot.jumpKey(false); Bot.tick(); }
+  Bot.dir(0); Bot.jumpKey(false);
+  Bot.stop();
+  Bot.waitUntil(dkSettled, 900, "the well");
+  // The rope: the well holds you out over the water; walk out of its right side and stop there.
+  Bot.record("swing");
+  Bot.waitUntil(dkSettled, 900, "the well again");
+  dkBoard(m);
+  Bot.dir(1);
+  for (let i = 0; i < 300 && Bot.px() < DK.ropeX; i++) Bot.tick();
+  Bot.dir(0);
+  Bot.stop();
+  Bot.waitUntil(dkSettled, 900, "the rope");
+  // The weight: the same trip, then stand on the plate.
+  Bot.record("swing2");
+  Bot.waitUntil(dkSettled, 900, "the rope again");
+  dkBoard(m);
+  dkThrow();
+  Bot.walkTo(550, 3);
+  Bot.run(25);
+  Bot.stop();
+  Bot.waitUntil(dkSettled, 1500, "every echo at rest");
+  dkBoard(m);
+  dkThrow();
+  Bot.waitUntil(() => G.L.doorOpen.a, 900, "the door to open");
+  Bot.walkTo(588, 4);
+  Bot.jumpTo(610, 24);
+  Bot.walkTo(611, 3);
 };
 SOLUTIONS["GOLDEN HOUR"] = () => {
   // Ring one at the left bank; a swap brings it to the middle of the bridge. Ring two is recorded at the foot of the stairs after crossing, hung in
