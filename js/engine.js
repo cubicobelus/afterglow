@@ -837,17 +837,23 @@ function swingStep(p, dir, jumpPressed, g, Z) {
     SFX("jump");
     return true;
   }
-  r.len = Math.min(r.full, r.len + 2); // you slide down to the end of the rope
-  const a = -(GRAV / r.len) * Math.sin(r.th) + dir * ROPE_PUMP * Math.cos(r.th);
+  const slid = Math.min(r.full, r.len + 2); // you slide down to the end of the rope
+  const a = -(GRAV / slid) * Math.sin(r.th) + dir * ROPE_PUMP * Math.cos(r.th);
   r.w = (r.w + a * DT) * 0.997;
   let th = r.th + r.w * DT;
   if (Math.abs(th) > ROPE_MAX) { th = Math.sign(th) * ROPE_MAX; r.w = 0; }
-  const nx = r.x + Math.sin(th) * r.len - p.w / 2, ny = r.y + Math.cos(th) * r.len - p.h / 2;
-  const box = { x: nx, y: ny, w: p.w, h: p.h };
-  if (buildSolids(box, false, 1).some((o) => !o.ow && overlap(box, o))) {
+  const blocked = (len) => {
+    const box = { x: r.x + Math.sin(th) * len - p.w / 2, y: r.y + Math.cos(th) * len - p.h / 2, w: p.w, h: p.h };
+    return buildSolids(box, false, 1).some((o) => !o.ow && overlap(box, o));
+  };
+  // Sliding down is what pushes you into a wall beside the rope: then you stop sliding but keep swinging. Only a swing into the
+  // wall knocks you back. (Before, the rope kept getting longer while every step was refused, and you hung frozen against the wall.)
+  const len = !blocked(slid) ? slid : !blocked(r.len) ? r.len : -1;
+  if (len < 0) {
     r.w = -0.3 * r.w; // swung into a wall: knocked back
   } else {
-    r.th = th; p.x = nx; p.y = ny;
+    r.len = len; r.th = th;
+    p.x = r.x + Math.sin(th) * len - p.w / 2; p.y = r.y + Math.cos(th) * len - p.h / 2;
   }
   const vt = r.w * r.len;
   p.vx = vt * Math.cos(r.th); p.vy = -vt * Math.sin(r.th);
