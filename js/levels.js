@@ -1065,8 +1065,8 @@ def(6, "FLING", {
 });
 
 def(6, "BALLAST", {
-  echoes: ["swing", "pull", "shade"], recMax: 40,
-  hint: "THE DOOR WANTS TWO PLATES HELD. A WELL IS HEAVY ENOUGH TO HOLD ONE, AND IT CATCHES WHAT FALLS SHORT, BUT IT HAS TO GET THERE FIRST.",
+  echoes: ["swing", "pull", "shade"], recMax: 30,
+  hint: "THE DOOR WANTS TWO PLATES HELD. A WELL IS HEAVY ENOUGH TO HOLD ONE, AND IT CAN LIFT YOU OVER WHAT A ROPE CANNOT, BUT IT HAS TO GET THERE FIRST.",
 }, (g) => {
   g.base();
   g.fill(1, 10, 2, 14, "#");
