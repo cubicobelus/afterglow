@@ -1064,6 +1064,24 @@ def(6, "FLING", {
   g.set(4, 8, "L").set(12, 4, "L").set(22, 4, "L").set(28, 8, "L");
 });
 
+def(6, "BALLAST", {
+  echoes: ["swing", "pull", "shade"], recMax: 30,
+  hint: "THE DOOR WANTS TWO PLATES HELD. A WELL IS HEAVY ENOUGH TO HOLD ONE, AND IT CAN LIFT YOU OVER WHAT A ROPE CANNOT, BUT IT HAS TO GET THERE FIRST.",
+}, (g) => {
+  g.base();
+  g.fill(1, 10, 2, 14, "#");
+  g.set(1, 9, "@");
+  g.fill(1, 1, 14, 4, "#");
+  g.pit(3, 14);
+  g.fill(15, 13, 22, 14, "#");
+  g.fill(23, 9, 30, 14, "#");
+  g.set(22, 8, "=").set(22, 7, "a").set(28, 8, "a");
+  g.fill(30, 1, 30, 4, "#").fill(30, 5, 30, 8, "A");
+  g.fill(31, 7, 31, 8, "X");
+  g.set(17, 5, "o");
+  g.set(4, 6, "L").set(11, 8, "L").set(26, 5, "L");
+});
+
 def(6, "SALVAGE", {
   echoes: ["pull", "shade"], recMax: 40,
   hint: "THE PLATFORM TAKES YOU TO THE ISLAND AND A WELL TAKES YOU OFF IT. THE DOOR WANTS BOTH PLATES HELD, SO THE WELL CANNOT STAY WHERE IT IS. WHAT CROSSED THE WELL CAN CARRY YOU ACROSS IT AGAIN, IF IT WAITS FOR YOU.",
@@ -1996,6 +2014,7 @@ const PAR = {
   "RIGGING": { t: 45, r: 1 },
   "HAND OVER HAND": { t: 40, r: 2 },
   "FLING": { t: 30, r: 2 },
+  "BALLAST": { t: 80, r: 4 },
   "BOUGH": { t: 20, r: 1 },
   "ROOT BRIDGE": { t: 25, r: 1 },
   "TRELLIS": { t: 35, r: 2 },

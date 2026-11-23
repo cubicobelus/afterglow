@@ -1551,6 +1551,85 @@ const flingTo = (fromX, relTh, done) => {
   Bot.fail("the throw never got there");
 };
 var RIG_REL = 0.8;
+// Ballast. One rope throw from the ledge: run, hop, grab, pump, let go going forward past relTh, fly with right held until stopFn().
+const BAL = { jx: 56, T: 33, shx: 452, hopx: 436, hx: 459, plate2: 570, rtA: 0.6, rtB: 0.8, rtF: 0.9, tm: 20 };
+const balThrow = (relTh, stopFn) => {
+  Bot.dir(1);
+  while (Bot.px() < BAL.jx) Bot.tick();
+  Bot.jumpKey(true);
+  let grabbed = -1, rel = -1, tOn = 0;
+  for (let i = 0; i < 900; i++) {
+    if (G.p.rope) {
+      if (grabbed < 0) grabbed = i;
+      tOn++;
+      Bot.jumpKey(false);
+      Bot.dir(G.p.rope.w > 0 ? 1 : -1);
+      if (G.p.rope.th > relTh && G.p.rope.w > 0 && tOn > BAL.tm && rel < 0) { Bot.jumpKey(true); rel = i; }
+    } else if (grabbed >= 0) { Bot.dir(1); if (i - rel > 8) Bot.jumpKey(false); }
+    else if (i > 10) Bot.jumpKey(false);
+    Bot.tick();
+    if (G.dead) Bot.fail("fell off the throw");
+    if (rel >= 0 && !G.p.rope && stopFn()) { Bot.jumpKey(false); Bot.dir(0); return; }
+  }
+  Bot.fail("the throw never ended");
+};
+// The well at the lip carries a throw over the bank: hold right until standing on the bank past the well.
+const balOverLip = () => {
+  Bot.dir(1);
+  for (let i = 0; i < 500 && !(G.p.onGround && Bot.px() > 552 && Bot.feet() <= 181); i++) Bot.tick();
+  Bot.dir(0);
+  Bot.expect(G.p.onGround && Bot.px() > 552, "carried over the lip by the well");
+};
+SOLUTIONS["BALLAST"] = () => {
+  // A rope from the ledge. A throw lands on the step below the far bank, which is too low to climb. A shade is left on the step against
+  // the bank: standing on it is the step that reaches the bank. The pull is recorded standing on the little ledge at the lip, so its well
+  // holds plate one and carries a throw up over the bank. The shade is recorded again, on plate two, and the final throw goes over the lip.
+  Bot.record("swing");
+  Bot.dir(1);
+  while (Bot.px() < BAL.jx) Bot.tick();
+  Bot.jumpKey(true);
+  for (let i = 0; i < BAL.T; i++) Bot.tick();
+  Bot.dir(0); Bot.jumpKey(false);
+  Bot.stop();
+  Bot.record("shade");
+  settle("swing", 40);
+  balThrow(BAL.rtA, () => G.p.onGround);
+  Bot.walkTo(BAL.shx, 3);
+  Bot.run(15);
+  Bot.stop();
+  Bot.record("pull");
+  settle("swing", 40); settle("shade", 30);
+  balThrow(BAL.rtB, () => G.p.stand === G.echoes.shade || G.p.onGround);
+  if (G.p.stand !== G.echoes.shade) { Bot.walkTo(BAL.hopx, 3); Bot.jumpTo(BAL.shx, 18); }
+  Bot.expect(G.p.stand === G.echoes.shade, "up on the shade");
+  Bot.dir(1);
+  Bot.jumpKey(true);
+  for (let i = 0; i < 60; i++) { if (i === 22) Bot.jumpKey(false); Bot.tick(); if (G.p.onGround && Bot.px() > 462) break; }
+  Bot.jumpKey(false); Bot.dir(0);
+  Bot.expect(G.p.onGround && Bot.px() > 460, "on the far bank");
+  Bot.walkTo(BAL.hx, 2);
+  Bot.run(8);
+  Bot.jumpKey(true);
+  for (let i = 0; i < 60; i++) { if (i === 8) Bot.jumpKey(false); Bot.tick(); if (G.p.onGround && i > 4) break; }
+  Bot.jumpKey(false);
+  Bot.walkTo(450, 2);
+  Bot.expect(G.p.onGround && Bot.feet() < 170 && G.L.plates[0].pressed, "on the ledge, holding plate one");
+  Bot.run(15);
+  Bot.stop();
+  Bot.record("shade");
+  settle("swing", 40); settle("pull", 30);
+  balThrow(BAL.rtB, () => G.p.onGround || (Bot.px() > 440 && Math.abs(G.p.vy) < 30));
+  balOverLip();
+  Bot.walkTo(BAL.plate2, 3);
+  Bot.run(15);
+  Bot.stop();
+  settle("swing", 40); settle("pull", 30); settle("shade", 30);
+  balThrow(BAL.rtF, () => G.p.onGround || (Bot.px() > 440 && Math.abs(G.p.vy) < 30));
+  balOverLip();
+  Bot.expect(G.lanternsGot === 1, "the lantern on the high throw");
+  Bot.waitUntil(() => G.L.doorOpen.a, 300, "the door to open");
+  Bot.walkTo(630, 3);
+};
 
 // The Garden.
 SOLUTIONS["BOUGH"] = SOLUTIONS["BRANCH"];
