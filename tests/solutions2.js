@@ -458,55 +458,6 @@ SOLUTIONS["DOLDRUMS"] = () => {
 
 SOLUTIONS["CALM"] = SOLUTIONS["STILL AIR"];
 
-// ================================================================ tier 7: the wreck (pull, cargo platforms)
-SOLUTIONS["BOUNCE WELL"] = () => {
-  // A spring at the edge, a bounce held to the top, and a pull recorded at the top of the bounce: it holds you there while you drift
-  // over to the ledge.
-  const bounce = (stopAtApex) => {
-    settle("spring", 30);
-    Bot.walkTo(100, 3);
-    Bot.jumpKey(true);
-    let bounced = false;
-    for (let i = 0; i < 160; i++) {
-      if (!bounced && G.p.vy < -600) { bounced = true; Bot.dir(1); }
-      if (bounced && stopAtApex && G.p.vy > -30) { Bot.jumpKey(false); Bot.dir(0); Bot.stop(); return; }
-      Bot.tick();
-      if (G.dead) Bot.fail("fell");
-      if (bounced && !stopAtApex && i > 60 && G.p.onGround) break;
-    }
-    Bot.jumpKey(false);
-    Bot.dir(0);
-  };
-  recWait("spring", 100, 12);
-  Bot.record("pull");
-  bounce(true);
-  Bot.expect(G.echoes.pull, "the pull recorded");
-  bounce(false);
-  Bot.expect(G.p.onGround && Bot.px() > 250, "up on the ledge");
-  Bot.walkTo(570);
-};
-SOLUTIONS["CRANE"] = () => {
-  // The phase rides the platform over and stops at the glass, which opens around it. The shade rides over next, walks through the hole and
-  // stays on the plate, which holds the door back home.
-  const ride = (x) => {
-    Bot.walkTo(262, 4);
-    Bot.waitUntil(() => G.t > 250, 900, "the platform to cross");
-    Bot.walkTo(x, 3);
-  };
-  Bot.record("phase");
-  ride(448);
-  Bot.run(10);
-  Bot.stop();
-  Bot.record("shade");
-  ride(440);
-  settle("phase", 30);
-  Bot.walkTo(490, 3);
-  Bot.run(20);
-  Bot.stop();
-  Bot.waitUntil(() => G.L.doorOpen.a, 900, "the shade to reach the plate");
-  Bot.walkTo(44);
-};
-
 // ================================================================ tier 8: the garden (vine, mushrooms, roots)
 SOLUTIONS["SPROUT"] = SOLUTIONS["VINE"];
 

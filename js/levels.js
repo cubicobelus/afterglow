@@ -1008,32 +1008,19 @@ def(6, "ROPE", {
   g.set(4, 2, "L").set(14, 4, "L").set(26, 5, "L");
 });
 
-def(6, "CRANE", {
-  echoes: ["phase", "shade"], recMax: 20,
-  hint: "THE DOOR IS BACK HOME AND THE PLATE IS ACROSS THE WATER, SHUT IN GLASS. THE PLATFORM CAN TAKE MORE THAN ONE PASSENGER, ONE AT A TIME.",
+def(6, "RIGGING", {
+  echoes: ["swing"], recMax: 16,
+  hint: "THE CEILING IS TOO LOW TO JUMP UNTIL THE PLATFORM HAS CARRIED YOU OUT. A ROPE IS RECORDED WHERE YOU LEFT IT, EVEN IN MID AIR.",
 }, (g) => {
   g.base();
-  g.set(10, 14, "@");
-  g.fill(5, 1, 5, 8, "#").fill(5, 9, 5, 14, "A");
-  g.fill(2, 13, 2, 14, "X");
-  g.pit(13, 20);
-  g.mover(12, 15, 18, 15, 3, { sp: 40, dwell: 60 });
-  // The plate sits in a glass closet: only something that rode over can open it, and only something else can walk in.
-  g.fill(23, 8, 25, 8, "#").fill(25, 9, 25, 14, "#").fill(23, 9, 23, 14, "%");
-  g.set(24, 14, "a");
-  g.set(8, 8, "L").set(16, 5, "L").set(28, 8, "L");
-});
-
-def(6, "BOUNCE WELL", {
-  echoes: ["spring", "pull"], recMax: 20,
-  hint: "THE SPRING THROWS YOU HIGH ENOUGH BUT NOT FAR ENOUGH. A PULL HUNG AT THE TOP OF THE BOUNCE WILL HOLD YOU THERE WHILE YOU DRIFT ACROSS.",
-}, (g) => {
-  g.base();
-  g.set(2, 14, "@");
-  g.pit(6, 11);
-  g.fill(12, 6, 30, 14, "#");
-  g.fill(28, 4, 28, 5, "X");
-  g.set(4, 8, "L").set(9, 4, "L").set(22, 3, "L");
+  g.fill(1, 9, 5, 14, "#");
+  g.set(2, 8, "@");
+  g.fill(1, 1, 14, 6, "#");
+  g.pit(6, 26);
+  g.mover(6, 9, 13, 9, 3, { sp: 40, dwell: 60 });
+  g.fill(27, 9, 30, 14, "#");
+  g.fill(29, 7, 29, 8, "X");
+  g.set(3, 7, "L").set(18, 4, "L").set(28, 4, "L");
 });
 
 def(6, "HAUL ACROSS", {
@@ -1049,21 +1036,6 @@ def(6, "HAUL ACROSS", {
   g.fill(27, 1, 27, 6, "#").fill(27, 7, 27, 8, "A");
   g.fill(29, 7, 29, 8, "X");
   g.set(4, 2, "L").set(14, 4, "L").set(25, 4, "L");
-});
-
-def(6, "RIGGING", {
-  echoes: ["swing"], recMax: 16,
-  hint: "THE CEILING IS TOO LOW TO JUMP UNTIL THE PLATFORM HAS CARRIED YOU OUT. A ROPE IS RECORDED WHERE YOU LEFT IT, EVEN IN MID AIR.",
-}, (g) => {
-  g.base();
-  g.fill(1, 9, 5, 14, "#");
-  g.set(2, 8, "@");
-  g.fill(1, 1, 14, 6, "#");
-  g.pit(6, 26);
-  g.mover(6, 9, 13, 9, 3, { sp: 40, dwell: 60 });
-  g.fill(27, 9, 30, 14, "#");
-  g.fill(29, 7, 29, 8, "X");
-  g.set(3, 7, "L").set(18, 4, "L").set(28, 4, "L");
 });
 
 def(6, "FLING", {
@@ -1978,8 +1950,6 @@ const PAR = {
   "SURFACE LIGHT": { t: 20, r: 1 },
   "TWO TIERS": { t: 35, r: 2 },
   "GRAPPLE": { t: 20, r: 1 },
-  "CRANE": { t: 35, r: 2 },
-  "BOUNCE WELL": { t: 25, r: 2 },
   "SPROUT": { t: 25, r: 1 },
   "HANGING VINE": { t: 25, r: 1 },
   "GREEN DARK": { t: 45, r: 2 },
