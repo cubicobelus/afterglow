@@ -851,6 +851,58 @@ SOLUTIONS["CHORUS"] = () => {
     Bot.expect(G.p.stand === G.echoes.shade, "standing on the shade");
     Bot.waitUntil(() => G.p.y < 150 && Bot.px() < 450, 3000, "the ride up and over");
   };
+  // The lantern in the top right corner of the upper floor: the same first three steps, then a shade recorded in the middle of a held-jump
+  // bounce, left hanging in the shaft near its right wall. The next bounce lands on it and one more jump from it reaches the corner.
+  const bounceTo = (x, stopFeet) => {
+    Bot.walkTo(570);
+    Bot.waitUntil(restOf("spring"), 900, "the spring to settle");
+    Bot.jumpKey(true);
+    let bounced = false, stopped = false;
+    for (let i = 0; i < 300; i++) {
+      const dx = (bounced ? x : 570) - Bot.px();
+      Bot.dir(Math.abs(dx) < 3 ? 0 : Math.sign(dx));
+      Bot.tick();
+      if (G.dead) Bot.fail("died in the shaft");
+      if (G.p.vy < -520) bounced = true;
+      if (bounced && stopFeet && Bot.feet() <= stopFeet) { stopped = true; break; }
+      if (bounced && G.p.vy > 0 && G.p.onGround) break;
+    }
+    Bot.dir(0);
+    return stopped;
+  };
+  Bot.record("gust");
+  Bot.walkTo(112);
+  Bot.run(6);
+  Bot.stop();
+  Bot.record("gust2");
+  firstGap();
+  Bot.walkTo(290);
+  Bot.run(6);
+  Bot.stop();
+  Bot.record("spring");
+  firstGap();
+  secondGap();
+  Bot.walkTo(570);
+  Bot.run(6);
+  Bot.stop();
+  Bot.record("shade");
+  Bot.run(90);
+  firstGap();
+  secondGap();
+  Bot.expect(bounceTo(585, 151), "the shade hung in the shaft");
+  Bot.jumpKey(false);
+  Bot.stop();
+  firstGap();
+  secondGap();
+  bounceTo(585, 0);
+  Bot.expect(G.p.onGround && Bot.feet() < 140 && Bot.px() > 575, "standing on the hanging shade");
+  Bot.jumpKey(false);
+  Bot.run(3);
+  Bot.jumpKey(true);
+  for (let i = 0; i < 50 && !G.L.lanterns[0].got; i++) { Bot.dir(Bot.px() < 586 ? 1 : Bot.px() > 590 ? -1 : 0); Bot.tick(); }
+  Bot.jumpKey(false);
+  Bot.dir(0);
+  Bot.expect(G.L.lanterns[0].got, "the lantern");
   // 1 and 2: the gusts for the ground gaps
   Bot.record("gust");
   Bot.walkTo(112);
@@ -1072,6 +1124,32 @@ SOLUTIONS["STAY BEHIND"] = () => {
 SOLUTIONS["APEX"] = () => {
   // One spring. It throws you up to the hanging plate; at the top of the bounce you swap with it, so the spring is left
   // up there holding the plate and you land back where it stood, with the door open.
+  // The lantern in the top left corner: the spring is recorded on the two-block ledge behind the start, and a held-jump bounce off that
+  // higher spot reaches the corner. Then the spring is recorded again for the real route.
+  Bot.record("spring");
+  Bot.dir(-1);
+  Bot.jumpKey(true);
+  for (let i = 0; i < 40; i++) { Bot.tick(); if (G.p.onGround && i > 5) break; }
+  Bot.jumpKey(false);
+  Bot.dir(0);
+  Bot.expect(G.p.onGround && Bot.feet() < 270, "up on the ledge");
+  Bot.run(8);
+  Bot.stop();
+  Bot.waitUntil(restOf("spring"), 900, "the spring to settle on the ledge");
+  Bot.walkTo(50, 2);
+  Bot.jumpKey(true);
+  let up = false;
+  for (let i = 0; i < 160 && !G.L.lanterns[0].got; i++) {
+    Bot.dir(!up ? (Bot.px() > 31 ? -1 : 0) : (Bot.px() > 30 ? -1 : Bot.px() < 28 ? 1 : 0));
+    Bot.tick();
+    if (G.p.vy < -520) up = true;
+  }
+  Bot.jumpKey(false);
+  Bot.dir(0);
+  Bot.expect(G.L.lanterns[0].got, "the lantern");
+  Bot.dir(1);
+  for (let i = 0; i < 300 && !(G.p.onGround && Bot.px() > 60); i++) Bot.tick();
+  Bot.dir(0);
   Bot.record("spring");
   Bot.walkTo(230);
   Bot.run(6);

@@ -191,14 +191,37 @@ SOLUTIONS["THE LENS"] = () => {
   // jump: its puppet hangs on the other side of the wall just above the next ledge. Where each ledge is jumped from picks the ledge landed on.
   const spots = [250, 540, 240, 480];
   const keys = ["mirror", "mirror2", "mirror3", "mirror4"];
-  for (let k = 0; k < 4; k++) {
-    Bot.record(keys[k]);
-    for (let j = 0; j < k; j++) {
+  const climb = (n) => {
+    for (let j = 0; j < n; j++) {
       Bot.walkTo(spots[j], 2);
       lensSwap(keys[j]);
     }
+  };
+  for (let k = 0; k < 3; k++) {
+    Bot.record(keys[k]);
+    climb(k);
     lensTop(spots[k]);
   }
+  // The lantern in the top right corner: the fourth puppet is first recorded on the lower left ledge, jumping at its far left end, so
+  // its reflection hangs in the air in the top right corner. Climb to the upper right ledge with the other three and jump across to
+  // stand on that reflection, then one more jump reaches the lantern. Then the fourth puppet is recorded again for the real route.
+  Bot.record(keys[3]);
+  climb(2);
+  lensTop(60);
+  settle(keys[3], 20);
+  climb(3);
+  Bot.expect(G.p.onGround && Bot.feet() < 130 && Bot.px() > 350, "on the upper right ledge");
+  Bot.walkTo(496, 2);
+  Bot.jumpTo(580, 24);
+  Bot.expect(G.p.stand === G.echoes[keys[3]], "on the hanging reflection " + Math.round(G.echoes[keys[3]].x) + "," + Math.round(G.echoes[keys[3]].y));
+  Bot.jumpKey(true);
+  for (let i = 0; i < 50 && !G.L.lanterns[0].got; i++) { Bot.dir(Bot.px() < 588 ? 1 : Bot.px() > 592 ? -1 : 0); Bot.tick(); }
+  Bot.jumpKey(false);
+  Bot.dir(0);
+  Bot.expect(G.L.lanterns[0].got, "the lantern");
+  Bot.record(keys[3]);
+  climb(3);
+  lensTop(spots[3]);
   for (let j = 0; j < 4 && !G.won; j++) {
     Bot.walkTo(spots[j], 2);
     lensSwap(keys[j]);
@@ -430,6 +453,27 @@ SOLUTIONS["DOLDRUMS"] = () => {
     Bot.run(8);
     Bot.jumpKey(true);
   };
+  // The lantern high above the start: the calm hangs low in the air above the start (the first step), the gust is recorded standing on
+  // it and hangs a second step higher, and a jump off that one reaches the lantern. Then both are recorded again for the real route.
+  hoverAt("calm", 90, 36, 46);
+  Bot.record("gust");
+  Bot.waitUntil(() => G.echoes.calm.restT > 10, 900, "the first step");
+  Bot.walkTo(60, 3);
+  Bot.jumpTo(90, 24);
+  Bot.dir(0);
+  Bot.jumpKey(true);
+  for (let i = 0; i < 60; i++) { Bot.tick(); if (i > 8 && G.p.vy > 0 && 239 - Bot.feet() >= 36 && 239 - Bot.feet() <= 46) break; }
+  Bot.jumpKey(false);
+  Bot.stop();
+  Bot.waitUntil(() => G.echoes.gust.restT > 20 && G.echoes.calm.restT > 20, 900, "the two steps");
+  Bot.walkTo(60, 3);
+  Bot.jumpTo(90, 24);
+  Bot.jumpTo(90, 24);
+  Bot.jumpKey(true);
+  for (let i = 0; i < 60 && !G.L.lanterns[0].got; i++) Bot.tick();
+  Bot.jumpKey(false);
+  Bot.expect(G.L.lanterns[0].got, "the lantern");
+  Bot.waitUntil(() => G.p.onGround, 200, "landing");
   Bot.record("gust");
   Bot.walkTo(132, 2);
   Bot.dir(1);
@@ -1154,6 +1198,61 @@ SOLUTIONS["CANOPY"] = () => {
     Bot.dir(0);
     Bot.expect(G.p.onGround && Bot.feet() <= 61, "up on the shelf");
   };
+  // The lantern in the top left corner: a gust is hung in the air to the right of the mushroom, facing left, in the upper half of the bounce.
+  // The vine recorded at the top of the next bounce is carried back to the far left wall and grows up to the corner. The bounce after that,
+  // carried the same way and steered onto the vine, is climbed. Then the gust is cleared and the real route starts over.
+  const settleGust = () => Bot.waitUntil(() => G.echoes.gust.restT > 40, 900, "the gust to settle");
+  Bot.record("gust");
+  Bot.dir(1);
+  Bot.jumpKey(true);
+  let lb = false, hung = false;
+  for (let i = 0; i < 400 && !hung; i++) {
+    if (G.p.vy < -600) lb = true;
+    if (lb) Bot.dir(1);
+    if (lb && Bot.feet() <= 150) { Bot.dir(-1); Bot.tick(); hung = true; break; }
+    Bot.tick();
+    if (G.dead) Bot.fail("fell");
+  }
+  Bot.expect(hung, "the gust hung beside the bounce");
+  Bot.jumpKey(false);
+  Bot.dir(0);
+  Bot.stop();
+  Bot.record("vine");
+  settleGust();
+  Bot.dir(1);
+  Bot.jumpKey(true);
+  let atTop = false;
+  lb = false;
+  for (let i = 0; i < 400 && !atTop; i++) {
+    if (G.p.vy < -600) lb = true;
+    if (lb) Bot.dir(Bot.px() > 56 ? -1 : 0);
+    if (lb && G.p.vy > -30) { atTop = true; break; }
+    Bot.tick();
+    if (G.dead) Bot.fail("fell");
+  }
+  Bot.expect(atTop, "the top of the bounce over the start");
+  Bot.jumpKey(false);
+  Bot.dir(0);
+  Bot.stop();
+  Bot.waitUntil(() => G.vines.length && G.vines[0].top <= 30, 900, "the vine to grow");
+  const lvx = G.vines[0].x;
+  settleGust();
+  Bot.dir(1);
+  Bot.jumpKey(true);
+  lb = false;
+  for (let i = 0; i < 500 && !G.L.lanterns[0].got; i++) {
+    if (G.p.vy < -600) lb = true;
+    Bot.dir(lb ? (Math.abs(lvx - Bot.px()) < 3 ? 0 : Math.sign(lvx - Bot.px())) : 1);
+    Bot.tick();
+    if (G.dead) Bot.fail("fell off the vine");
+  }
+  Bot.jumpKey(false);
+  Bot.dir(0);
+  Bot.expect(G.L.lanterns[0].got, "the lantern");
+  for (let i = 0; i < 400 && !G.p.onGround; i++) Bot.tick();
+  Bot.select("gust");
+  Bot.press("KeyX");
+  Bot.tick();
   Bot.record("vine");
   Bot.expect(bounceUp(), "the top of the bounce");
   Bot.jumpKey(false);
@@ -1715,6 +1814,21 @@ SOLUTIONS["FOUR CORNERS"] = () => {
   // plate a little longer, so its moment (twin on the near plate, first on the far one) starts while the closet pair's moment is still on.
   // Then wait by the door and go through while all four are held.
   const tOpen = () => !doorShut(G.L.timed[0]);
+  // The lantern high in the middle room: one fork hung in the air as a step (not on a plate), then a jump off it. Its twin hangs in the same
+  // place. Both are cleared again before the real route.
+  hoverAt("fork", 410, 44, 50);
+  Bot.waitUntil(() => G.echoes.fork.restT > 20 && G.echoes["fork~"].restT > 20, 1200, "the fork and its twin to hang");
+  Bot.walkTo(372, 3);
+  Bot.jumpTo(410, 24);
+  Bot.expect(G.p.onGround && Bot.feet() < 260, "standing on the hanging fork");
+  Bot.jumpKey(true);
+  for (let i = 0; i < 50 && !G.L.lanterns[0].got; i++) { Bot.dir(Bot.px() < 408 ? 1 : Bot.px() > 412 ? -1 : 0); Bot.tick(); }
+  Bot.jumpKey(false);
+  Bot.dir(0);
+  Bot.expect(G.L.lanterns[0].got, "the lantern");
+  Bot.select("fork");
+  Bot.press("KeyX");
+  Bot.tick();
   Bot.record("fork2");
   Bot.walkTo(480, 3);
   Bot.waitUntil(tOpen, 600, "the closet to open");
