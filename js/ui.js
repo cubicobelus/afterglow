@@ -270,6 +270,7 @@ const App = (() => {
     state: "title", T: 0, idx: 0, sel: 0, hits: [], settingsBack: "title",
     fade: 1, fadeTarget: 0, fadeCb: null, cards: [], cardT: 0, introT: 0, hintT: 0, hintForce: 0,
     result: null, selLevel: 0, page: 0, syncSel: 0, endT: 0, story: null, storyNext: -1, rebind: null, resetArm: 0, toast: null,
+    mouse: { x: -1, y: -1 },
   };
 
   function fadeTo(cb) {
@@ -800,7 +801,11 @@ const App = (() => {
     PAGES.forEach((pg, k) => {
       if (!pageVisible(k)) return;
       const on = A.page === k, ty = 8 + k * 13;
-      Font.draw(ctx, "PAGE " + (k + 1) + "  " + pg.name, 12, ty, { scale: 1, color: on ? "#ffe9a8" : "#6d7690", shadow: null });
+      const over = A.mouse.x >= 8 && A.mouse.x < 148 && A.mouse.y >= ty - 2 && A.mouse.y < ty + 10;
+      const label = "PAGE " + (k + 1) + "  " + pg.name;
+      Font.draw(ctx, label, 12, ty, { scale: 1, color: on ? "#ffe9a8" : over ? "#c9d2ea" : "#6d7690", shadow: null });
+      // The tab under the mouse is underlined, so the tabs read as something to click.
+      if (over && !on) { ctx.fillStyle = "rgba(201,210,234,0.6)"; ctx.fillRect(12, ty + 8, Font.width(label, 1), 1); }
       hits.push({ x: 8, y: ty - 2, w: 140, h: 12, i: 90 + k, act: () => { A.page = k; if (pageHasLevels(k)) { const f = LEVELS.findIndex((l, n) => pageOf(n) === k); A.selLevel = f; A.syncSel = f; } } });
     });
     const tw = 40, th = 46, x0 = 150, gap = 3;
@@ -871,7 +876,7 @@ const App = (() => {
     }
     Font.draw(ctx, line, SCREEN_W / 2, SCREEN_H - 38, { scale: 1, color: "#e8e2d0", align: "center" });
     Font.draw(ctx, "STARS " + totalStars() + "/" + (gameLevels * 3) + "   LANTERNS " + totalLanternsGot() + "/" + totalLanterns, SCREEN_W - 10, 10, { scale: 1, color: "#ffd35a", align: "right" });
-    Font.draw(ctx, "ARROWS MOVE   ENTER PLAY   1 2 3 PAGES   ESC BACK", SCREEN_W / 2, SCREEN_H - 20, { scale: 1, color: "rgba(200,210,235,0.5)", align: "center" });
+    Font.draw(ctx, "ARROWS MOVE   ENTER PLAY   1 2 3 OR CLICK FOR PAGES   ESC BACK", SCREEN_W / 2, SCREEN_H - 20, { scale: 1, color: "rgba(200,210,235,0.5)", align: "center" });
   }
 
   function drawCard() {
@@ -1051,6 +1056,10 @@ const App = (() => {
       ctx.fillStyle = "rgba(0,0,0," + A.fade + ")";
       ctx.fillRect(0, 0, SCREEN_W, SCREEN_H);
     }
+    // A hand over anything that can be clicked, worked out every frame so it follows screen changes under a still mouse.
+    const m = A.mouse, over = A.hits.some((h) => (h.act || h.level !== undefined) && m.x >= h.x && m.x < h.x + h.w && m.y >= h.y && m.y < h.y + h.h);
+    const cur = over ? "pointer" : "";
+    if (canvas.style.cursor !== cur) canvas.style.cursor = cur;
   }
 
   // ---------------------------------------------------------------- pointer
@@ -1061,6 +1070,7 @@ const App = (() => {
 
   canvas.addEventListener("mousemove", (e) => {
     const p = toCanvas(e);
+    A.mouse = p;
     for (const h of A.hits) {
       if (p.x >= h.x && p.x < h.x + h.w && p.y >= h.y && p.y < h.y + h.h) {
         if (h.level !== undefined) A.selLevel = h.level; else if (!A.rebind) A.sel = h.i;
