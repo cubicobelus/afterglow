@@ -341,6 +341,10 @@ SOLUTIONS["GRAZE"] = () => {
   Bot.expect(G.p.onGround && G.p.y + PH < 285, "on the ledge");
   Bot.jumpTo(172, 14);
   Bot.expect(G.p.onGround && G.p.y + PH < 245, "up on the planks");
+  // The lantern hangs a hop above the middle of the bridge.
+  Bot.walkTo(284, 3);
+  Bot.jumpTo(290, 24);
+  Bot.expect(G.lanternsGot === 1, "the lantern above the bridge");
   Bot.walkTo(570);
 };
 SOLUTIONS["STAIRWELL"] = () => {
