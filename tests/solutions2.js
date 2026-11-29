@@ -1490,7 +1490,7 @@ SOLUTIONS["SAFETY NET"] = () => {
   Bot.walkTo(570);
 };
 SOLUTIONS["ROPE"] = () => {
-  // Lantern first: swing hard and let go at the back end; the throw carries you up under the ledge, to the lantern.
+  // Jump off the ledge and record the swing on the way down. Then jump onto its rope, swing and let go at the front.
   Bot.record("swing");
   Bot.walkTo(150, 2);
   Bot.dir(1); Bot.jumpKey(true);
@@ -1498,30 +1498,9 @@ SOLUTIONS["ROPE"] = () => {
   Bot.dir(0); Bot.jumpKey(false);
   Bot.stop();
   Bot.waitUntil(() => G.ropes.length && G.ropes[0].len >= 119, 600, "the rope");
-  Bot.walkTo(150, 2);
-  Bot.dir(1); Bot.jumpKey(true);
-  let grabbed = -1;
-  for (let i = 0; i < 900 && !G.lanternsGot; i++) {
-    if (G.p.rope) {
-      if (grabbed < 0) grabbed = i;
-      const r = G.p.rope;
-      Bot.jumpKey(false);
-      Bot.dir(r.w > 0 ? 1 : -1);
-      if (r.th < -REL_BACK && r.w < 0 && i - grabbed > 120) Bot.jumpKey(true);
-    } else if (grabbed >= 0) Bot.dir(-1);
-    else if (i > 10) Bot.jumpKey(false);
-    Bot.tick();
-    if (G.dead) break;
-  }
-  Bot.jumpKey(false); Bot.dir(0);
-  Bot.expect(G.lanternsGot === 1, "the lantern under the ledge");
-  for (let i = 0; i < 80 && G.dead; i++) Bot.tick();
-  Bot.press("KeyR"); Bot.tick();
-  Bot.waitUntil(() => G.ropes.length && G.ropes[0].len >= 119, 600, "the rope");
   swingAcross(150, 10, 0.5);
   Bot.walkTo(570);
 };
-var REL_BACK = 0.3;
 SOLUTIONS["HAUL ACROSS"] = () => {
   // The rope first. Then record the shade while you swing across on it: the shade crosses the way you did and stays on the plate.
   Bot.record("swing");

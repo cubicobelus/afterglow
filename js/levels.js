@@ -1003,7 +1003,6 @@ def(6, "ROPE", {
   g.pit(1, 22);
   g.fill(23, 9, 30, 14, "#");
   g.fill(28, 7, 28, 8, "X");
-  g.set(4, 9, "o");
   g.set(4, 2, "L").set(14, 4, "L").set(26, 5, "L");
 });
 
@@ -1114,7 +1113,6 @@ def(6, "DOCKSIDE", {
   g.fill(30, 3, 30, 14, "#");
   g.fill(30, 1, 30, 2, "X");
   g.set(3, 10, "L").set(12, 8, "L").set(21, 4, "L").set(24, 2, "L");
-  g.set(23, 3, "o");
 });
 
 // ================================================================ tier 8: the garden (vine, mushrooms, roots)
@@ -1908,6 +1906,9 @@ const DIARY = {
   "THE LENS": "IF THE LAMP GOES OUT SHE WILL NOT FIND THE HARBOUR. IT WILL NOT GO OUT.",
   "TURRET": "THE INK HAS RUN. ONLY THIS IS LEFT: ...THE OIL RAN OUT AT MIDNIGHT.",
   "PERISCOPE": "I TOOK THE OLD SHIP OUT TO FIND HER. I LEFT THE LAMP TO NO ONE.",
+  "GRAPPLE": "LOG. WIND NORTH EAST, RISING. I CAN SEE HER LANTERN. SHE CANNOT SEE MINE.",
+  "HAND OVER HAND": "LOG. THE HOLD IS TAKING WATER. THE CARGO WILL NOT STAY TIED.",
+  "BALLAST": "LOG. I HAVE TIED THE WHEEL AND LIT THE LAST LANTERN ON THE DECK.",
   "HANGING VINE": "I COME BACK EVERY SPRING. HIS SEEDS STILL COME UP WITHOUT HIM.",
   "CANOPY": "THAT NIGHT A LIGHT ON THE WATER LED ME HOME. NOBODY BELIEVES ME.",
   "FOUR CORNERS": "SOMETHING FOLLOWS ME DOWN THE STAIRS. NO. IT WAS LEADING.",
