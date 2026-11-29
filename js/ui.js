@@ -345,7 +345,9 @@ const App = (() => {
     const gotLantern = G.lanternsGot > 0;
     if (gotLantern) save.lanterns[i] = true;
     persist();
-    A.result = { time: t, deaths: G.deaths, echoes: G.recCount, newBest, earned, lantern: gotLantern, par };
+    // The lantern that completes the set also shows the last diary line.
+    const lastLantern = gotLantern && totalLanterns > 0 && totalLanternsGot() === totalLanterns;
+    A.result = { time: t, deaths: G.deaths, echoes: G.recCount, newBest, earned, lantern: gotLantern, lastLantern, par };
   };
 
   function goSelect() {
@@ -1159,6 +1161,12 @@ const App = (() => {
         lines.forEach((l, i) => Font.draw(ctx, l, SCREEN_W / 2, 199 + i * 10, { scale: 1, color: "#e8dcb0", align: "center" }));
         menuY = 212 + lines.length * 10 + 4;
       }
+      if (r.lastLantern) {
+        const y = menuY - 10;
+        Font.draw(ctx, "EVERY LANTERN FOUND", SCREEN_W / 2, y, { scale: 1, color: "#ffd35a", align: "center" });
+        Font.wrap(LAST_LANTERN, 440, 1).forEach((l, i) => Font.draw(ctx, l, SCREEN_W / 2, y + 12 + i * 10, { scale: 1, color: "#fff3b0", align: "center" }));
+        menuY += 12 + Font.wrap(LAST_LANTERN, 440, 1).length * 10 + 4;
+      }
     }
     menu(completeItems(), hits, SCREEN_W / 2, menuY, 26);
   }
@@ -1174,6 +1182,7 @@ const App = (() => {
     if (final) {
       Font.draw(ctx, "THANK YOU FOR PLAYING", SCREEN_W / 2, 252, { scale: 1, color: "#ffe9a8", align: "center" });
       Font.draw(ctx, "STARS " + totalStars() + "/" + (gameLevels * 3) + "   LANTERNS " + totalLanternsGot() + "/" + totalLanterns, SCREEN_W / 2, 268, { scale: 1, color: "#ffd35a", align: "center" });
+      if (totalLanterns > 0 && totalLanternsGot() === totalLanterns) Font.draw(ctx, LAST_LANTERN, SCREEN_W / 2, 286, { scale: 1, color: "#fff3b0", align: "center" });
     }
     if (A.endT > 60 && Math.floor(A.T / 30) % 2 === 0) Font.draw(ctx, "PRESS ENTER", SCREEN_W / 2, SCREEN_H - 30, { scale: 1, color: "#9aa3bb", align: "center" });
     ctx.globalAlpha = 1;

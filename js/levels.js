@@ -1877,7 +1877,11 @@ const PAR = {
 };
 for (const l of LEVELS) l.par = PAR[l.name];
 
-// The keeper's diary: each hidden lantern holds one line, shown on the level complete screen once the lantern has been found.
+// The diary: each hidden lantern holds one line, shown on the level complete screen once the lantern has been found.
+// Read in order they tell the night the lamp went out. Page one is the keeper's own diary; page two is what the water
+// kept (his drowned pages, the ship's log, his daughter years later, the Trench bringing old lines back changed,
+// carvings under the tower); page three is the flame itself. Tier 7's lines wait for its rework. Lines for lanterns
+// not placed yet are in the notes (story-text).
 const DIARY = {
   "THE PLATE": "DAY ONE. THE LAMP NEEDS OIL AND I NEED A REASON TO CLIMB.",
   "STEPPING STONE": "I COUNT THE BARRELS EVERY NIGHT. THEY NEVER COME OUT EVEN.",
@@ -1888,5 +1892,17 @@ const DIARY = {
   "TRAMPOLINE": "THE PUMPS WERE MY FATHER'S WORK. I ONLY OIL THEM.",
   "SLINGSHOT": "THE TIDE KNOWS MY ROUTE BETTER THAN I DO.",
   "LONG CROSSING": "WATER IN THE ENGINE ROOM AGAIN. I CALLED IT A DREAM.",
+  "DOLDRUMS": "MY DAUGHTER SAYS THE WIND IN THE LAMP ROOM IS SINGING TO HER.",
+  "CHORUS": "I TRIMMED THE WICK TWICE TONIGHT. THE FLAME LEANS TOWARD THE SEA.",
+  "APEX": "SHE TOOK THE BOAT TO THE MAINLAND. THE GLASS SAYS A STORM IS COMING.",
+  "THE LENS": "IF THE LAMP GOES OUT SHE WILL NOT FIND THE HARBOUR. IT WILL NOT GO OUT.",
+  "TURRET": "THE INK HAS RUN. ONLY THIS IS LEFT: ...THE OIL RAN OUT AT MIDNIGHT.",
+  "PERISCOPE": "I TOOK THE OLD SHIP OUT TO FIND HER. I LEFT THE LAMP TO NO ONE.",
+  "HANGING VINE": "I COME BACK EVERY SPRING. HIS SEEDS STILL COME UP WITHOUT HIM.",
+  "CANOPY": "THAT NIGHT A LIGHT ON THE WATER LED ME HOME. NOBODY BELIEVES ME.",
+  "FOUR CORNERS": "SOMETHING FOLLOWS ME DOWN THE STAIRS. NO. IT WAS LEADING.",
+  "KEYSTONE": "CARVED IN THE STONE: THE FIRE CAME FIRST. WE ONLY BUILT AROUND IT.",
 };
+// Shown once every lantern in the game has been found: on the level complete screen of the last one, and on the ending.
+const LAST_LANTERN = "WRITTEN ON THE INSIDE OF THE LENS, IN HIS HAND: KEEP HER LIT.";
 for (const l of LEVELS) if (DIARY[l.name]) l.diary = DIARY[l.name];
