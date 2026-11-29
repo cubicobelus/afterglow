@@ -1819,6 +1819,12 @@ SOLUTIONS["GREEN DARK"] = () => {
   Bot.walkTo(248, 3);
   settle("glow", 30);
   Bot.dir(-1);
+  for (let i = 0; i < 500 && !G.won && Bot.px() > 110; i++) { Bot.tick(); if (G.dead) Bot.fail("died on the thorns"); }
+  // The lantern hangs in the dark at the roof of the corridor, a jump above the way to the exit.
+  Bot.walkTo(90, 3);
+  Bot.jumpTo(90, 24);
+  Bot.expect(G.lanternsGot === 1, "the lantern in the dark corridor");
+  Bot.dir(-1);
   for (let i = 0; i < 500 && !G.won; i++) { Bot.tick(); if (G.dead) Bot.fail("died on the thorns"); }
   Bot.dir(0);
   Bot.expect(G.won, "across the thorns");
