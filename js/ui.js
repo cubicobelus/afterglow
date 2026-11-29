@@ -396,8 +396,8 @@ const App = (() => {
   function titleItems() {
     const any = save.done.some(Boolean);
     return [
-      { label: any ? "CONTINUE" : "PLAY", fs: true, act: () => startLevel(any ? Math.min(firstOpen(), LEVELS.length - 1) : 0) },
-      { label: "LEVELS", fs: true, act: () => { fadeTo(() => { A.state = "select"; A.selLevel = Math.min(firstOpen(), LEVELS.length - 1); A.syncSel = A.selLevel; A.page = pageOf(A.selLevel); }); } },
+      { label: any ? "CONTINUE" : "PLAY", act: () => startLevel(any ? Math.min(firstOpen(), LEVELS.length - 1) : 0) },
+      { label: "LEVELS", act: () => { fadeTo(() => { A.state = "select"; A.selLevel = Math.min(firstOpen(), LEVELS.length - 1); A.syncSel = A.selLevel; A.page = pageOf(A.selLevel); }); } },
       { label: "SETTINGS", act: () => openSettings("title") },
     ];
   }
@@ -798,16 +798,27 @@ const App = (() => {
     drawPlainBg();
     Font.draw(ctx, "LEVELS", SCREEN_W / 2, 10, { scale: 3, color: "#ffe9a8", align: "center" });
     // Page tabs, top left. Q and E (or the page keys) turn the page.
+    // One row of tabs with the current page's name under it. The current tab sits in a box; the one under the mouse
+    // is underlined, so the tabs read as something to click.
+    let tx = 12;
     PAGES.forEach((pg, k) => {
       if (!pageVisible(k)) return;
-      const on = A.page === k, ty = 8 + k * 13;
-      const over = A.mouse.x >= 8 && A.mouse.x < 148 && A.mouse.y >= ty - 2 && A.mouse.y < ty + 10;
-      const label = "PAGE " + (k + 1) + "  " + pg.name;
-      Font.draw(ctx, label, 12, ty, { scale: 1, color: on ? "#ffe9a8" : over ? "#c9d2ea" : "#6d7690", shadow: null });
-      // The tab under the mouse is underlined, so the tabs read as something to click.
-      if (over && !on) { ctx.fillStyle = "rgba(201,210,234,0.6)"; ctx.fillRect(12, ty + 8, Font.width(label, 1), 1); }
-      hits.push({ x: 8, y: ty - 2, w: 140, h: 12, i: 90 + k, act: () => { A.page = k; if (pageHasLevels(k)) { const f = LEVELS.findIndex((l, n) => pageOf(n) === k); A.selLevel = f; A.syncSel = f; } } });
+      const on = A.page === k, ty = 8, label = "PAGE " + (k + 1), tw0 = Font.width(label, 1);
+      const over = A.mouse.x >= tx - 4 && A.mouse.x < tx + tw0 + 4 && A.mouse.y >= ty - 4 && A.mouse.y < ty + 12;
+      if (on) {
+        ctx.fillStyle = "rgba(255,233,168,0.14)";
+        ctx.fillRect(tx - 4, ty - 4, tw0 + 8, 16);
+        ctx.strokeStyle = "rgba(255,233,168,0.7)";
+        ctx.lineWidth = 1;
+        ctx.strokeRect(tx - 3.5, ty - 3.5, tw0 + 7, 15);
+      }
+      Font.draw(ctx, label, tx, ty, { scale: 1, color: on ? "#ffe9a8" : over ? "#c9d2ea" : "#6d7690", shadow: null });
+      if (over && !on) { ctx.fillStyle = "rgba(201,210,234,0.6)"; ctx.fillRect(tx, ty + 9, tw0, 1); }
+      const hx = tx - 4;
+      tx += tw0 + 14;
+      hits.push({ x: hx, y: ty - 4, w: tw0 + 8, h: 16, i: 90 + k, act: () => { A.page = k; if (pageHasLevels(k)) { const f = LEVELS.findIndex((l, n) => pageOf(n) === k); A.selLevel = f; A.syncSel = f; } } });
     });
+    Font.draw(ctx, PAGES[A.page].name, 12, 24, { scale: 1, color: "#ffe9a8", shadow: null });
     const tw = 40, th = 46, x0 = 150, gap = 3;
     const bonusX = x0 + 9 * (tw + gap) + 16;
     ctx.fillStyle = "rgba(200,210,235,0.12)";
@@ -914,8 +925,13 @@ const App = (() => {
     ctx.globalAlpha = 1;
   }
 
-  function drawPlay() {
+  // Under a menu (pause, level complete) the level is drawn bare: no hud, title or hint showing through the dim.
+  function drawPlay(under) {
     Render.world(ctx, A.T);
+    if (under) {
+      if (G.won) { ctx.fillStyle = "rgba(255,244,200," + Math.min(0.55, G.winT / 90) + ")"; ctx.fillRect(0, 0, SCREEN_W, SCREEN_H); }
+      return;
+    }
     Render.hud(ctx, A.T, levelNum[A.idx]);
     if (A.introT < 120) {
       const a = A.introT < 20 ? A.introT / 20 : Math.max(0, 1 - (A.introT - 70) / 50);
@@ -954,15 +970,16 @@ const App = (() => {
   }
 
   function drawPause(hits) {
-    drawPlay();
+    drawPlay(true);
     dim(0.7);
     Font.draw(ctx, "PAUSED", SCREEN_W / 2, 70, { scale: 4, color: "#ffe9a8", align: "center" });
+    Font.draw(ctx, levelNum[A.idx] + "  " + LEVELS[A.idx].name, SCREEN_W / 2, 110, { scale: 1, color: "#c9d0e2", align: "center" });
     menu(pauseItems(), hits, SCREEN_W / 2, 140, 28);
     Font.draw(ctx, keyName(Input.bind.pause[0]) + " TO RESUME   " + keyName(Input.bind.fullscreen[0]) + " FULLSCREEN", SCREEN_W / 2, SCREEN_H - 24, { scale: 1, color: "rgba(200,210,235,0.5)", align: "center" });
   }
 
   function drawComplete(hits) {
-    drawPlay();
+    drawPlay(true);
     dim(0.7);
     const r = A.result || { time: 0, deaths: 0, echoes: 0, newBest: false, earned: [true, false, false], lantern: false, par: { t: 0, r: 0 } };
     const def = LEVELS[A.idx];
@@ -1048,8 +1065,8 @@ const App = (() => {
       const w = Font.width(A.toast.text, 1) + 20;
       ctx.globalAlpha = a;
       ctx.fillStyle = "rgba(5,6,14,0.85)";
-      ctx.fillRect((SCREEN_W - w) / 2, 6, w, 18);
-      Font.draw(ctx, A.toast.text, SCREEN_W / 2, 11, { scale: 1, color: "#ffe9a8", align: "center", shadow: null });
+      ctx.fillRect((SCREEN_W - w) / 2, SCREEN_H - 27, w, 18);
+      Font.draw(ctx, A.toast.text, SCREEN_W / 2, SCREEN_H - 22, { scale: 1, color: "#ffe9a8", align: "center", shadow: null });
       ctx.globalAlpha = 1;
     }
     if (A.fade > 0) {
@@ -1058,7 +1075,7 @@ const App = (() => {
     }
     // A hand over anything that can be clicked, worked out every frame so it follows screen changes under a still mouse.
     const m = A.mouse, over = A.hits.some((h) => (h.act || h.level !== undefined) && m.x >= h.x && m.x < h.x + h.w && m.y >= h.y && m.y < h.y + h.h);
-    const cur = over ? "pointer" : "";
+    const cur = A.state === "play" ? "none" : over ? "pointer" : "";
     if (canvas.style.cursor !== cur) canvas.style.cursor = cur;
   }
 
@@ -1115,14 +1132,19 @@ const App = (() => {
   const fsElement = () => document.fullscreenElement || document.webkitFullscreenElement;
 
   // Chrome and Edge can hand Esc to the page while fullscreen, so one tap of Esc leaves fullscreen like F does.
+  // When the lock works (Chrome, Edge), a tap of Esc stays the game's (pause, back) and the browser leaves fullscreen
+  // when Esc is held. Elsewhere Esc leaves fullscreen, and leaving it mid-level pauses.
+  let escLocked = false;
   function lockEsc() {
     try {
-      if (navigator.keyboard && navigator.keyboard.lock) navigator.keyboard.lock(["Escape"]).catch(() => { /* not allowed */ });
+      if (navigator.keyboard && navigator.keyboard.lock) return navigator.keyboard.lock(["Escape"]).then(() => { escLocked = true; }).catch(() => { /* not allowed */ });
     } catch (e) { /* not supported */ }
+    return Promise.resolve();
   }
 
   function unlockEsc() {
     try {
+      escLocked = false;
       if (navigator.keyboard && navigator.keyboard.unlock) navigator.keyboard.unlock();
     } catch (e) { /* not supported */ }
   }
@@ -1135,9 +1157,9 @@ const App = (() => {
     try {
       const p = req.call(el);
       if (p && p.then) {
-        p.then(() => {
-          lockEsc();
-          A.toast = { text: keyName(Input.bind.fullscreen[0]) + " OR ESC LEAVES FULLSCREEN", t: A.T };
+        p.then(() => lockEsc()).then(() => {
+          const f = keyName(Input.bind.fullscreen[0]);
+          A.toast = { text: escLocked ? "HOLD ESC OR PRESS " + f + " TO LEAVE FULLSCREEN" : f + " OR ESC LEAVES FULLSCREEN", t: A.T };
         }).catch(() => { /* refused: stay windowed */ });
       }
     } catch (e) { /* refused: stay windowed */ }
@@ -1166,7 +1188,7 @@ const App = (() => {
     Sfx.resume();
     if (e.repeat || A.rebind) return;
     if (Input.bind.fullscreen.includes(e.code)) { toggleFullscreen(); return; }
-    if (e.code === "Escape" && fsElement()) {
+    if (e.code === "Escape" && fsElement() && !escLocked) {
       Input.pressed.Escape = false;
       exitFullscreen();
       return;
@@ -1178,11 +1200,14 @@ const App = (() => {
     }
   });
 
+  // Scales are worked out in real screen pixels (a 125% Windows display is 1.25 of them per CSS pixel). A whole number
+  // keeps every game pixel the same size, so the scale snaps down to one when that loses less than a tenth of the room.
   function fit() {
-    const w = window.innerWidth, h = window.innerHeight;
-    const s = Math.min(w / SCREEN_W, h / SCREEN_H);
-    canvas.style.width = Math.floor(SCREEN_W * s) + "px";
-    canvas.style.height = Math.floor(SCREEN_H * s) + "px";
+    const dpr = window.devicePixelRatio || 1, w = window.innerWidth * dpr, h = window.innerHeight * dpr;
+    let s = Math.min(w / SCREEN_W, h / SCREEN_H);
+    if (s >= 1 && Math.floor(s) / s >= 0.9) s = Math.floor(s);
+    canvas.style.width = (SCREEN_W * s / dpr) + "px";
+    canvas.style.height = (SCREEN_H * s / dpr) + "px";
   }
   window.addEventListener("resize", fit);
   fit();
