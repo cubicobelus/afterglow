@@ -1007,32 +1007,34 @@ def(6, "ROPE", {
   g.set(4, 2, "L").set(14, 4, "L").set(26, 5, "L");
 });
 
-def(6, "CRANE", {
-  echoes: ["phase", "shade"], recMax: 20,
-  hint: "THE DOOR IS BACK HOME AND THE PLATE IS ACROSS THE WATER, SHUT IN GLASS. THE PLATFORM CAN TAKE MORE THAN ONE PASSENGER, ONE AT A TIME.",
+def(6, "RIGGING", {
+  echoes: ["swing"], recMax: 16,
+  hint: "THE CEILING IS TOO LOW TO JUMP UNTIL THE PLATFORM HAS CARRIED YOU OUT. A ROPE IS RECORDED WHERE YOU LEFT IT, EVEN IN MID AIR.",
 }, (g) => {
   g.base();
-  g.set(10, 14, "@");
-  g.fill(5, 1, 5, 8, "#").fill(5, 9, 5, 14, "A");
-  g.fill(2, 13, 2, 14, "X");
-  g.pit(13, 20);
-  g.mover(12, 15, 18, 15, 3, { sp: 40, dwell: 60 });
-  // The plate sits in a glass closet: only something that rode over can open it, and only something else can walk in.
-  g.fill(23, 8, 25, 8, "#").fill(25, 9, 25, 14, "#").fill(23, 9, 23, 14, "%");
-  g.set(24, 14, "a");
-  g.set(8, 8, "L").set(16, 5, "L").set(28, 8, "L");
+  g.fill(1, 9, 5, 14, "#");
+  g.set(2, 8, "@");
+  g.fill(1, 1, 14, 6, "#");
+  g.pit(6, 26);
+  g.mover(6, 9, 13, 9, 3, { sp: 40, dwell: 60 });
+  g.fill(27, 9, 30, 14, "#");
+  g.fill(29, 7, 29, 8, "X");
+  g.set(3, 7, "L").set(18, 4, "L").set(28, 4, "L");
 });
 
-def(6, "BOUNCE WELL", {
-  echoes: ["spring", "pull"], recMax: 20,
-  hint: "THE SPRING THROWS YOU HIGH ENOUGH BUT NOT FAR ENOUGH. A PULL HUNG AT THE TOP OF THE BOUNCE WILL HOLD YOU THERE WHILE YOU DRIFT ACROSS.",
+def(6, "HAND OVER HAND", {
+  echoes: ["swing", "swing"], recMax: 16,
+  hint: "THE FAR BANK IS HIGHER THAN ANY ONE ROPE CAN THROW YOU. A ROPE IS RECORDED WHEREVER YOU STOP, EVEN WHILE YOU SWING ON ANOTHER.",
 }, (g) => {
   g.base();
-  g.set(2, 14, "@");
-  g.pit(6, 11);
-  g.fill(12, 6, 30, 14, "#");
-  g.fill(28, 4, 28, 5, "X");
-  g.set(4, 8, "L").set(9, 4, "L").set(22, 3, "L");
+  g.fill(1, 12, 5, 12, "#");
+  g.set(2, 11, "@");
+  g.fill(6, 1, 13, 6, "#");
+  g.pit(1, 20);
+  g.fill(21, 4, 30, 14, "#");
+  g.fill(29, 2, 29, 3, "X");
+  g.set(10, 7, "o");
+  g.set(3, 8, "L").set(16, 8, "L").set(26, 3, "L");
 });
 
 def(6, "HAUL ACROSS", {
@@ -1050,21 +1052,6 @@ def(6, "HAUL ACROSS", {
   g.set(4, 2, "L").set(14, 4, "L").set(25, 4, "L");
 });
 
-def(6, "RIGGING", {
-  echoes: ["swing"], recMax: 16,
-  hint: "THE CEILING IS TOO LOW TO JUMP UNTIL THE PLATFORM HAS CARRIED YOU OUT. A ROPE IS RECORDED WHERE YOU LEFT IT, EVEN IN MID AIR.",
-}, (g) => {
-  g.base();
-  g.fill(1, 9, 5, 14, "#");
-  g.set(2, 8, "@");
-  g.fill(1, 1, 14, 6, "#");
-  g.pit(6, 26);
-  g.mover(6, 9, 13, 9, 3, { sp: 40, dwell: 60 });
-  g.fill(27, 9, 30, 14, "#");
-  g.fill(29, 7, 29, 8, "X");
-  g.set(3, 7, "L").set(18, 4, "L").set(28, 4, "L");
-});
-
 def(6, "FLING", {
   echoes: ["pull", "swing"], recMax: 16,
   hint: "THE FAR BANK IS FURTHER THAN ANY ROPE YOU CAN HANG FROM THE EDGE CAN THROW YOU. A WELL CARRIES YOU OUT TO WHERE A ROPE CAN HANG.",
@@ -1074,6 +1061,24 @@ def(6, "FLING", {
   g.pit(7, 28);
   g.fill(30, 13, 30, 14, "X");
   g.set(4, 8, "L").set(12, 4, "L").set(22, 4, "L").set(28, 8, "L");
+});
+
+def(6, "BALLAST", {
+  echoes: ["swing", "pull", "shade"], recMax: 30,
+  hint: "THE DOOR WANTS TWO PLATES HELD, AND THE ROPE CANNOT BE ONE OF THEM. NOTHING REACHES THE BANK ON THE FIRST TRY.",
+}, (g) => {
+  g.base();
+  g.fill(1, 10, 2, 14, "#");
+  g.set(1, 9, "@");
+  g.fill(1, 1, 14, 4, "#");
+  g.pit(3, 14);
+  g.fill(15, 13, 22, 14, "#");
+  g.fill(23, 9, 30, 14, "#");
+  g.set(22, 8, "=").set(22, 7, "a").set(28, 8, "a");
+  g.fill(30, 1, 30, 4, "#").fill(30, 5, 30, 8, "A");
+  g.fill(31, 7, 31, 8, "X");
+  g.set(17, 5, "o");
+  g.set(4, 6, "L").set(11, 8, "L").set(26, 5, "L");
 });
 
 def(6, "SALVAGE", {
@@ -1093,18 +1098,23 @@ def(6, "SALVAGE", {
 
 
 def(6, "DOCKSIDE", {
-  bonus: 20, echoes: ["pull", "shade"], recMax: 60,
-  hint: "A PLATFORM, A WELL AND A LIFT, IN THAT ORDER. THE LIFT STOPS FAR BELOW THE LEDGE: AN ECHO HUNG AT THE TOP OF ITS TRAVEL IS THE STEP THAT REACHES IT.",
+  bonus: 20, echoes: ["pull", "swing", "swing"], recMax: 16,
+  hint: "THE DOOR WANTS A WEIGHT ON ITS PLATE, AND YOU HAVE NO SHADE TO LEAVE THERE.",
 }, (g) => {
   g.base();
-  g.set(2, 14, "@");
-  g.pit(7, 13);
-  g.mover(6, 15, 11, 15, 3, { sp: 40, dwell: 60 });
-  g.pit(16, 21);
-  g.mover(24, 15, 24, 8, 3, { sp: 40, dwell: 90 });
-  g.fill(28, 4, 30, 14, "#");
-  g.fill(29, 2, 29, 3, "X");
-  g.set(4, 8, "L").set(10, 5, "L").set(17, 4, "L").set(25, 3, "L");
+  g.fill(1, 12, 3, 12, "#");
+  g.set(2, 11, "@");
+  g.fill(1, 1, 5, 9, "#");
+  g.fill(6, 1, 16, 6, "#");
+  g.pit(4, 25);
+  g.mover(4, 12, 5, 12, 2, { sp: 40, dwell: 60 });
+  g.fill(26, 6, 28, 14, "#");
+  g.set(27, 5, "a");
+  g.fill(29, 1, 29, 5, "A").fill(29, 6, 29, 14, "#");
+  g.fill(30, 3, 30, 14, "#");
+  g.fill(30, 1, 30, 2, "X");
+  g.set(3, 10, "L").set(12, 8, "L").set(21, 4, "L").set(24, 2, "L");
+  g.set(23, 3, "o");
 });
 
 // ================================================================ tier 8: the garden (vine, mushrooms, roots)
@@ -1817,8 +1827,6 @@ const PAR = {
   "SURFACE LIGHT": { t: 20, r: 1 },
   "TWO TIERS": { t: 35, r: 2 },
   "GRAPPLE": { t: 20, r: 1 },
-  "CRANE": { t: 35, r: 2 },
-  "BOUNCE WELL": { t: 25, r: 2 },
   "SPROUT": { t: 25, r: 1 },
   "HANGING VINE": { t: 25, r: 1 },
   "GREEN DARK": { t: 45, r: 2 },
@@ -1838,7 +1846,7 @@ const PAR = {
   "THE FIRST LIGHT": { t: 90, r: 4 },
   "WINDFALL": { t: 40, r: 2 },
   "SALVAGE": { t: 90, r: 3 },
-  "DOCKSIDE": { t: 130, r: 2 },
+  "DOCKSIDE": { t: 80, r: 3 },
   "CANOPY": { t: 35, r: 2 },
   "DEEP END": { t: 35, r: 2 },
   "GOLDEN HOUR": { t: 80, r: 3 },
@@ -1848,7 +1856,9 @@ const PAR = {
   "ROPE": { t: 30, r: 1 },
   "HAUL ACROSS": { t: 35, r: 2 },
   "RIGGING": { t: 45, r: 1 },
+  "HAND OVER HAND": { t: 40, r: 2 },
   "FLING": { t: 30, r: 2 },
+  "BALLAST": { t: 80, r: 4 },
   "BOUGH": { t: 20, r: 1 },
   "ROOT BRIDGE": { t: 25, r: 1 },
   "TRELLIS": { t: 35, r: 2 },

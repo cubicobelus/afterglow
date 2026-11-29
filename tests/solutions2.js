@@ -500,55 +500,6 @@ SOLUTIONS["DOLDRUMS"] = () => {
 };
 
 
-// ================================================================ tier 7: the wreck (pull, cargo platforms)
-SOLUTIONS["BOUNCE WELL"] = () => {
-  // A spring at the edge, a bounce held to the top, and a pull recorded at the top of the bounce: it holds you there while you drift
-  // over to the ledge.
-  const bounce = (stopAtApex) => {
-    settle("spring", 30);
-    Bot.walkTo(100, 3);
-    Bot.jumpKey(true);
-    let bounced = false;
-    for (let i = 0; i < 160; i++) {
-      if (!bounced && G.p.vy < -600) { bounced = true; Bot.dir(1); }
-      if (bounced && stopAtApex && G.p.vy > -30) { Bot.jumpKey(false); Bot.dir(0); Bot.stop(); return; }
-      Bot.tick();
-      if (G.dead) Bot.fail("fell");
-      if (bounced && !stopAtApex && i > 60 && G.p.onGround) break;
-    }
-    Bot.jumpKey(false);
-    Bot.dir(0);
-  };
-  recWait("spring", 100, 12);
-  Bot.record("pull");
-  bounce(true);
-  Bot.expect(G.echoes.pull, "the pull recorded");
-  bounce(false);
-  Bot.expect(G.p.onGround && Bot.px() > 250, "up on the ledge");
-  Bot.walkTo(570);
-};
-SOLUTIONS["CRANE"] = () => {
-  // The phase rides the platform over and stops at the glass, which opens around it. The shade rides over next, walks through the hole and
-  // stays on the plate, which holds the door back home.
-  const ride = (x) => {
-    Bot.walkTo(262, 4);
-    Bot.waitUntil(() => G.t > 250, 900, "the platform to cross");
-    Bot.walkTo(x, 3);
-  };
-  Bot.record("phase");
-  ride(448);
-  Bot.run(10);
-  Bot.stop();
-  Bot.record("shade");
-  ride(440);
-  settle("phase", 30);
-  Bot.walkTo(490, 3);
-  Bot.run(20);
-  Bot.stop();
-  Bot.waitUntil(() => G.L.doorOpen.a, 900, "the shade to reach the plate");
-  Bot.walkTo(44);
-};
-
 // ================================================================ tier 8: the garden (vine, mushrooms, roots)
 
 // Climb a vine: stand at its column, hold jump, and step sideways onto the ledge when the feet reach topY.
@@ -1315,12 +1266,71 @@ const stHoist = (key, footX, onX, shadeAbove, ledgeX) => ({
     Bot.expect(G.won || (G.p.onGround && G.p.y + PH < 85), "up on the ledge");
   },
 });
+// Dockside: the platform, a well and one rope get you onto the wreck, and the second rope slot is left over to stand on the plate.
+const DK = { wellHold: 22, wellStop: 26, ropeX: 285, rel: 1.1 };
+const dkSettled = () => G.ropes.every((r) => r.len >= 119) && Object.values(G.echoes).every((e) => e.restT > 40);
+// Wait at the dock for the platform, board it and walk to its front. The well, if it is already there, draws you off.
+const dkBoard = (m) => {
+  Bot.waitUntil(() => m.x <= m.x0 + 1 && m.dx === 0, 1200, "the platform at the dock");
+  Bot.walkTo(m.x + 20, 3);
+  Bot.waitUntil(() => G.p.stand === m, 300, "on the platform");
+  for (let i = 0; i < 120 && Bot.px() - m.x < 30; i++) { Bot.dir(1); Bot.tick(); }
+  Bot.dir(0);
+  Bot.waitUntil(() => (G.p.stand === m && m.x >= m.x1 - 1) || (!G.p.onGround && G.p.stand !== m), 1200, "the far end");
+};
+// Hanging in the well, steer right to the rope, pump it and let go at the front of the swing.
+const dkThrow = () => {
+  let tOn = 0, rel = -1, grabbed = -1;
+  Bot.dir(1);
+  for (let i = 0; i < 900; i++) {
+    if (G.p.rope) {
+      if (grabbed < 0) grabbed = i;
+      tOn++;
+      Bot.jumpKey(false);
+      Bot.dir(G.p.rope.w >= 0 ? 1 : -1);
+      if (G.p.rope.th > DK.rel && G.p.rope.w > 0 && tOn > 40 && rel < 0) { Bot.jumpKey(true); rel = i; }
+    } else if (grabbed >= 0) { Bot.dir(1); Bot.jumpKey(false); }
+    Bot.tick();
+    if (G.dead) Bot.fail("fell from the throw");
+    if (rel >= 0 && !G.p.rope && G.p.onGround) break;
+  }
+  Bot.jumpKey(false); Bot.dir(0);
+  Bot.expect(rel >= 0 && G.p.onGround && Bot.px() > 520, "thrown onto the wreck");
+};
 SOLUTIONS["DOCKSIDE"] = () => {
-  runChain([
-    stFerry(),
-    stPull("pull", 320, 455),
-    stHoist("shade", 472, 528, 0, 582),
-  ], () => { if (!G.won) Bot.walkTo(592); });
+  const m = G.L.movers[0];
+  // The well: ride out, jump from the front of the platform and stop at the top. It hangs over the water.
+  Bot.record("pull");
+  dkBoard(m);
+  Bot.dir(1); Bot.jumpKey(true);
+  for (let i = 0; i < DK.wellStop; i++) { if (i === DK.wellHold) Bot.jumpKey(false); Bot.tick(); }
+  Bot.dir(0); Bot.jumpKey(false);
+  Bot.stop();
+  Bot.waitUntil(dkSettled, 900, "the well");
+  // The rope: the well holds you out over the water; walk out of its right side and stop there.
+  Bot.record("swing");
+  Bot.waitUntil(dkSettled, 900, "the well again");
+  dkBoard(m);
+  Bot.dir(1);
+  for (let i = 0; i < 300 && Bot.px() < DK.ropeX; i++) Bot.tick();
+  Bot.dir(0);
+  Bot.stop();
+  Bot.waitUntil(dkSettled, 900, "the rope");
+  // The weight: the same trip, then stand on the plate.
+  Bot.record("swing2");
+  Bot.waitUntil(dkSettled, 900, "the rope again");
+  dkBoard(m);
+  dkThrow();
+  Bot.walkTo(550, 3);
+  Bot.run(25);
+  Bot.stop();
+  Bot.waitUntil(dkSettled, 1500, "every echo at rest");
+  dkBoard(m);
+  dkThrow();
+  Bot.waitUntil(() => G.L.doorOpen.a, 900, "the door to open");
+  Bot.walkTo(588, 4);
+  Bot.jumpTo(610, 24);
+  Bot.walkTo(611, 3);
 };
 SOLUTIONS["GOLDEN HOUR"] = () => {
   // Ring one at the left bank; a swap brings it to the middle of the bridge. Ring two is recorded at the foot of the stairs after crossing, hung in
@@ -1569,6 +1579,55 @@ SOLUTIONS["RIGGING"] = () => {
   }
   Bot.walkTo(590);
 };
+// Hand over hand: one attempt from the ledge. Jump out, grab the rope, pump, let go forward past relTh and carry on to the next rope.
+// stopAfter (recording run): return that many ticks after letting go of the first rope. withSecond: swing on the second rope too,
+// staying on it until the lantern is in and then letting go for the bank.
+const HOH = { sx: 100, hold: 30, rel1: 1.2, tmin1: 110, rel2: 0.8, tmin2: 100, stop: 20 };
+const ropesFull = (n) => G.ropes.length >= n && G.ropes.every((r) => r.len >= 119);
+const handOver = (stopAfter, withSecond) => {
+  Bot.walkTo(HOH.sx, 2);
+  Bot.dir(1); Bot.jumpKey(true);
+  let grabbed = -1, rel = -1, tOn = 0, cur = null, n = 0;
+  for (let i = 0; i < 1500; i++) {
+    const p = G.p;
+    if (p.rope) {
+      if (p.rope.echo !== cur) { cur = p.rope.echo; n++; tOn = 0; }
+      if (grabbed < 0) grabbed = i;
+      tOn++;
+      Bot.jumpKey(false);
+      Bot.dir(p.rope.w >= 0 ? 1 : -1);
+      const ready = n === 1 ? tOn > HOH.tmin1 && p.rope.th > HOH.rel1 : withSecond && G.lanternsGot >= 1 && tOn > HOH.tmin2 && p.rope.th > HOH.rel2;
+      if (ready && p.rope.w > 0) { Bot.jumpKey(true); if (n === 1 && rel < 0) rel = i; }
+    } else if (grabbed >= 0) { Bot.dir(1); Bot.jumpKey(false); }
+    else if (i >= HOH.hold) Bot.jumpKey(false);
+    Bot.tick();
+    if (G.dead) Bot.fail("fell off the ropes");
+    if (stopAfter !== null && rel >= 0 && i - rel >= stopAfter) return;
+    if (!G.p.rope && G.p.onGround && grabbed >= 0) break;
+  }
+  Bot.jumpKey(false); Bot.dir(0);
+};
+SOLUTIONS["HAND OVER HAND"] = () => {
+  // Rope one at the top of a jump off the ledge. Rope two is recorded while swinging on rope one: let go at the front of the arc and
+  // stop on the way up, out over the water. Then swing on one, let go into two, and swing on two (far enough back for the lantern)
+  // up onto the high bank.
+  Bot.record("swing");
+  Bot.walkTo(HOH.sx, 2);
+  Bot.dir(1); Bot.jumpKey(true);
+  for (let i = 0; i < 26; i++) Bot.tick();
+  Bot.dir(0); Bot.jumpKey(false);
+  Bot.stop();
+  Bot.waitUntil(() => ropesFull(1), 900, "the first rope");
+  Bot.record("swing2");
+  Bot.waitUntil(() => ropesFull(1), 900, "the first rope again");
+  handOver(HOH.stop, false);
+  Bot.stop();
+  Bot.waitUntil(() => ropesFull(2) && G.echoes.swing2.restT > 40, 1500, "both ropes");
+  handOver(null, true);
+  Bot.expect(G.lanternsGot === 1, "the lantern under the deck");
+  Bot.expect(G.p.onGround && Bot.px() > 424, "on the high bank");
+  Bot.walkTo(590);
+};
 SOLUTIONS["FLING"] = () => {
   // A well over the gap first. Then, hanging in it, walk out the far side and stop on the way down: the rope hangs out there.
   const intoWell = () => {
@@ -1633,6 +1692,85 @@ const flingTo = (fromX, relTh, done) => {
   Bot.fail("the throw never got there");
 };
 var RIG_REL = 0.8;
+// Ballast. One rope throw from the ledge: run, hop, grab, pump, let go going forward past relTh, fly with right held until stopFn().
+const BAL = { jx: 56, T: 33, shx: 452, hopx: 436, hx: 459, plate2: 570, rtA: 0.6, rtB: 0.8, rtF: 0.9, tm: 20 };
+const balThrow = (relTh, stopFn) => {
+  Bot.dir(1);
+  while (Bot.px() < BAL.jx) Bot.tick();
+  Bot.jumpKey(true);
+  let grabbed = -1, rel = -1, tOn = 0;
+  for (let i = 0; i < 900; i++) {
+    if (G.p.rope) {
+      if (grabbed < 0) grabbed = i;
+      tOn++;
+      Bot.jumpKey(false);
+      Bot.dir(G.p.rope.w > 0 ? 1 : -1);
+      if (G.p.rope.th > relTh && G.p.rope.w > 0 && tOn > BAL.tm && rel < 0) { Bot.jumpKey(true); rel = i; }
+    } else if (grabbed >= 0) { Bot.dir(1); if (i - rel > 8) Bot.jumpKey(false); }
+    else if (i > 10) Bot.jumpKey(false);
+    Bot.tick();
+    if (G.dead) Bot.fail("fell off the throw");
+    if (rel >= 0 && !G.p.rope && stopFn()) { Bot.jumpKey(false); Bot.dir(0); return; }
+  }
+  Bot.fail("the throw never ended");
+};
+// The well at the lip carries a throw over the bank: hold right until standing on the bank past the well.
+const balOverLip = () => {
+  Bot.dir(1);
+  for (let i = 0; i < 500 && !(G.p.onGround && Bot.px() > 552 && Bot.feet() <= 181); i++) Bot.tick();
+  Bot.dir(0);
+  Bot.expect(G.p.onGround && Bot.px() > 552, "carried over the lip by the well");
+};
+SOLUTIONS["BALLAST"] = () => {
+  // A rope from the ledge. A throw lands on the step below the far bank, which is too low to climb. A shade is left on the step against
+  // the bank: standing on it is the step that reaches the bank. The pull is recorded standing on the little ledge at the lip, so its well
+  // holds plate one and carries a throw up over the bank. The shade is recorded again, on plate two, and the final throw goes over the lip.
+  Bot.record("swing");
+  Bot.dir(1);
+  while (Bot.px() < BAL.jx) Bot.tick();
+  Bot.jumpKey(true);
+  for (let i = 0; i < BAL.T; i++) Bot.tick();
+  Bot.dir(0); Bot.jumpKey(false);
+  Bot.stop();
+  Bot.record("shade");
+  settle("swing", 40);
+  balThrow(BAL.rtA, () => G.p.onGround);
+  Bot.walkTo(BAL.shx, 3);
+  Bot.run(15);
+  Bot.stop();
+  Bot.record("pull");
+  settle("swing", 40); settle("shade", 30);
+  balThrow(BAL.rtB, () => G.p.stand === G.echoes.shade || G.p.onGround);
+  if (G.p.stand !== G.echoes.shade) { Bot.walkTo(BAL.hopx, 3); Bot.jumpTo(BAL.shx, 18); }
+  Bot.expect(G.p.stand === G.echoes.shade, "up on the shade");
+  Bot.dir(1);
+  Bot.jumpKey(true);
+  for (let i = 0; i < 60; i++) { if (i === 22) Bot.jumpKey(false); Bot.tick(); if (G.p.onGround && Bot.px() > 462) break; }
+  Bot.jumpKey(false); Bot.dir(0);
+  Bot.expect(G.p.onGround && Bot.px() > 460, "on the far bank");
+  Bot.walkTo(BAL.hx, 2);
+  Bot.run(8);
+  Bot.jumpKey(true);
+  for (let i = 0; i < 60; i++) { if (i === 8) Bot.jumpKey(false); Bot.tick(); if (G.p.onGround && i > 4) break; }
+  Bot.jumpKey(false);
+  Bot.walkTo(450, 2);
+  Bot.expect(G.p.onGround && Bot.feet() < 170 && G.L.plates[0].pressed, "on the ledge, holding plate one");
+  Bot.run(15);
+  Bot.stop();
+  Bot.record("shade");
+  settle("swing", 40); settle("pull", 30);
+  balThrow(BAL.rtB, () => G.p.onGround || (Bot.px() > 440 && Math.abs(G.p.vy) < 30));
+  balOverLip();
+  Bot.walkTo(BAL.plate2, 3);
+  Bot.run(15);
+  Bot.stop();
+  settle("swing", 40); settle("pull", 30); settle("shade", 30);
+  balThrow(BAL.rtF, () => G.p.onGround || (Bot.px() > 440 && Math.abs(G.p.vy) < 30));
+  balOverLip();
+  Bot.expect(G.lanternsGot === 1, "the lantern on the high throw");
+  Bot.waitUntil(() => G.L.doorOpen.a, 300, "the door to open");
+  Bot.walkTo(630, 3);
+};
 
 // The Garden.
 // A running jump from the bank onto the root.

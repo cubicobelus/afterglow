@@ -18,7 +18,7 @@ const App = (() => {
   // ---------------------------------------------------------------- save
   const SAVE_KEY = "afterglow.save";
   const SETTINGS_KEY = "afterglow.settings";
-  const SAVE_VERSION = 20;
+  const SAVE_VERSION = 21;
   let save = { done: [], best: {}, stars: {}, lanterns: {}, seen: {} };
   let hadSave = false;
   try {
@@ -146,6 +146,20 @@ const App = (() => {
         "FOUR CORNERS", "THRESHOLD", "NIGHT STAIRS", "WAY BACK", "KEYSTONE", "THE SPAN", "GOLD SEAL", "GILDED GLASS",
         "UNDERTOW", "THE FIRST LIGHT", "GOLDEN HOUR", "THE LONG WAY", "GOLD LEAF", "SECOND THOUGHTS", "THE OTHER HALF",
         "EVERY ECHO"],
+      // v20: the Wreck as it was before CRANE and BOUNCE WELL were cut.
+      20: ["FIRST STEPS", "THE PLATE", "STEPPING STONE", "TWIN PLATES", "STAIRCASE", "LAMPLIGHT", "SUNKEN GATE", "GATEHOUSE",
+        "RELAY", "SWITCHBOARD", "GLASS WALL", "UNDER GLASS", "THREE PANES", "GHOST GLASS", "OVERHEAD", "CEILING PLATE",
+        "LOOKING GLASS", "HALF OPEN", "HALL OF MIRRORS", "AFTERIMAGE", "TRAMPOLINE", "SKYHOOK", "STAGECOACH", "SLINGSHOT",
+        "FERRY", "TWO STAGES", "SLUICE", "FERRY LIGHT", "PUMP ROOM", "LONG CROSSING", "BREEZE", "WINDFALL", "STILL AIR",
+        "SLACK WATER", "GALLOP", "WEATHERVANE", "UP AND OVER", "DOLDRUMS", "SAIL", "CHORUS", "REFLECTION", "OTHER SIDE",
+        "LEAPFROG", "STAY BEHIND", "APEX", "GLASS CEILING", "STEP THROUGH", "PASSENGER", "THE LENS", "OVER THE WALL",
+        "SHAFT", "TURRET", "HATCH", "OPEN DOOR", "GRAZE", "STAIRWELL", "SURFACE LIGHT", "TWO TIERS", "PERISCOPE", "PULSE",
+        "GRAPPLE", "SAFETY NET", "ROPE", "CRANE", "BOUNCE WELL", "HAUL ACROSS", "RIGGING", "FLING", "SALVAGE", "DOCKSIDE",
+        "SPROUT", "BOUGH", "HANGING VINE", "ROOT BRIDGE", "TRELLIS", "GREEN DARK", "HUSH", "ESCALATOR", "KNOT", "CANOPY",
+        "PAIR", "CLOSET", "MILLSTONE", "TURNSTILE", "THORN PAIR", "LONG SHUTTER", "THE GRINDER", "CLOCK TOWER", "DEEP END",
+        "FOUR CORNERS", "THRESHOLD", "NIGHT STAIRS", "WAY BACK", "KEYSTONE", "THE SPAN", "GOLD SEAL", "GILDED GLASS",
+        "UNDERTOW", "THE FIRST LIGHT", "GOLDEN HOUR", "THE LONG WAY", "GOLD LEAF", "SECOND THOUGHTS", "THE OTHER HALF",
+        "CROSSCURRENT", "HANDOFF", "BLIND SPOT", "LATE ARRIVAL", "STILL WATER", "EVERY ECHO"],
     };
     // Same name but a different puzzle now: the old result no longer applies.
     const REDESIGNED = {
@@ -165,9 +179,10 @@ const App = (() => {
       14: { "LOOKING GLASS": true, "SKYLIGHT": true },
       15: {},
       16: {},
-      17: { "GREEN DARK": true, "THE GRINDER": true, "LONG CROSSING": true, "PULSE": true, "OVER THE WALL": true, "FOUR CORNERS": true, "STILL AIR": true, "SLACK WATER": true, "SAIL": true, "WAY BACK": true, "THE FIRST LIGHT": true, "CRANE": true, "CLOSET": true, "DEEP END": true, "SALVAGE": true, "GOLDEN HOUR": true },
-      18: { "STILL AIR": true, "SLACK WATER": true, "SAIL": true, "OVER THE WALL": true, "WAY BACK": true, "THE FIRST LIGHT": true, "CRANE": true, "CLOSET": true, "DEEP END": true, "SALVAGE": true, "GOLDEN HOUR": true },
-      19: {},
+      17: { "GREEN DARK": true, "THE GRINDER": true, "LONG CROSSING": true, "PULSE": true, "OVER THE WALL": true, "FOUR CORNERS": true, "STILL AIR": true, "SLACK WATER": true, "SAIL": true, "WAY BACK": true, "THE FIRST LIGHT": true, "CRANE": true, "CLOSET": true, "DEEP END": true, "SALVAGE": true, "GOLDEN HOUR": true, "DOCKSIDE": true },
+      18: { "STILL AIR": true, "SLACK WATER": true, "SAIL": true, "OVER THE WALL": true, "WAY BACK": true, "THE FIRST LIGHT": true, "CRANE": true, "CLOSET": true, "DEEP END": true, "SALVAGE": true, "GOLDEN HOUR": true, "DOCKSIDE": true },
+      19: { "DOCKSIDE": true },
+      20: { "DOCKSIDE": true },
     };
     // The level is the same but its lantern moved, so the old pickup no longer counts.
     // Value: the save version in which the lantern moved; older saves lose that pickup.
