@@ -129,7 +129,7 @@ def(0, "FIRST STEPS", {
   g.fill(25, 12, 26, 14, "#");
   g.fill(28, 11, 30, 14, "#");
   g.fill(29, 9, 29, 10, "X");
-  g.set(4, 9, "L").set(16, 7, "L").set(24, 8, "L");
+  g.set(4, 9, "L").set(16, 7, "L");
 });
 
 def(0, "THE PLATE", {
@@ -144,7 +144,7 @@ def(0, "THE PLATE", {
   g.fill(18, 9, 18, 14, "A");
   g.fill(22, 14, 23, 14, "^");
   g.fill(27, 13, 27, 14, "X");
-  g.set(5, 9, "L").set(14, 6, "L").set(25, 9, "L");
+  g.set(14, 6, "L").set(25, 9, "L");
 });
 
 def(0, "STEPPING STONE", {
@@ -156,7 +156,7 @@ def(0, "STEPPING STONE", {
   g.pit(13, 18);
   g.set(15, 9, "o");
   g.fill(28, 13, 28, 14, "X");
-  g.set(5, 8, "L").set(15, 5, "L").set(25, 8, "L");
+  g.set(15, 5, "L").set(25, 8, "L");
 });
 
 def(0, "TWIN PLATES", {
@@ -172,7 +172,7 @@ def(0, "TWIN PLATES", {
   g.fill(18, 9, 18, 14, "A");
   g.fill(22, 14, 23, 14, "^");
   g.fill(27, 13, 27, 14, "X");
-  g.set(5, 9, "L").set(13, 6, "L").set(25, 9, "L");
+  g.set(13, 6, "L").set(25, 9, "L");
 });
 
 def(0, "STAIRCASE", {
@@ -185,7 +185,7 @@ def(0, "STAIRCASE", {
   g.set(12, 6, "a");
   g.fill(18, 1, 18, 8, "#").fill(18, 9, 18, 14, "A");
   g.fill(28, 13, 28, 14, "X");
-  g.set(5, 9, "L").set(16, 7, "L").set(24, 9, "L");
+  g.set(16, 7, "L").set(24, 9, "L");
 });
 
 def(0, "LAMPLIGHT", {
@@ -277,7 +277,7 @@ def(1, "GLASS WALL", {
   g.fill(15, 1, 16, 14, "%");
   g.fill(22, 14, 23, 14, "^");
   g.fill(28, 13, 28, 14, "X");
-  g.set(6, 8, "L").set(20, 6, "L");
+  g.set(20, 6, "L");
 });
 
 def(1, "UNDER GLASS", {
@@ -293,7 +293,7 @@ def(1, "UNDER GLASS", {
   g.fill(23, 1, 23, 8, "#");
   g.fill(23, 9, 23, 14, "A");
   g.fill(28, 13, 28, 14, "X");
-  g.set(6, 8, "L").set(26, 8, "L");
+  g.set(6, 8, "L");
 });
 
 def(1, "THREE PANES", {
@@ -306,7 +306,7 @@ def(1, "THREE PANES", {
   g.fill(10, 1, 10, 14, "%");
   g.fill(14, 1, 14, 14, "%");
   g.fill(28, 13, 28, 14, "X");
-  g.set(4, 9, "L").set(12, 9, "L").set(22, 9, "L");
+  g.set(4, 9, "L").set(22, 9, "L");
 });
 
 def(1, "GHOST GLASS", {
@@ -321,7 +321,7 @@ def(1, "GHOST GLASS", {
   g.fill(20, 1, 20, 8, "#");
   g.fill(20, 9, 20, 14, "A");
   g.fill(27, 13, 27, 14, "X");
-  g.set(9, 8, "L").set(16, 8, "L").set(24, 8, "L").set(1, 9, "L");
+  g.set(9, 8, "L").set(1, 9, "L");
 });
 
 def(1, "OVERHEAD", {
@@ -334,7 +334,7 @@ def(1, "OVERHEAD", {
   g.fill(8, 1, 20, 12, "#");
   g.set(2, 8, "o");
   g.fill(28, 13, 28, 14, "X");
-  g.set(5, 8, "L").set(26, 8, "L");
+  g.set(5, 8, "L");
 });
 
 def(1, "CEILING PLATE", {
@@ -349,7 +349,7 @@ def(1, "CEILING PLATE", {
   g.set(15, 13, "a");
   g.fill(23, 11, 23, 14, "A");
   g.fill(28, 13, 28, 14, "X");
-  g.set(5, 9, "L").set(26, 9, "L");
+  g.set(5, 9, "L");
 });
 
 def(1, "LOOKING GLASS", {
@@ -381,7 +381,7 @@ def(1, "HALF OPEN", {
   g.fill(14, 12, 16, 12, "%");
   g.set(29, 14, "o");
   g.fill(27, 7, 27, 8, "X");
-  g.set(5, 8, "L").set(12, 6, "L");
+  g.set(12, 6, "L");
 });
 
 def(1, "HALL OF MIRRORS", {
@@ -398,7 +398,7 @@ def(1, "HALL OF MIRRORS", {
   g.fill(22, 1, 22, 8, "#").fill(22, 9, 22, 14, "A");
   g.fill(28, 9, 30, 14, "#");
   g.fill(29, 7, 29, 8, "X");
-  g.set(10, 12, "L").set(24, 5, "L");
+  g.set(24, 5, "L");
 });
 
 
@@ -427,7 +427,7 @@ def(2, "TRAMPOLINE", {
   g.fill(20, 7, 30, 14, "#");
   g.fill(28, 5, 28, 6, "X");
   g.set(3, 5, "o");
-  g.set(6, 9, "L").set(14, 6, "L");
+  g.set(14, 6, "L");
 });
 
 def(2, "SKYHOOK", {
@@ -439,7 +439,7 @@ def(2, "SKYHOOK", {
   g.pit(9, 15);
   g.fill(16, 5, 30, 14, "#");
   g.fill(28, 3, 28, 4, "X");
-  g.set(5, 8, "L").set(12, 4, "L");
+  g.set(12, 4, "L");
 });
 
 def(2, "STAGECOACH", {
@@ -453,7 +453,7 @@ def(2, "STAGECOACH", {
   g.set(22, 7, "a");
   g.fill(26, 1, 26, 3, "#").fill(26, 4, 26, 7, "A");
   g.fill(29, 6, 29, 7, "X");
-  g.set(4, 9, "L").set(16, 9, "L").set(23, 4, "L");
+  g.set(16, 9, "L").set(23, 4, "L");
 });
 
 def(2, "SLINGSHOT", {
@@ -478,7 +478,7 @@ def(2, "FERRY", {
   g.set(2, 14, "@");
   g.pit(9, 15);
   g.fill(28, 13, 28, 14, "X");
-  g.set(5, 8, "L").set(12, 5, "L").set(25, 8, "L");
+  g.set(12, 5, "L").set(25, 8, "L");
 });
 
 def(2, "TWO STAGES", {
@@ -490,7 +490,7 @@ def(2, "TWO STAGES", {
   g.fill(10, 9, 14, 14, "#");
   g.fill(18, 5, 30, 14, "#");
   g.fill(28, 3, 28, 4, "X");
-  g.set(5, 9, "L").set(16, 3, "L");
+  g.set(16, 3, "L");
 });
 
 def(2, "SLUICE", {
@@ -503,7 +503,7 @@ def(2, "SLUICE", {
   g.set(12, 14, "b").fill(15, 1, 15, 8, "#").fill(15, 9, 15, 14, "B");
   g.set(18, 14, "c").fill(22, 1, 22, 8, "#").fill(22, 9, 22, 14, "C");
   g.fill(27, 13, 27, 14, "X");
-  g.set(4, 9, "L").set(13, 6, "L").set(25, 9, "L");
+  g.set(13, 6, "L").set(25, 9, "L");
 });
 
 def(2, "FERRY LIGHT", {
@@ -550,7 +550,7 @@ def(2, "LONG CROSSING", {
   g.fill(22, 7, 30, 14, "#");
   g.fill(27, 3, 30, 6, "#");
   g.fill(29, 1, 29, 2, "X");
-  g.set(4, 9, "L").set(12, 5, "L").set(18, 8, "L");
+  g.set(4, 9, "L").set(12, 5, "L");
 });
 
 // ================================================================ tier 4: the beacon
@@ -562,7 +562,7 @@ def(3, "BREEZE", {
   g.set(2, 14, "@");
   g.pit(9, 14);
   g.fill(28, 13, 28, 14, "X");
-  g.set(5, 8, "L").set(13, 5, "L").set(24, 8, "L");
+  g.set(13, 5, "L").set(24, 8, "L");
 });
 
 def(3, "WINDFALL", {
@@ -573,7 +573,7 @@ def(3, "WINDFALL", {
   g.set(2, 14, "@");
   g.pit(9, 18);
   g.fill(28, 13, 28, 14, "X");
-  g.set(5, 8, "L").set(14, 4, "L").set(24, 8, "L");
+  g.set(14, 4, "L").set(24, 8, "L");
 });
 
 def(3, "STILL AIR", {
@@ -585,7 +585,7 @@ def(3, "STILL AIR", {
   g.pit(10, 12);
   g.set(13, 14, "<");
   g.fill(28, 13, 28, 14, "X");
-  g.set(5, 8, "L").set(17, 7, "L").set(25, 8, "L");
+  g.set(17, 7, "L").set(25, 8, "L");
 });
 
 def(3, "SLACK WATER", {
@@ -601,7 +601,7 @@ def(3, "SLACK WATER", {
   g.set(19, 14, "<");
   g.fill(23, 1, 23, 8, "#").fill(23, 9, 23, 14, "A");
   g.fill(28, 13, 28, 14, "X");
-  g.set(4, 8, "L").set(12, 7, "L").set(20, 8, "L").set(26, 8, "L");
+  g.set(12, 7, "L").set(26, 8, "L");
 });
 
 def(3, "GALLOP", {
@@ -613,7 +613,7 @@ def(3, "GALLOP", {
   g.pit(5, 11).pit(17, 22);
   g.set(25, 14, "a").fill(27, 1, 27, 8, "#").fill(27, 9, 27, 14, "A");
   g.fill(29, 13, 29, 14, "X");
-  g.set(3, 9, "L").set(14, 9, "L").set(24, 9, "L");
+  g.set(3, 9, "L").set(24, 9, "L");
 });
 
 def(3, "WEATHERVANE", {
@@ -627,7 +627,7 @@ def(3, "WEATHERVANE", {
   g.set(28, 14, "a");
   g.fill(3, 1, 3, 8, "#").fill(3, 9, 3, 14, "A");
   g.fill(1, 13, 1, 14, "X");
-  g.set(5, 9, "L").set(16, 8, "L").set(26, 9, "L");
+  g.set(16, 8, "L").set(26, 9, "L");
 });
 
 def(3, "UP AND OVER", {
@@ -641,7 +641,7 @@ def(3, "UP AND OVER", {
   g.fill(12, 1, 12, 8, "#").fill(12, 9, 12, 14, "A");
   g.fill(17, 8, 30, 14, "#");
   g.fill(28, 6, 28, 7, "X");
-  g.set(8, 9, "L").set(15, 5, "L").set(24, 5, "L");
+  g.set(8, 9, "L").set(15, 5, "L");
 });
 
 def(3, "DOLDRUMS", {
@@ -654,7 +654,7 @@ def(3, "DOLDRUMS", {
   g.fill(16, 12, 30, 14, "#");
   g.set(16, 11, "<");
   g.fill(28, 10, 28, 11, "X");
-  g.set(4, 8, "L").set(14, 5, "L").set(24, 6, "L");
+  g.set(4, 8, "L").set(14, 5, "L");
   g.set(4, 6, "o");
 });
 
@@ -667,7 +667,7 @@ def(3, "SAIL", {
   g.set(2, 10, "@");
   g.pit(9, 24);
   g.fill(28, 13, 28, 14, "X");
-  g.set(5, 8, "L").set(15, 5, "L").set(26, 8, "L");
+  g.set(15, 5, "L").set(26, 8, "L");
 });
 
 def(3, "CHORUS", {
@@ -683,7 +683,7 @@ def(3, "CHORUS", {
   g.set(28, 14, "a");
   g.fill(23, 1, 23, 3, "#").fill(23, 4, 23, 7, "A");
   g.fill(2, 6, 2, 7, "X");
-  g.set(4, 12, "L").set(24, 12, "L").set(9, 4, "L").set(17, 4, "L");
+  g.set(24, 12, "L").set(9, 4, "L");
   g.set(29, 2, "o");
 });
 
@@ -699,7 +699,7 @@ def(4, "REFLECTION", {
   g.set(26, 14, "a");
   g.fill(13, 1, 13, 8, "#").fill(13, 9, 13, 14, "A");
   g.fill(19, 13, 19, 14, "X");
-  g.set(6, 8, "L").set(17, 7, "L").set(27, 8, "L");
+  g.set(17, 7, "L").set(27, 8, "L");
 });
 
 def(4, "OTHER SIDE", {
@@ -713,11 +713,11 @@ def(4, "OTHER SIDE", {
   g.set(24, 9, "a");
   g.fill(12, 1, 12, 8, "#").fill(12, 9, 12, 14, "A");
   g.fill(18, 13, 18, 14, "X");
-  g.set(4, 7, "L").set(15, 6, "L").set(28, 8, "L");
+  g.set(15, 6, "L").set(28, 8, "L");
 });
 
 def(4, "LEAPFROG", {
-  unlock: "swap", echoes: ["glow"], recMax: 8, dark: true, swap: true,
+  unlock: "swap", echoes: ["glow"], recMax: 8, swap: true,
   hint: "THE BRIDGE IS LONGER THAN ONE LIGHT. WALK TO THE EDGE OF THE LIGHT, THEN PRESS Q.",
 }, (g) => {
   g.base();
@@ -738,7 +738,7 @@ def(4, "STAY BEHIND", {
   g.fill(1, 13, 1, 14, "X");
   g.fill(17, 8, 25, 14, "#");
   g.set(21, 7, "a");
-  g.set(8, 9, "L").set(28, 9, "L");
+  g.set(8, 9, "L");
 });
 
 def(4, "APEX", {
@@ -750,7 +750,7 @@ def(4, "APEX", {
   g.set(11, 5, "1");
   g.fill(16, 1, 16, 8, "#").fill(16, 9, 16, 14, "A");
   g.fill(28, 13, 28, 14, "X");
-  g.set(6, 9, "L").set(20, 9, "L").set(25, 9, "L");
+  g.set(6, 9, "L").set(25, 9, "L");
   g.fill(1, 13, 1, 14, "#");
   g.set(1, 3, "o");
 });
@@ -765,7 +765,7 @@ def(4, "GLASS CEILING", {
   g.fill(5, 14, 24, 14, "^");
   g.fill(14, 12, 14, 14, "%");
   g.fill(29, 13, 29, 14, "X");
-  g.set(4, 12, "L").set(26, 12, "L");
+  g.set(4, 12, "L");
 });
 
 def(4, "STEP THROUGH", {
@@ -780,7 +780,7 @@ def(4, "STEP THROUGH", {
   g.set(7, 14, "a");
   g.fill(27, 1, 27, 8, "#").fill(27, 9, 27, 14, "A");
   g.fill(29, 13, 29, 14, "X");
-  g.set(8, 8, "L").set(12, 8, "L").set(21, 8, "L").set(29, 8, "L");
+  g.set(8, 8, "L").set(29, 8, "L");
 });
 
 def(4, "PASSENGER", {
@@ -794,7 +794,7 @@ def(4, "PASSENGER", {
   g.fill(17, 14, 27, 14, "^");
   g.fill(28, 1, 28, 8, "#").fill(28, 9, 28, 14, "A");
   g.fill(30, 13, 30, 14, "X");
-  g.set(6, 8, "L").set(16, 7, "L").set(25, 8, "L");
+  g.set(16, 7, "L").set(25, 8, "L");
 });
 
 def(4, "THE LENS", {
@@ -810,7 +810,7 @@ def(4, "THE LENS", {
   g.fill(18, 6, 24, 6, "#");
   g.fill(7, 3, 9, 3, "#");
   g.fill(8, 1, 8, 2, "X");
-  g.set(5, 12, "L").set(26, 9, "L").set(4, 6, "L").set(21, 3, "L");
+  g.set(5, 12, "L").set(21, 3, "L");
   g.set(29, 1, "o");
 });
 
@@ -827,7 +827,7 @@ def(4, "OVER THE WALL", {
   g.fill(21, 6, 30, 14, "#");
   g.fill(25, 1, 25, 3, "#").fill(25, 4, 25, 5, "A");
   g.fill(28, 4, 28, 5, "X");
-  g.set(5, 8, "L").set(11, 4, "L").set(24, 3, "L");
+  g.set(5, 8, "L").set(24, 3, "L");
 });
 
 // ================================================================ tier 6: the shallows (beam, reflector)
@@ -978,7 +978,7 @@ def(6, "GRAPPLE", {
   g.pit(9, 14);
   g.set(11, 14, "o");
   g.fill(28, 13, 28, 14, "X");
-  g.set(5, 8, "L").set(13, 5, "L").set(24, 8, "L");
+  g.set(13, 5, "L").set(24, 8, "L");
 });
 
 def(6, "SAFETY NET", {
@@ -990,7 +990,7 @@ def(6, "SAFETY NET", {
   g.pit(7, 24);
   g.mover(13, 15, 22, 15, 3, { sp: 40, dwell: 60 });
   g.fill(28, 13, 28, 14, "X");
-  g.set(4, 8, "L").set(11, 5, "L").set(19, 5, "L").set(27, 8, "L");
+  g.set(11, 5, "L").set(27, 8, "L");
 });
 
 def(6, "ROPE", {
@@ -1003,7 +1003,7 @@ def(6, "ROPE", {
   g.pit(1, 22);
   g.fill(23, 9, 30, 14, "#");
   g.fill(28, 7, 28, 8, "X");
-  g.set(4, 2, "L").set(14, 4, "L").set(26, 5, "L");
+  g.set(4, 2, "L").set(26, 5, "L");
 });
 
 def(6, "RIGGING", {
@@ -1018,7 +1018,7 @@ def(6, "RIGGING", {
   g.mover(6, 9, 13, 9, 3, { sp: 40, dwell: 60 });
   g.fill(27, 9, 30, 14, "#");
   g.fill(29, 7, 29, 8, "X");
-  g.set(3, 7, "L").set(18, 4, "L").set(28, 4, "L");
+  g.set(3, 7, "L").set(18, 4, "L");
 });
 
 def(6, "HAND OVER HAND", {
@@ -1033,7 +1033,7 @@ def(6, "HAND OVER HAND", {
   g.fill(21, 4, 30, 14, "#");
   g.fill(29, 2, 29, 3, "X");
   g.set(10, 7, "o");
-  g.set(3, 8, "L").set(16, 8, "L").set(26, 3, "L");
+  g.set(16, 8, "L").set(26, 3, "L");
 });
 
 def(6, "HAUL ACROSS", {
@@ -1048,7 +1048,7 @@ def(6, "HAUL ACROSS", {
   g.set(25, 8, "a");
   g.fill(27, 1, 27, 6, "#").fill(27, 7, 27, 8, "A");
   g.fill(29, 7, 29, 8, "X");
-  g.set(4, 2, "L").set(14, 4, "L").set(25, 4, "L");
+  g.set(4, 2, "L").set(25, 4, "L");
 });
 
 def(6, "FLING", {
@@ -1059,7 +1059,7 @@ def(6, "FLING", {
   g.set(2, 14, "@");
   g.pit(7, 28);
   g.fill(30, 13, 30, 14, "X");
-  g.set(4, 8, "L").set(12, 4, "L").set(22, 4, "L").set(28, 8, "L");
+  g.set(12, 4, "L").set(28, 8, "L");
 });
 
 def(6, "BALLAST", {
@@ -1077,7 +1077,7 @@ def(6, "BALLAST", {
   g.fill(30, 1, 30, 4, "#").fill(30, 5, 30, 8, "A");
   g.fill(31, 7, 31, 8, "X");
   g.set(17, 5, "o");
-  g.set(4, 6, "L").set(11, 8, "L").set(26, 5, "L");
+  g.set(11, 8, "L").set(26, 5, "L");
 });
 
 def(6, "SALVAGE", {
@@ -1092,7 +1092,7 @@ def(6, "SALVAGE", {
   g.set(24, 14, "a").set(26, 14, "a");
   g.fill(27, 1, 27, 8, "#").fill(27, 9, 27, 14, "A");
   g.fill(29, 13, 29, 14, "X");
-  g.set(4, 8, "L").set(10, 5, "L").set(17, 4, "L").set(25, 8, "L");
+  g.set(17, 4, "L").set(25, 8, "L");
 });
 
 
@@ -1112,7 +1112,7 @@ def(6, "DOCKSIDE", {
   g.fill(29, 1, 29, 5, "A").fill(29, 6, 29, 14, "#");
   g.fill(30, 3, 30, 14, "#");
   g.fill(30, 1, 30, 2, "X");
-  g.set(3, 10, "L").set(12, 8, "L").set(21, 4, "L").set(24, 2, "L");
+  g.set(3, 10, "L").set(24, 2, "L");
 });
 
 // ================================================================ tier 8: the garden (vine, mushrooms, roots)
@@ -1124,7 +1124,7 @@ def(7, "SPROUT", {
   g.set(2, 14, "@");
   g.fill(20, 9, 30, 14, "#");
   g.fill(28, 7, 28, 8, "X");
-  g.set(5, 8, "L").set(14, 5, "L");
+  g.set(14, 5, "L");
 });
 
 def(7, "BOUGH", {
@@ -1136,7 +1136,7 @@ def(7, "BOUGH", {
   g.fill(8, 1, 24, 12, "#");
   g.pit(11, 16);
   g.fill(28, 13, 28, 14, "X");
-  g.set(5, 8, "L").set(26, 8, "L");
+  g.set(5, 8, "L");
 });
 
 def(7, "HANGING VINE", {
@@ -1149,7 +1149,7 @@ def(7, "HANGING VINE", {
   g.fill(14, 6, 30, 14, "#");
   g.fill(28, 4, 28, 5, "X");
   g.set(12, 2, "o");
-  g.set(5, 8, "L").set(9, 4, "L").set(22, 3, "L");
+  g.set(5, 8, "L").set(22, 3, "L");
 });
 
 def(7, "ROOT BRIDGE", {
@@ -1161,7 +1161,7 @@ def(7, "ROOT BRIDGE", {
   g.pit(7, 21);
   g.fill(11, 14, 12, 14, "r");
   g.fill(28, 13, 28, 14, "X");
-  g.set(4, 8, "L").set(12, 6, "L").set(25, 8, "L");
+  g.set(12, 6, "L").set(25, 8, "L");
 });
 
 def(7, "TRELLIS", {
@@ -1174,7 +1174,7 @@ def(7, "TRELLIS", {
   g.pit(13, 19);
   g.fill(20, 9, 30, 14, "#");
   g.fill(28, 7, 28, 8, "X");
-  g.set(5, 8, "L").set(16, 4, "L").set(25, 4, "L");
+  g.set(5, 8, "L").set(16, 4, "L");
 });
 
 def(7, "GREEN DARK", {
@@ -1202,7 +1202,7 @@ def(7, "HUSH", {
   g.set(16, 14, "m");
   g.fill(18, 3, 30, 14, "#");
   g.fill(28, 1, 28, 2, "X");
-  g.set(4, 8, "L").set(16, 4, "L");
+  g.set(16, 4, "L");
 });
 
 
@@ -1215,7 +1215,7 @@ def(7, "ESCALATOR", {
   g.fill(17, 9, 20, 14, "#");
   g.fill(21, 4, 30, 14, "#");
   g.fill(28, 2, 28, 3, "X");
-  g.set(5, 8, "L").set(12, 5, "L").set(24, 2, "L");
+  g.set(5, 8, "L").set(24, 2, "L");
 });
 
 def(7, "KNOT", {
@@ -1228,7 +1228,7 @@ def(7, "KNOT", {
   g.pit(7, 11);
   g.fill(12, 9, 30, 14, "#");
   g.fill(28, 7, 28, 8, "X");
-  g.set(9, 6, "L").set(20, 4, "L");
+  g.set(20, 4, "L");
 });
 
 def(7, "CANOPY", {
@@ -1241,7 +1241,7 @@ def(7, "CANOPY", {
   g.fill(11, 3, 18, 14, "#");
   g.fill(24, 7, 30, 14, "#");
   g.fill(28, 5, 28, 6, "X");
-  g.set(4, 8, "L").set(8, 3, "L").set(21, 3, "L");
+  g.set(4, 8, "L").set(8, 3, "L");
   g.set(2, 2, "o");
 });
 
@@ -1356,7 +1356,7 @@ def(8, "CLOCK TOWER", {
 });
 
 def(8, "DEEP END", {
-  echoes: ["calm", "fork"], recMax: 40,
+  echoes: ["calm", "fork"], recMax: 40, dark: true,
   hint: "THE VENT, THE CLOCK DOOR AND THE TWO PLATES, IN THAT ORDER. THE TWIN SLIPS THROUGH THE CLOCK DOOR ON ITS OWN SCHEDULE, SO ONLY YOU HAVE TO WAIT FOR IT.",
 }, (g) => {
   g.base();
@@ -1388,7 +1388,7 @@ def(8, "FOUR CORNERS", {
 
 // ================================================================ tier 10: the foundation (shift, then everything)
 def(9, "THRESHOLD", {
-  unlock: "shift", echoes: ["shift"], recMax: 8,
+  unlock: "shift", echoes: ["shift"], recMax: 8, dark: true,
   hint: "THE GOLD BLOCK AND THE DARK BRIDGE ARE THE SAME ROOM SEEN FROM TWO SIDES. INSIDE THE RING GOLD VANISHES AND DARK APPEARS. RECORD INSIDE THE TUNNEL.",
 }, (g) => {
   g.base();
@@ -1402,7 +1402,7 @@ def(9, "THRESHOLD", {
 });
 
 def(9, "NIGHT STAIRS", {
-  echoes: ["shift", "shift"], recMax: 20,
+  echoes: ["shift", "shift"], recMax: 20, dark: true,
   hint: "THE STAIRS ARE ONLY THERE INSIDE A RING OF SHIFT, AND ONE RING DOES NOT REACH ALL OF THEM. A SECOND ONE CAN BE RECORDED WHILE YOU STAND ON THE FIRST STEP.",
 }, (g) => {
   g.base();
@@ -1428,12 +1428,12 @@ const wayBack = (g) => {
   g.set(6, 9, "L").set(22, 2, "L").set(26, 10, "L");
 };
 def(9, "WAY BACK", {
-  unlock: "portal", echoes: ["shade", "portal", "portal"], recMax: 14,
+  unlock: "portal", echoes: ["shade", "portal", "portal"], recMax: 14, dark: true,
   hint: "TWO DOORS, TWO PLATES, ONE SHADE. THE PLATE FOR THE FAR DOOR IS DOWN BELOW, AND WHAT DROPS THERE STAYS THERE. A PORTAL IS A HOLE, NOT A WEIGHT: IT HOLDS NO PLATE, BUT ONE LEFT BETWEEN THE DOORS IS A WAY BACK.",
 }, wayBack);
 
 def(9, "KEYSTONE", {
-  echoes: ["shift", "shade"], recMax: 20,
+  echoes: ["shift", "shade"], recMax: 20, dark: true,
   hint: "A WALL OF GOLD HIDES THE PLATE. THE RING THAT OPENS IT HAS TO BE RECORDED STANDING AGAINST THE WALL. AN ECHO CAN HOLD A PLATE BUT NOT THE WALL OPEN, SO THE WALL NEEDS ITS OWN.",
 }, (g) => {
   g.base();
@@ -1455,7 +1455,7 @@ def(9, "THE SPAN", {
   g.fill(8, 15, 23, 17, ".");
   g.fill(8, 15, 23, 15, "*");
   g.fill(28, 13, 28, 14, "X");
-  g.set(5, 8, "L").set(15, 5, "L").set(26, 8, "L");
+  g.set(15, 5, "L").set(26, 8, "L");
 });
 
 def(9, "GOLD SEAL", {
@@ -1469,7 +1469,7 @@ def(9, "GOLD SEAL", {
   g.fill(9, 15, 13, 15, "*");
   g.fill(22, 1, 22, 14, "+");
   g.fill(28, 13, 28, 14, "X");
-  g.set(4, 9, "L").set(18, 7, "L").set(26, 8, "L");
+  g.set(4, 9, "L").set(18, 7, "L");
 });
 
 def(9, "GILDED GLASS", {
@@ -1497,7 +1497,7 @@ def(9, "UNDERTOW", {
   g.set(22, 8, "a");
   g.fill(26, 1, 26, 4, "#").fill(26, 5, 26, 8, "A");
   g.fill(29, 7, 29, 8, "X");
-  g.set(4, 8, "L").set(10, 4, "L").set(14, 8, "L");
+  g.set(10, 4, "L").set(14, 8, "L");
 });
 
 def(9, "THE FIRST LIGHT", {
@@ -1513,7 +1513,7 @@ def(9, "THE FIRST LIGHT", {
   g.pit(18, 23);
   g.fill(27, 9, 30, 14, "#");
   g.fill(29, 7, 29, 8, "X");
-  g.set(4, 8, "L").set(10, 5, "L").set(16, 4, "L").set(24, 5, "L");
+  g.set(4, 8, "L").set(16, 4, "L");
 });
 
 def(9, "GOLDEN HOUR", {
@@ -1529,7 +1529,7 @@ def(9, "GOLDEN HOUR", {
   g.fill(29, 6, 30, 14, "#");
   g.fill(30, 4, 30, 5, "X");
   g.set(29, 5, "<");
-  g.set(5, 8, "L").set(13, 5, "L").set(20, 6, "L");
+  g.set(5, 8, "L").set(13, 5, "L");
 });
 
 // ================================================================ page three: the afterglow (big rooms, many echoes)
@@ -1597,7 +1597,7 @@ def(10, "SECOND THOUGHTS", {
   g.fill(39, 1, 39, 6, "+");
   g.fill(43, 1, 43, 6, "%");
   g.fill(46, 5, 46, 6, "X");
-  g.set(3, 8, "L").set(16, 9, "L").set(24, 4, "L");
+  g.set(16, 9, "L").set(24, 4, "L");
 });
 def(10, "THE OTHER HALF", {
   cols: 48, rows: 27, echoes: ["phase", "calm", "shift", "mirror", "shade"], recMax: 40, swap: true,
@@ -1619,7 +1619,7 @@ def(10, "THE OTHER HALF", {
   g.fill(28, 20, 28, 21, "B");
   g.fill(31, 20, 31, 21, "A");
   g.set(44, 21, "b");
-  g.set(10, 10, "L").set(38, 10, "L").set(44, 14, "L");
+  g.set(10, 10, "L").set(44, 14, "L");
 });
 def(10, "CROSSCURRENT", {
   cols: 48, rows: 27, echoes: ["mirror", "spring", "tide"], recMax: 60, swap: true,
@@ -1703,7 +1703,7 @@ def(10, "STILL WATER", {
   g.blade(30, 21, 26, 2, 0);
   g.fill(37, 20, 40, 22, "T");
   g.fill(44, 21, 44, 22, "X");
-  g.set(5, 8, "L").set(25, 6, "L").set(42, 8, "L");
+  g.set(25, 6, "L").set(42, 8, "L");
 });
 // The finale: a tower of four floors, one station for every echo the game has. 64 x 36 tiles, drawn at half size.
 def(10, "EVERY ECHO", {
