@@ -326,6 +326,7 @@ const App = (() => {
     const go = () => {
       A.idx = i;
       Game.load(i);
+      Render.camReset(LEVELS[i]);
       Sfx.setMood(CHAPTERS[LEVELS[i].chapter].mood);
       A.introT = 0;
       A.hintT = 0;
@@ -521,7 +522,7 @@ const App = (() => {
 
   const KEY_ROWS = [
     ["left", "MOVE LEFT"], ["right", "MOVE RIGHT"], ["jump", "JUMP"], ["record", "RECORD"], ["swap", "SWAP"],
-    ["restart", "RESTART"], ["clear", "CLEAR ECHO"], ["hint", "HINT"], ["pause", "PAUSE"], ["fullscreen", "FULLSCREEN"],
+    ["restart", "RESTART"], ["clear", "CLEAR ECHO"], ["hint", "HINT"], ["pause", "PAUSE"], ["fullscreen", "FULLSCREEN"], ["camera", "CAMERA"],
   ];
 
   function keyItems() {
@@ -664,10 +665,12 @@ const App = (() => {
         A.introT++;
         A.hintT++;
         if (Input.hitBind("hint")) A.hintForce = 480;
+        if (Input.hitBind("camera")) Render.camToggle();
         if (A.hintForce > 0) A.hintForce--;
         if (Input.hitBind("pause")) { A.state = "pause"; A.sel = 0; Sfx.play("ui"); break; }
         if (Input.hit("KeyM")) toggleSound();
         Game.tick();
+        Render.camStep();
         if (G.won && G.winT > 55 && A.state === "play") {
           A.state = "complete";
           A.sel = 0;

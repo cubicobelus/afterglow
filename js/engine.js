@@ -79,6 +79,7 @@ const DEFAULT_BIND = {
   hint: ["KeyH"],
   pause: ["Escape", "KeyP"],
   fullscreen: ["KeyF"],
+  camera: ["KeyC"],
 };
 
 const Input = (() => {

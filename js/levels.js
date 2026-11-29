@@ -1548,7 +1548,7 @@ def(9, "GOLDEN HOUR", {
 // ================================================================ page three: the afterglow (big rooms, many echoes)
 // These rooms are 48 x 27 tiles and drawn at two thirds size. The floor surface is row 22.
 def(10, "THE LONG WAY", {
-  cols: 48, rows: 27, echoes: ["glow", "phase", "calm", "glow", "vine", "shade", "shift", "pull"], recMax: 90,
+  cols: 48, rows: 27, camera: "close", echoes: ["glow", "phase", "calm", "glow", "vine", "shade", "shift", "pull"], recMax: 90,
   hint: "EIGHT ECHOES, AND EACH ONE IS RECORDED GETTING PAST EVERYTHING THE ONES BEFORE IT OPENED. THE TWO FLOORS MEET ONLY IN THE SHAFT ON THE RIGHT. KEYS 1 TO 8 PICK A SLOT, AND TAB STEPS TO THE NEXT.",
 }, (g) => {
   g.base();

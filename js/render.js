@@ -42,12 +42,39 @@ const Render = (() => {
     return c;
   }
 
+  // ------------------------------------------------------------ camera
+  // WIDE shows the whole room. CLOSE shows a window of it at a whole-number zoom (CAM_ZOOM screen pixels per room pixel),
+  // which follows the player with a little lag, and keeps its offset in whole room pixels so nothing is drawn between pixels.
+  const CAM_ZOOM = 2, CAM_DZ_X = 16, CAM_DZ_Y = 10, CAM_EASE = 0.12;
+  const cam = { close: false, x: 0, y: 0, ox: 0, oy: 0 };
+  function camSet() {
+    const vw = SCREEN_W / CAM_ZOOM, vh = SCREEN_H / CAM_ZOOM;
+    cam.ox = Math.max(0, Math.min(W - vw, Math.round(cam.x - vw / 2)));
+    cam.oy = Math.max(0, Math.min(H - vh, Math.round(cam.y - vh / 2)));
+  }
+  function camReset(def) {
+    cam.close = def.camera === "close";
+    cam.x = G.p.x + PW / 2; cam.y = G.p.y + PH / 2;
+    camSet();
+  }
+  function camToggle() { cam.close = !cam.close; if (cam.close) { cam.x = G.p.x + PW / 2; cam.y = G.p.y + PH / 2; camSet(); } }
+  // One step per game tick: the window stays put while the player is inside the dead zone, then eases after them.
+  function camStep() {
+    if (!cam.close) return;
+    const tx = G.p.x + PW / 2, ty = G.p.y + PH / 2;
+    if (G.t <= 1) { cam.x = tx; cam.y = ty; }
+    const dx = tx - cam.x, dy = ty - cam.y;
+    if (Math.abs(dx) > CAM_DZ_X) cam.x += (dx - Math.sign(dx) * CAM_DZ_X) * CAM_EASE;
+    if (Math.abs(dy) > CAM_DZ_Y) cam.y += (dy - Math.sign(dy) * CAM_DZ_Y) * CAM_EASE;
+    camSet();
+  }
+
   // The darkness layer and the scaled-down world are the size of the room, so they are made again when the room size changes.
   let darkCanvas = mkCanvas(W, H), darkCtx = darkCanvas.getContext("2d");
   let roomCanvas = null, roomCtx = null;
   function fitRoom() {
     if (darkCanvas.width !== W || darkCanvas.height !== H) { darkCanvas = mkCanvas(W, H); darkCtx = darkCanvas.getContext("2d"); }
-    if (W !== SCREEN_W || H !== SCREEN_H) {
+    if (W !== SCREEN_W || H !== SCREEN_H || cam.close) {
       if (!roomCanvas || roomCanvas.width !== W || roomCanvas.height !== H) { roomCanvas = mkCanvas(W, H); roomCtx = roomCanvas.getContext("2d"); }
     }
   }
@@ -1751,7 +1778,7 @@ const Render = (() => {
     if (!L.bg) bake(L);
     fitRoom();
     // A big room is drawn at its own size, then scaled down onto the screen.
-    const big = W !== SCREEN_W || H !== SCREEN_H;
+    const big = W !== SCREEN_W || H !== SCREEN_H || cam.close;
     const ctx = big ? roomCtx : screen;
     const t = T;
     const pal = CHAPTERS[L.chapter].pal;
@@ -1823,8 +1850,9 @@ const Render = (() => {
     ctx.restore();
     if (big) {
       screen.save();
-      screen.imageSmoothingEnabled = true;
-      screen.drawImage(roomCanvas, 0, 0, SCREEN_W, SCREEN_H);
+      screen.imageSmoothingEnabled = !cam.close;
+      if (cam.close) screen.drawImage(roomCanvas, cam.ox, cam.oy, SCREEN_W / CAM_ZOOM, SCREEN_H / CAM_ZOOM, 0, 0, SCREEN_W, SCREEN_H);
+      else screen.drawImage(roomCanvas, 0, 0, SCREEN_W, SCREEN_H);
       screen.restore();
     }
     screen.drawImage(vignette, 0, 0);
@@ -1848,7 +1876,10 @@ const Render = (() => {
     });
     G.echoes = fake; G.dead = true; G.rec = null;
     computeFields();
+    const saveClose = cam.close;
+    cam.close = false;
     world(screen, T);
+    cam.close = saveClose;
     G.echoes = saveEch; G.dead = saveDead; G.rec = saveRec;
     computeFields();
     const L = G.L, s = SCREEN_W / W;
@@ -1940,7 +1971,33 @@ const Render = (() => {
     ctx.fillRect(x - 3, y + 2, 1, 1);
   }
 
+  // In CLOSE, an arrow at the screen edge for every echo (and the exit) that is out of view, pointing the way to it.
+  function edgeArrows(ctx) {
+    const targets = [];
+    for (const k in G.echoes) { const e = G.echoes[k]; targets.push({ x: e.x + PW / 2, y: e.y + PH / 2, kind: e.kind, color: KINDS[e.kind].color }); }
+    const ex = G.L.exit;
+    if (ex) targets.push({ x: ex.x + ex.w / 2, y: ex.y + ex.h / 2, kind: null, color: "#fff0b0" });
+    const cx = SCREEN_W / 2, cy = 165, hw = 306, hh = 143; // the arrows keep clear of the title line and the echo bar
+    for (const t of targets) {
+      const sx = (t.x - cam.ox) * CAM_ZOOM, sy = (t.y - cam.oy) * CAM_ZOOM;
+      if (sx >= 0 && sx < SCREEN_W && sy >= 0 && sy < SCREEN_H) continue;
+      const dx = sx - cx, dy = sy - cy, m = Math.max(Math.abs(dx) / hw, Math.abs(dy) / hh);
+      const px = Math.round(cx + dx / m), py = Math.round(cy + dy / m), len = Math.hypot(dx, dy), ux = dx / len, uy = dy / len;
+      ctx.beginPath();
+      ctx.moveTo(px + ux * 7, py + uy * 7);
+      ctx.lineTo(px - ux * 4 - uy * 6, py - uy * 4 + ux * 6);
+      ctx.lineTo(px - ux * 4 + uy * 6, py - uy * 4 - ux * 6);
+      ctx.closePath();
+      ctx.fillStyle = t.color; ctx.fill();
+      ctx.strokeStyle = "rgba(6,8,16,0.85)"; ctx.lineWidth = 1; ctx.stroke();
+      const ix = Math.round(px - ux * 15), iy = Math.round(py - uy * 15);
+      if (t.kind) slotIcon(ctx, ix, iy, t.kind, 0, true);
+      else { ctx.fillStyle = t.color; ctx.fillRect(ix - 3, iy - 5, 6, 10); ctx.fillStyle = "rgba(6,8,16,0.85)"; ctx.fillRect(ix - 1, iy - 3, 2, 8); }
+    }
+  }
+
   function hud(ctx, T, num) {
+    if (cam.close) edgeArrows(ctx);
     const L = G.L;
     const title = num + "  " + L.name;
     Font.draw(ctx, title, 8, 6, { scale: 1, color: "#e8e2d0" });
@@ -2012,14 +2069,14 @@ const Render = (() => {
       }
       const kn = (name) => keyName(Input.bind[name][0]);
       // The clear hint only appears once there is an echo to clear.
-      const keys = kn("record") + " " + (G.rec ? "STOP" : "RECORD") + "   " + kn("restart") + " RESTART" + (L.swap ? "   " + kn("swap") + " SWAP" : "") + (Object.keys(G.echoes).length ? "   " + kn("clear") + " CLEAR" : "");
+      const keys = kn("record") + " " + (G.rec ? "STOP" : "RECORD") + "   " + kn("restart") + " RESTART" + (L.swap ? "   " + kn("swap") + " SWAP" : "") + (Object.keys(G.echoes).length ? "   " + kn("clear") + " CLEAR" : "") + "   " + kn("camera") + " VIEW";
       Font.draw(ctx, keys, SCREEN_W / 2, SCREEN_H - 41, { scale: 1, color: "rgba(220,226,240,0.55)", align: "center", shadow: null });
     } else {
-      Font.draw(ctx, keyName(Input.bind.restart[0]) + " RESTART", SCREEN_W / 2, SCREEN_H - 14, { scale: 1, color: "rgba(220,226,240,0.45)", align: "center", shadow: null });
+      Font.draw(ctx, keyName(Input.bind.restart[0]) + " RESTART   " + keyName(Input.bind.camera[0]) + " VIEW", SCREEN_W / 2, SCREEN_H - 14, { scale: 1, color: "rgba(220,226,240,0.45)", align: "center", shadow: null });
     }
     Font.draw(ctx, keyName(Input.bind.pause[0]) + " MENU", SCREEN_W - 8, 6, { scale: 1, color: "rgba(220,226,240,0.45)", align: "right", shadow: null });
     if (L.lanterns.length) drawLanternIcon(ctx, SCREEN_W - 14, 28, G.lanternsGot > 0);
   }
 
-  return { world, hud, solutionMap, bake, drawSwapIcon, drawActor, drawFlame, glowAt, drawLanternIcon, slotIcon, EMBLEMS, PLAYER_LOOK, rgba, tint, mulberry, hash };
+  return { world, hud, cam, camReset, camStep, camToggle, solutionMap, bake, drawSwapIcon, drawActor, drawFlame, glowAt, drawLanternIcon, slotIcon, EMBLEMS, PLAYER_LOOK, rgba, tint, mulberry, hash };
 })();
