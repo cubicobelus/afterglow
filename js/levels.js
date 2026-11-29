@@ -28,7 +28,7 @@ const CHAPTERS = [
   {
     name: "THE TIDEWORKS", line: "THE WATER REMEMBERS EVERY ROUTE.", theme: "tideworks", mood: 1,
     story: ["THE PUMPS STILL TURN.", "THE SEA CAME IN THE NIGHT THE LAMP WENT OUT."],
-    pal: { bg1: "#06182a", bg2: "#0d4a5c", wall: "#3f5f70", wallHi: "#79a5b4", wallLo: "#243d4b", mortar: "#12212c", accent: "#7fe0e6" },
+    pal: { bg1: "#080f16", bg2: "#1c3340", wall: "#4a5560", wallHi: "#8794a0", wallLo: "#262e36", mortar: "#10161c", accent: "#7fe0e6" },
   },
   {
     name: "THE BEACON", line: "THE WIND HAS BEEN WAITING FOR YOU.", theme: "beacon", mood: 4,

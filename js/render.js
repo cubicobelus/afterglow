@@ -337,9 +337,9 @@ const Render = (() => {
         }
         x.closePath();
         x.fill();
-        x.fillStyle = "rgba(127,224,230,0.07)";
+        x.fillStyle = "rgba(201,138,90,0.1)";
         x.beginPath(); x.arc(0, 0, r * 0.38, 0, TAU); x.fill();
-        x.strokeStyle = "rgba(127,224,230,0.1)";
+        x.strokeStyle = "rgba(150,170,185,0.1)";
         x.lineWidth = 3;
         for (let k = 0; k < 4; k++) { x.beginPath(); x.moveTo(0, 0); x.lineTo(Math.cos(k * TAU / 4) * r * 0.9, Math.sin(k * TAU / 4) * r * 0.9); x.stroke(); }
         x.restore();
@@ -355,14 +355,9 @@ const Render = (() => {
       x.fillStyle = "rgba(201,138,90,0.32)";
       for (let k = 40; k < W; k += 96) x.fillRect(k, 33, 5, 14);
       for (let k = 60; k < H; k += 80) { x.fillRect(147, k, 13, 4); x.fillRect(393, k + 20, 13, 4); }
-      for (let i = 0; i < 3; i++) {
-        const bx = 60 + i * 230;
-        x.fillStyle = "rgba(127,224,230,0.045)";
-        x.beginPath(); x.moveTo(bx, 0); x.lineTo(bx + 50, 0); x.lineTo(bx + 130, H); x.lineTo(bx + 40, H); x.closePath(); x.fill();
-      }
       const wg = x.createLinearGradient(0, H - 90, 0, H);
-      wg.addColorStop(0, "rgba(127,224,230,0)");
-      wg.addColorStop(1, "rgba(127,224,230,0.16)");
+      wg.addColorStop(0, "rgba(201,138,90,0)");
+      wg.addColorStop(1, "rgba(201,138,90,0.12)");
       x.fillStyle = wg;
       x.fillRect(0, H - 90, W, 90);
     } else if (th.theme === "gallery") {
@@ -385,19 +380,27 @@ const Render = (() => {
         x.beginPath(); x.moveTo(sx, sy); x.lineTo(sx + 6, sy - sh); x.lineTo(sx + 12, sy); x.closePath(); x.fill();
       }
     } else if (th.theme === "mirror") {
-      // tall panes of glass with glints, a faint centre line, and a floor that shines
-      for (let i = 0; i < 6; i++) {
-        const fx = 12 + i * 106 + Math.floor(rng() * 14), fy = 22 + Math.floor(rng() * 18), fw = 56, fh = 188;
-        x.fillStyle = "rgba(255,255,255,0.035)";
-        x.fillRect(fx, fy, fw, fh);
-        x.strokeStyle = rgba(pal.wallHi, 0.34);
+      // big lenses ringed with light, a faint centre line, and a floor that shines
+      const lenses = [[110, 120, 62], [W * 0.5, 210, 84], [W - 120, 110, 56]];
+      for (const [lx, ly, lr] of lenses) {
+        const lg = x.createRadialGradient(lx, ly, lr * 0.1, lx, ly, lr);
+        lg.addColorStop(0, "rgba(255,230,245,0.1)");
+        lg.addColorStop(1, rgba(pal.accent, 0.03));
+        x.fillStyle = lg;
+        x.beginPath(); x.arc(lx, ly, lr, 0, TAU); x.fill();
+        x.strokeStyle = rgba(pal.wallHi, 0.38);
+        x.lineWidth = 4;
+        x.beginPath(); x.arc(lx, ly, lr, 0, TAU); x.stroke();
+        for (let k = 1; k <= 4; k++) {
+          x.strokeStyle = rgba(pal.accent, 0.2 - k * 0.03);
+          x.lineWidth = 2;
+          x.beginPath(); x.arc(lx, ly, lr + k * 14, 0, TAU); x.stroke();
+        }
+        x.strokeStyle = "rgba(255,255,255,0.2)";
         x.lineWidth = 3;
-        x.strokeRect(fx, fy, fw, fh);
-        x.strokeStyle = "rgba(255,255,255,0.1)";
-        x.lineWidth = 6;
-        x.beginPath(); x.moveTo(fx + 8, fy + fh - 12); x.lineTo(fx + fw - 18, fy + 12); x.stroke();
-        x.lineWidth = 2;
-        x.beginPath(); x.moveTo(fx + 24, fy + fh - 12); x.lineTo(fx + fw - 4, fy + 40); x.stroke();
+        x.beginPath(); x.arc(lx, ly, lr * 0.78, Math.PI * 1.1, Math.PI * 1.45); x.stroke();
+        x.lineWidth = 1;
+        x.beginPath(); x.arc(lx, ly, lr * 0.62, Math.PI * 1.15, Math.PI * 1.35); x.stroke();
       }
       x.fillStyle = rgba(pal.accent, 0.1);
       for (let yy = 0; yy < H; yy += 8) x.fillRect(W / 2 - 1, yy, 2, 4);
@@ -550,6 +553,13 @@ const Render = (() => {
       x.fillRect(0, H - 120, W, 120);
     } else if (th.theme === "afterglow") {
       // After the ending: the lit lamp seen from inside its own light. Rings of the beam and drifting embers, sized to the room.
+      const sky = x.createLinearGradient(0, 0, 0, H);
+      sky.addColorStop(0, "#1a1250");
+      sky.addColorStop(0.4, "#4a2878");
+      sky.addColorStop(0.75, "#d8587a");
+      sky.addColorStop(1, "#ff8f6a");
+      x.fillStyle = sky;
+      x.fillRect(0, 0, W, H);
       const cx = W * 0.78, cy = H * 0.18;
       for (let r2 = H * 0.1; r2 < W; r2 += H * 0.09) {
         x.strokeStyle = rgba(pal.accent, Math.max(0.015, 0.09 - r2 / W * 0.08));
@@ -567,9 +577,15 @@ const Render = (() => {
       }
       const fg = x.createLinearGradient(0, H * 0.65, 0, H);
       fg.addColorStop(0, "rgba(10,4,14,0)");
-      fg.addColorStop(1, "rgba(10,4,14,0.55)");
+      fg.addColorStop(1, "rgba(10,4,14,0.2)");
       x.fillStyle = fg;
       x.fillRect(0, H * 0.65, W, H * 0.35);
+      // a far skyline of towers against the horizon glow
+      x.fillStyle = "rgba(30,10,44,0.5)";
+      for (let k = 0; k < W; k += 22) {
+        const th2 = 14 + Math.floor(rng() * 40);
+        x.fillRect(k, H - th2 - 10, 14 + Math.floor(rng() * 10), th2 + 10);
+      }
     } else {
       for (let i = 0; i < 110; i++) {
         const sx = Math.floor(rng() * W), sy = Math.floor(rng() * H * 0.8), a = 0.2 + rng() * 0.6;
