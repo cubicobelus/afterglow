@@ -20,12 +20,10 @@ const PED_W = 26, PED_H = 4; // spawn slab
 const STEP = 5;              // small ledges up to this tall are stepped onto without a jump
 const SPRING_V = 600, SPRING_V_HELD = 720; // bounce speeds (about 120 and 173 px high)
 const GUST_R = 72, GUST_ACC = 900, GUST_V = 170, GUST_GROUND = 90, WIND_DECAY = 300;
-// Newer echoes (see the lab): each is a zone around an echo at rest, like glow, flip and gust.
+// Newer echoes: each is a zone around an echo at rest, like glow, flip and gust.
 const CALM_R = 80;                        // silences every other echo power inside it
-const FLOAT_R = 72, FLOAT_G = 0.4, FLOAT_FALL = 170; // low gravity
 const PULL_R = 96, PULL_VX = 220, PULL_K = 36, PULL_C = 9, PULL_G = 0.15; // draws you in and holds you near its centre
 const SLOW_R = 88, SLOW_RATE = 0.3;       // other echoes, blades, clock doors and cargo platforms run slowly inside it
-const SHRINK_R = 64, SHRINK_K = 0.5;      // you become half size inside it
 const VINE_H = 120, VINE_UP = 100, VINE_DOWN = 60; // a column that grows up from the echo; hold jump to climb
 const BEAM_W = 5, BEAM_BOUNCES = 8;       // half thickness of a light beam, and how many mirrors it can turn on
 const SHIFT_R = 110;                      // inside this ring the level shows its other side
@@ -50,10 +48,8 @@ const KINDS = {
   gust: { name: "GUST", color: "#dff3ff", blurb: "BLOWS A WIND IN THE DIRECTION IT WAS FACING." },
   calm: { name: "CALM", color: "#e3dcff", blurb: "SILENCES EVERY OTHER ECHO POWER AROUND IT: LIGHT, WIND, GRAVITY, GLASS AND SPRINGS." },
   mirror: { name: "MIRROR", color: "#ff9fd6", blurb: "REPLAYS YOUR PATH FLIPPED LEFT TO RIGHT, STARTING ON THE OTHER SIDE OF THE ROOM." },
-  float: { name: "FLOAT", color: "#8ec9ff", blurb: "GRAVITY IS A THIRD AS STRONG AROUND IT. JUMPS GO FAR AND FALLS ARE SLOW." },
   pull: { name: "PULL", color: "#ff9b5e", blurb: "DRAWS YOU TOWARD ITSELF, LIKE A WELL." },
   slow: { name: "SLOW", color: "#7f98ff", blurb: "INSIDE ITS RING TIME RUNS SLOW: OTHER ECHOES, BLADES, CLOCK DOORS AND CARGO PLATFORMS ALL CRAWL." },
-  shrink: { name: "SHRINK", color: "#f7f09a", blurb: "YOU ARE HALF SIZE INSIDE ITS RING. SMALL GAPS OPEN." },
   vine: { name: "VINE", color: "#4fd68a", blurb: "GROWS A COLUMN UPWARD WHEN IT STOPS. HOLD JUMP TO CLIMB IT, LET GO TO SLIDE." },
   beam: { name: "BEAM", color: "#f4ff7a", blurb: "SHOOTS A RAY OF LIGHT THE WAY IT FACED UNTIL IT HITS A WALL OR ANOTHER ECHO. IT OPENS GATES, WITHERS THORNS AND LIGHTS PLANKS ALL ALONG ITS LENGTH." },
   reflector: { name: "REFLECTOR", color: "#cfe7ff", blurb: "A MIRROR. FACING RIGHT IT IS A SLASH, FACING LEFT A BACKSLASH. A BEAM THAT HITS IT TURNS A CORNER, WHETHER IT CAME FROM AN ECHO OR FROM THE WALL." },
@@ -65,7 +61,7 @@ const KINDS = {
 };
 // Slots always appear in this order, whatever order a level lists its echoes in, so the numbers on the keys
 // never spell out the order you should record in.
-const KIND_ORDER = ["shade", "glow", "phase", "flip", "tide", "spring", "gust", "calm", "mirror", "float", "pull", "slow", "shrink", "vine", "beam", "reflector", "fork", "shift", "branch", "swing", "portal"];
+const KIND_ORDER = ["shade", "glow", "phase", "flip", "tide", "spring", "gust", "calm", "mirror", "pull", "slow", "vine", "beam", "reflector", "fork", "shift", "branch", "swing", "portal"];
 const PLATE_COLORS = { a: "#4fd1ff", b: "#ffb347", c: "#ff6fae", d: "#9cff6f" };
 
 // Settings the player can change (the UI loads and saves these).
@@ -139,7 +135,7 @@ function rectDist2(px, py, r) {
 // ---------------------------------------------------------------- world state
 const G = {
   L: null, t: 0, p: null, echoes: {}, rec: null, sel: 0,
-  lights: [], flips: [], phases: [], winds: [], drafts: [], calms: [], floats: [], pulls: [], slows: [], shrinks: [], vines: [], shifts: [], beamRects: [], beams: [], branches: [], ropes: [],
+  lights: [], flips: [], phases: [], winds: [], drafts: [], calms: [], pulls: [], slows: [], vines: [], shifts: [], beamRects: [], beams: [], branches: [], ropes: [],
   dead: false, deadT: 0, won: false, winT: 0,
   deaths: 0, time: 0, timing: false, recCount: 0, swapCd: 0, lanternsGot: 0, notice: null,
   particles: [], shake: 0, onWin: null,
@@ -343,7 +339,7 @@ function calmedAt(x, y) {
   for (const c of G.calms) if ((x - c.x) * (x - c.x) + (y - c.y) * (y - c.y) <= c.r * c.r) return true;
   return false;
 }
-const NO_ZONES = { flips: [], winds: [], drafts: [], floats: [], pulls: [], shrinks: [], vines: [], ropes: [] };
+const NO_ZONES = { flips: [], winds: [], drafts: [], pulls: [], vines: [], ropes: [] };
 
 function litRect(r) {
   for (const l of G.lights) {
@@ -441,10 +437,8 @@ function computeFields() {
   G.phases = [];
   G.winds = [];
   G.calms = [];
-  G.floats = [];
   G.pulls = [];
   G.slows = [];
-  G.shrinks = [];
   G.vines = [];
   G.shifts = [];
   G.branches = [];
@@ -468,10 +462,8 @@ function computeFields() {
     else if (e.kind === "flip") G.flips.push({ x: cx, y: cy, r: FLIP_R * pw });
     else if (e.kind === "phase") G.phases.push({ x: cx, y: cy, r: PHASE_R * pw });
     else if (e.kind === "gust") G.winds.push({ x: cx, y: cy, r: GUST_R * pw, dir: e.face >= 0 ? 1 : -1 });
-    else if (e.kind === "float") G.floats.push({ x: cx, y: cy, r: FLOAT_R * pw });
     else if (e.kind === "pull") G.pulls.push({ x: cx, y: cy, r: PULL_R * pw });
     else if (e.kind === "slow") G.slows.push({ x: cx, y: cy, r: SLOW_R * pw });
-    else if (e.kind === "shrink") G.shrinks.push({ x: cx, y: cy, r: SHRINK_R * pw });
     else if (e.kind === "shift") G.shifts.push({ x: cx, y: cy, r: SHIFT_R * pw });
     else if (e.kind === "vine" && e.restT > 12) {
       // the column grows from the feet of the echo, and stops under a ceiling
@@ -906,23 +898,6 @@ function stepPlayer() {
     burst(cx, cy, 10, "#4fe3c1", 70, 0.5, 2, 0);
   }
 
-  // A shrink ring makes you half size. You grow back only where there is room, so a gap that was only open to the small you
-  // does not squash you.
-  {
-    const small = p.w < PW;
-    const want = Z.shrinks.some((z) => inZone(z, cx, cy));
-    const fit = (nw, nh) => ({ x: p.x + (p.w - nw) / 2, y: g > 0 ? p.y + p.h - nh : p.y, w: nw, h: nh });
-    if (want && !small) {
-      const r = fit(PW * SHRINK_K, PH * SHRINK_K);
-      p.x = r.x; p.y = r.y; p.w = r.w; p.h = r.h;
-      SFX("flip");
-      burst(cx, cy, 8, KINDS.shrink.color, 60, 0.4, 2, 0);
-    } else if (!want && small) {
-      const r = fit(PW, PH);
-      if (!buildSolids(r, false, g).some((o) => !o.ow && overlap(r, o))) { p.x = r.x; p.y = r.y; p.w = r.w; p.h = r.h; }
-    }
-  }
-
   // Crystal or a door that has just formed again around the player crushes them. Pushing them out instead would slide them
   // through the wall (out of the bottom of it, into the floor, or up into a ceiling above a doorway).
   for (const s of buildSolids(p, false, g)) {
@@ -985,8 +960,6 @@ function stepPlayer() {
   }
   let gr = GRAV;
   if (!p.onGround && Math.abs(p.vy) < 80 && jumpHeld) gr *= 0.65;
-  const floating = Z.floats.some((z) => inZone(z, cx, cy));
-  if (floating) gr *= FLOAT_G;
   if (pulled) gr *= PULL_G;
   p.vy += gr * g * DT;
   // A draft of bubbles lifts you toward the top of its column (a jump inside it still goes as high as it would).
@@ -998,8 +971,7 @@ function stepPlayer() {
   }
   // Terminal speed applies to falling only, so strong bounces are not clipped.
   const along = p.vy * g;
-  const maxFall = floating ? FLOAT_FALL : MAXFALL;
-  if (along > maxFall) p.vy = maxFall * g;
+  if (along > MAXFALL) p.vy = MAXFALL * g;
   else if (along < -900) p.vy = -900 * g;
   if (vine) { p.vy = (jumpHeld ? -VINE_UP : VINE_DOWN) * g; p.jumping = false; p.buf = 0; }
 

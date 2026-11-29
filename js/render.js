@@ -72,10 +72,8 @@ const Render = (() => {
     gust: ["###..", ".....", "#####", ".....", "###.."],
     calm: [".###.", "#...#", "#.#.#", "#...#", ".###."],
     mirror: ["#...#", "##.##", "#.#.#", "##.##", "#...#"],
-    float: [".###.", "#####", "#####", ".###.", "..#.."],
     pull: ["#...#", ".#.#.", "..#..", ".#.#.", "#...#"],
     slow: ["#####", ".###.", "..#..", ".###.", "#####"],
-    shrink: [".....", ".###.", ".#.#.", ".###.", "....."],
     vine: ["..#..", ".#...", "..#..", ".#...", "..#.."],
     beam: ["#....", "#.###", "#####", "#.###", "#...."],
     reflector: ["....#", "...#.", "..#..", ".#...", "#...."],
@@ -519,10 +517,6 @@ const Render = (() => {
       fg.addColorStop(1, "rgba(10,4,14,0.55)");
       x.fillStyle = fg;
       x.fillRect(0, H * 0.65, W, H * 0.35);
-    } else if (th.theme === "lab") {
-      x.fillStyle = "rgba(159,227,255,0.05)";
-      for (let k = 0; k < W; k += TILE) x.fillRect(k, 0, 1, H);
-      for (let k = 0; k < H; k += TILE) x.fillRect(0, k, W, 1);
     } else {
       for (let i = 0; i < 110; i++) {
         const sx = Math.floor(rng() * W), sy = Math.floor(rng() * H * 0.8), a = 0.2 + rng() * 0.6;
@@ -1046,7 +1040,7 @@ const Render = (() => {
     ctx.restore();
   }
 
-  // The zones of the newer echoes: calm, float, pull, slow, shrink, and the column of a vine.
+  // The zones of the newer echoes: calm, pull, slow, and the column of a vine.
   function ring(ctx, z, color, dash, off) {
     ctx.strokeStyle = rgba(color, 0.55);
     ctx.lineWidth = 1;
@@ -1071,18 +1065,6 @@ const Render = (() => {
         ctx.fillRect(Math.round(z.x + Math.cos(a) * z.r * f), Math.round(z.y + Math.sin(a) * z.r * f), 1, 1);
       }
     }
-    for (const z of G.floats) {
-      ring(ctx, z, KINDS.float.color, [2, 5], -t * 0.12);
-      for (let i = 0; i < 9; i++) {
-        const a = (i / 9) * TAU + 0.7, rr = z.r * (0.25 + 0.65 * ((i * 0.41) % 1));
-        const px = z.x + Math.cos(a) * rr * 0.85, span = z.r * 1.5;
-        const py = z.y + z.r * 0.75 - ((t * 0.45 + i * 29) % span);
-        if ((px - z.x) ** 2 + (py - z.y) ** 2 < z.r * z.r * 0.85) {
-          ctx.strokeStyle = rgba(KINDS.float.color, 0.6);
-          ctx.strokeRect(Math.round(px) + 0.5, Math.round(py) + 0.5, 2, 2);
-        }
-      }
-    }
     for (const z of G.pulls) {
       ring(ctx, z, KINDS.pull.color, [3, 3], t * 0.25);
       for (let i = 0; i < 12; i++) {
@@ -1097,14 +1079,6 @@ const Render = (() => {
         const a = t * 0.006 + (i / 6) * TAU;
         ctx.fillStyle = rgba(KINDS.slow.color, 0.75);
         ctx.fillRect(Math.round(z.x + Math.cos(a) * z.r), Math.round(z.y + Math.sin(a) * z.r), 2, 2);
-      }
-    }
-    for (const z of G.shrinks) {
-      ring(ctx, z, KINDS.shrink.color, [2, 3], -t * 0.2);
-      for (let i = 0; i < 8; i++) {
-        const a = (i / 8) * TAU + 0.3, f = 1 - (((t * 0.02) + i * 0.125) % 1);
-        ctx.fillStyle = rgba(KINDS.shrink.color, 0.7 * f);
-        ctx.fillRect(Math.round(z.x + Math.cos(a) * z.r * f), Math.round(z.y + Math.sin(a) * z.r * f), 1, 1);
       }
     }
     for (const z of G.shifts) {
@@ -1552,7 +1526,7 @@ const Render = (() => {
   }
 
   function drawRecRing(ctx, t) {
-    const r = { glow: GLOW_R, phase: PHASE_R, flip: FLIP_R, gust: GUST_R, calm: CALM_R, float: FLOAT_R, pull: PULL_R, slow: SLOW_R, shrink: SHRINK_R, shift: SHIFT_R }[G.rec.kind];
+    const r = { glow: GLOW_R, phase: PHASE_R, flip: FLIP_R, gust: GUST_R, calm: CALM_R, pull: PULL_R, slow: SLOW_R, shift: SHIFT_R }[G.rec.kind];
     if (!r) return;
     const p = G.p, k = KINDS[G.rec.kind];
     const cx = p.x + PW / 2, cy = p.y + PH / 2;

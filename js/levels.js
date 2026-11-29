@@ -72,12 +72,6 @@ const CHAPTERS = [
     story: ["THE LAMP BURNS. THE FLAME STAYS AWAKE.", "IT REMEMBERS EVERYTHING AT ONCE NOW."],
     pal: { bg1: "#160a1c", bg2: "#4a2040", wall: "#5e4a6a", wallHi: "#c9a0c8", wallLo: "#35283f", mortar: "#1d1424", accent: "#ffc6e6" },
   },
-  // Not part of the game: a room per echo, to try each one. Shows up on the last page of the level select when the dev
-  // switch (backslash) has unlocked everything.
-  {
-    name: "THE LAB", line: "TRY THE NEW ECHOES.", theme: "lab", mood: 0, lab: true, page: 3,
-    pal: { bg1: "#10131f", bg2: "#1d2640", wall: "#445070", wallHi: "#7f8fb8", wallLo: "#262d45", mortar: "#161b2c", accent: "#9fe3ff" },
-  },
 ];
 
 // Story screens. The interlude plays after the last level of The Mirror (the lamp is lit, and it costs the keeper his last memory); the ending plays
@@ -112,7 +106,7 @@ const ENDING = {
 };
 
 // The level select shows five tiers per page.
-const PAGES = [{ name: "THE TOWER" }, { name: "THE REFLECTION" }, { name: "THE AFTERGLOW" }, { name: "THE LAB", dev: true }];
+const PAGES = [{ name: "THE TOWER" }, { name: "THE REFLECTION" }, { name: "THE AFTERGLOW" }];
 const TIERS_PER_PAGE = 5;
 
 const LEVELS = [];
@@ -1413,7 +1407,6 @@ def(9, "NIGHT STAIRS", {
   g.set(5, 8, "L").set(15, 3, "L").set(26, 1, "L");
 });
 
-// Way Back and the portal room in the lab share one layout.
 const wayBack = (g) => {
   g.base();
   g.fill(13, 6, 19, 6, "#").fill(21, 6, 28, 6, "#");
@@ -1767,167 +1760,6 @@ def(10, "EVERY ECHO", {
 
 
 
-
-// ================================================================ the lab: one room per new echo (the benched ones last)
-def(11, "CALM", {
-  lab: true, unlock: "calm", echoes: ["calm"], recMax: 8,
-  hint: "A VENT BLOWS ACROSS THE GAP. RECORD A CALM BY THE EDGE: IT SILENCES THE WIND AROUND IT.",
-}, (g) => {
-  g.base();
-  g.set(2, 14, "@");
-  g.pit(10, 11);
-  g.set(13, 14, "<");
-  g.fill(28, 13, 28, 14, "X");
-  g.set(5, 8, "L").set(24, 8, "L");
-});
-
-def(11, "MIRROR", {
-  lab: true, unlock: "mirror", echoes: ["mirror"], recMax: 8,
-  hint: "THE PLATE IS BEHIND THE DOOR. WALK RIGHT AND YOUR PUPPET WALKS LEFT FROM THE OTHER SIDE. THE ROOM IS SYMMETRIC.",
-}, (g) => {
-  g.base();
-  g.set(2, 14, "@");
-  g.fill(15, 1, 15, 8, "#").fill(15, 9, 15, 14, "A");
-  g.set(24, 14, "a");
-  g.fill(28, 13, 28, 14, "X");
-  g.set(5, 9, "L").set(25, 9, "L");
-});
-
-def(11, "VINE", {
-  lab: true, unlock: "vine", echoes: ["vine"], recMax: 8,
-  hint: "RECORD A VINE AT THE FOOT OF THE WALL AND WAIT. HOLD JUMP TO CLIMB IT. LET GO AND YOU SLIDE.",
-}, (g) => {
-  g.base();
-  g.set(2, 14, "@");
-  g.fill(20, 9, 30, 14, "#");
-  g.fill(28, 7, 28, 8, "X");
-  g.set(5, 8, "L").set(14, 5, "L");
-});
-
-def(11, "PULL", {
-  lab: true, unlock: "pull", echoes: ["pull"], recMax: 8,
-  hint: "THE GAP IS TOO WIDE TO JUMP. RECORD A PULL IN THE AIR OVER THE MIDDLE: IT CATCHES YOU MID JUMP AND HOLDS YOU THERE.",
-}, (g) => {
-  g.base();
-  g.set(2, 14, "@");
-  g.pit(9, 14);
-  g.fill(28, 13, 28, 14, "X");
-  g.set(5, 8, "L").set(13, 5, "L").set(24, 8, "L");
-});
-
-def(11, "BEAM", {
-  lab: true, unlock: "beam", echoes: ["beam"], recMax: 8,
-  hint: "THE THORNS WITHER IN LIGHT. A BEAM LIGHTS EVERYTHING ALONG ITS LENGTH. STAND FACING THE THORNS AND RECORD.",
-}, (g) => {
-  g.base();
-  g.set(2, 14, "@");
-  g.fill(8, 14, 20, 14, "t");
-  g.fill(28, 13, 28, 14, "X");
-  g.set(5, 8, "L").set(24, 8, "L");
-});
-
-def(11, "REFLECTOR", {
-  lab: true, unlock: "reflector", echoes: ["reflector"], recMax: 8,
-  hint: "A BEAM FALLS FROM THE CEILING AND THE GATE WANTS LIGHT. STAND IN THE BEAM AND RECORD A REFLECTOR: FACING LEFT IT TURNS THE BEAM TO THE RIGHT.",
-}, (g) => {
-  g.base();
-  g.set(2, 14, "@");
-  g.set(20, 1, "s");
-  g.fill(24, 1, 24, 12, "#").fill(24, 13, 24, 14, "G");
-  g.fill(28, 13, 28, 14, "X");
-  g.set(5, 8, "L").set(14, 6, "L");
-});
-
-def(11, "FORK", {
-  lab: true, unlock: "fork", echoes: ["fork"], recMax: 14,
-  hint: "THE DOOR NEEDS BOTH PLATES. STAND ON THE FIRST FOR A WHILE, THEN WALK TO THE SECOND AND STAY. YOUR TWIN FOLLOWS A FEW SECONDS LATER.",
-}, (g) => {
-  g.base();
-  g.set(2, 14, "@");
-  g.set(8, 14, "a").set(11, 14, "a");
-  g.fill(16, 1, 16, 8, "#").fill(16, 9, 16, 14, "A");
-  g.fill(28, 13, 28, 14, "X");
-  g.set(5, 8, "L").set(22, 8, "L");
-});
-
-def(11, "SHIFT", {
-  lab: true, unlock: "shift", echoes: ["shift"], recMax: 8,
-  hint: "THE GOLD BLOCK AND THE DARK BRIDGE ARE THE SAME ROOM SEEN FROM TWO SIDES. INSIDE THE RING GOLD VANISHES AND DARK APPEARS. RECORD INSIDE THE TUNNEL.",
-}, (g) => {
-  g.base();
-  g.set(2, 14, "@");
-  g.fill(8, 1, 20, 12, "#");
-  g.fill(9, 15, 12, 17, ".");
-  g.fill(9, 15, 12, 15, "*");
-  g.fill(13, 13, 13, 14, "+");
-  g.fill(28, 13, 28, 14, "X");
-  g.set(5, 8, "L").set(25, 8, "L");
-});
-
-def(11, "BRANCH", {
-  lab: true, unlock: "branch", echoes: ["branch"], recMax: 8,
-  hint: "THE TUNNEL IS TOO LOW TO JUMP THE GAP. RECORD A BRANCH STANDING AT THE EDGE, FACING ACROSS: IT GROWS A BOUGH THE WAY YOU FACED.",
-}, (g) => {
-  g.base();
-  g.set(2, 14, "@");
-  g.fill(8, 1, 24, 12, "#");
-  g.pit(11, 16);
-  g.fill(28, 13, 28, 14, "X");
-  g.set(5, 8, "L").set(26, 8, "L");
-});
-
-def(11, "SWING", {
-  lab: true, unlock: "swing", echoes: ["swing"], recMax: 8,
-  hint: "THE GAP IS FAR TOO WIDE. JUMP OFF THE LEDGE AND RECORD A SWING ON THE WAY DOWN: ITS ROPE HANGS BELOW IT. JUMP ON, SWING WITH LEFT AND RIGHT, JUMP TO LET GO.",
-}, (g) => {
-  g.base();
-  g.fill(1, 6, 7, 6, "#");
-  g.set(2, 5, "@");
-  g.pit(1, 22);
-  g.fill(23, 9, 30, 14, "#");
-  g.fill(28, 7, 28, 8, "X");
-  g.set(4, 2, "L").set(14, 4, "L").set(26, 5, "L");
-});
-
-def(11, "PORTAL", {
-  lab: true, unlock: "portal", echoes: ["shade", "portal", "portal"], recMax: 14,
-  hint: "TWO DOORS, TWO PLATES, ONE SHADE. A PORTAL IS A HOLE, NOT A WEIGHT: IT HOLDS NO PLATE, BUT ONE LEFT BETWEEN THE DOORS IS A WAY BACK.",
-}, wayBack);
-
-def(11, "FLOAT", {
-  lab: true, benched: true, unlock: "float", echoes: ["float"], recMax: 8,
-  hint: "BENCHED. THE LEDGE IS A LITTLE HIGHER THAN A JUMP. GRAVITY IS WEAK INSIDE THE RING.",
-}, (g) => {
-  g.base();
-  g.set(2, 14, "@");
-  g.fill(20, 10, 30, 14, "#");
-  g.fill(28, 8, 28, 9, "X");
-  g.set(5, 8, "L").set(14, 6, "L");
-});
-
-def(11, "SLOW", {
-  lab: true, unlock: "slow", echoes: ["tide", "slow"], recMax: 14,
-  hint: "THE DOOR OPENS ONLY WHILE THE TIDE PASSES OVER THE PLATE, AND IT IS FAR TOO THICK TO CROSS IN THAT TIME. A SLOW RING MAKES THE TIDE LINGER.",
-}, (g) => {
-  g.base();
-  g.set(2, 14, "@");
-  g.set(8, 14, "a");
-  g.fill(14, 1, 16, 8, "#").fill(14, 9, 16, 14, "A");
-  g.fill(28, 13, 28, 14, "X");
-  g.set(5, 8, "L").set(21, 8, "L");
-});
-
-def(11, "SHRINK", {
-  lab: true, benched: true, unlock: "shrink", echoes: ["shrink"], recMax: 8,
-  hint: "BENCHED. THE TUNNEL IS HALF A TILE HIGH. YOU ARE HALF SIZE INSIDE THE RING, AND STAY SMALL UNTIL THERE IS ROOM TO GROW.",
-}, (g) => {
-  g.base();
-  g.set(2, 14, "@");
-  g.fill(12, 1, 20, 13, "#");
-  g.fill(12, 14, 20, 14, "-");
-  g.fill(28, 13, 28, 14, "X");
-  g.set(5, 8, "L").set(25, 8, "L");
-});
 
 // Par for the two bonus stars: finish with the clock showing par.t seconds or less, and use no more than par.r recordings.
 // Set from the scripted solutions in tests/ with plenty of slack for a person.

@@ -443,7 +443,6 @@ SOLUTIONS["OPEN DOOR"] = () => {
   Bot.expect(G.won, "across the thorns");
 };
 
-// The lab room for the calm is the same room as Still Air.
 SOLUTIONS["DOLDRUMS"] = () => {
   // A gust at the edge facing the pit. The calm is stopped late in a wind jump, low over the pit: a step far enough from the gust to
   // leave its wind alone. A jump off the calm step stays in its still air nearly all the way to the bank, past the vent.
@@ -500,7 +499,6 @@ SOLUTIONS["DOLDRUMS"] = () => {
   Bot.walkTo(570);
 };
 
-SOLUTIONS["CALM"] = SOLUTIONS["STILL AIR"];
 
 // ================================================================ tier 7: the wreck (pull, cargo platforms)
 SOLUTIONS["BOUNCE WELL"] = () => {
@@ -552,7 +550,6 @@ SOLUTIONS["CRANE"] = () => {
 };
 
 // ================================================================ tier 8: the garden (vine, mushrooms, roots)
-SOLUTIONS["SPROUT"] = SOLUTIONS["VINE"];
 
 // Climb a vine: stand at its column, hold jump, and step sideways onto the ledge when the feet reach topY.
 const climbVine = (vineKey, topY, sideDir) => {
@@ -704,7 +701,6 @@ SOLUTIONS["ESCALATOR"] = () => {
 };
 
 // ================================================================ tier 9: the trench (fork, blades, timed doors)
-SOLUTIONS["PAIR"] = SOLUTIONS["FORK"];
 SOLUTIONS["CLOSET"] = () => {
   // The closet opens in the second half of each five second cycle. The glow slips in and stands on the one safe tile, lighting the thorns, so
   // the shade can cross them to the plate. Then the glow is recorded again before the thorns on the road to the exit.
@@ -808,7 +804,6 @@ SOLUTIONS["CLOCK TOWER"] = () => {
 };
 
 // ================================================================ tier 10: the foundation (shift, then everything)
-SOLUTIONS["THRESHOLD"] = SOLUTIONS["SHIFT"];
 SOLUTIONS["NIGHT STAIRS"] = () => {
   // The first ring hangs in the air over the floor and brings up the first two steps. Climb them and record the second ring on the second step:
   // it brings up the third. Both stay.
@@ -1382,8 +1377,8 @@ SOLUTIONS["GOLDEN HOUR"] = () => {
   Bot.walkTo(610);
 };
 
-// New echoes in the lab: branch, swing, portal.
-SOLUTIONS["BRANCH"] = () => {
+// Branch and portal.
+SOLUTIONS["BOUGH"] = () => {
   // Stand at the edge facing across and record: the bough grows over the gap, under the low ceiling.
   Bot.record("branch");
   Bot.walkTo(214, 2);
@@ -1414,19 +1409,7 @@ const swingAcross = (fromX, hold, relTh) => {
   Bot.jumpKey(false); Bot.dir(0);
   Bot.expect(rel >= 0, "let go of the rope");
 };
-SOLUTIONS["SWING"] = () => {
-  // Jump off the ledge and stop on the way down: the rope hangs from there, over the drop, clear of the ledge.
-  Bot.record("swing");
-  Bot.walkTo(150, 2);
-  Bot.dir(1); Bot.jumpKey(true);
-  for (let i = 0; i < 40; i++) Bot.tick();
-  Bot.dir(0); Bot.jumpKey(false);
-  Bot.stop();
-  Bot.waitUntil(() => G.ropes.length && G.ropes[0].len >= 119, 600, "the rope");
-  swingAcross(150, 10, 0.5);
-  Bot.walkTo(570);
-};
-SOLUTIONS["PORTAL"] = () => {
+SOLUTIONS["WAY BACK"] = () => {
   // The shade holds the near door while a portal is left between the doors, and its twin goes by the spawn. Then the shade drops to the
   // plate below for the far door, and the portals are the way back past the near door, which has shut.
   recWait("shade", 450, 10);
@@ -1470,7 +1453,7 @@ SOLUTIONS["GRAPPLE"] = () => {
   Bot.jumpKey(false); Bot.dir(0);
   Bot.expect(G.lanternsGot === 1, "the lantern in the gap");
   Bot.press("KeyR"); Bot.tick();
-  SOLUTIONS["PULL"]();
+  pullSolution();
 };
 SOLUTIONS["SAFETY NET"] = () => {
   // A well hung over the water holds you until the platform comes to its near end; then step out onto it and ride.
@@ -1652,7 +1635,6 @@ const flingTo = (fromX, relTh, done) => {
 var RIG_REL = 0.8;
 
 // The Garden.
-SOLUTIONS["BOUGH"] = SOLUTIONS["BRANCH"];
 // A running jump from the bank onto the root.
 const rootHop = () => {
   Bot.walkTo(70, 3);
@@ -1768,7 +1750,6 @@ SOLUTIONS["THE GRINDER"] = () => {
 };
 
 // The Foundation: portals.
-SOLUTIONS["WAY BACK"] = SOLUTIONS["PORTAL"];
 SOLUTIONS["GOLD SEAL"] = () => {
   // The ring at the edge of the dark bridge to cross it. A portal beyond the bridge, and its twin by the spawn. Then the ring again, at the gold wall,
   // reached through the portals because the bridge has gone.

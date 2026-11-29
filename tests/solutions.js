@@ -1634,47 +1634,8 @@ SOLUTIONS["LONG CROSSING"] = () => {
   Bot.expect(G.won, "up to the high ledge");
 };
 
-// ---------------------------------------------------------------- the lab: one room per new echo
-SOLUTIONS["CALM"] = () => {
-  // The vent blows back across the gap; a calm by the edge silences it.
-  Bot.record("calm");
-  Bot.walkTo(176, 8);
-  Bot.run(10);
-  Bot.stop();
-  Bot.waitUntil(() => G.echoes.calm.restT > 40, 900, "the calm to settle");
-  Bot.dir(1);
-  for (let i = 0; i < 300 && Bot.px() < 192; i++) Bot.tick();
-  Bot.jumpKey(true);
-  for (let i = 0; i < 160; i++) { if (i === 26) Bot.jumpKey(false); Bot.tick(); if (G.dead) Bot.fail("fell in the gap"); if (G.p.onGround && i > 20) break; }
-  Bot.jumpKey(false);
-  Bot.dir(0);
-  Bot.expect(G.p.onGround && Bot.px() > 266, "across the gap");
-  Bot.walkTo(570);
-};
-SOLUTIONS["MIRROR"] = () => {
-  // Walk right a little: the puppet walks left from the far side and stands on the plate behind the door.
-  Bot.record("mirror");
-  Bot.walkTo(146, 3);
-  Bot.run(10);
-  Bot.stop();
-  Bot.waitUntil(() => G.L.doorOpen.a, 900, "the door to open");
-  Bot.walkTo(570);
-};
-SOLUTIONS["FLOAT"] = () => {
-  Bot.record("float");
-  Bot.walkTo(330, 3);
-  Bot.run(10);
-  Bot.stop();
-  Bot.waitUntil(() => G.echoes.float.restT > 40, 900, "the float to settle");
-  Bot.walkTo(372, 3);
-  Bot.dir(1);
-  Bot.jumpKey(true);
-  for (let i = 0; i < 200; i++) { if (i === 40) Bot.jumpKey(false); Bot.tick(); if (G.p.onGround && i > 30) break; }
-  Bot.jumpKey(false);
-  Bot.expect(G.p.onGround && G.p.y < 190, "up on the ledge");
-  Bot.walkTo(570);
-};
-SOLUTIONS["PULL"] = () => {
+// ---------------------------------------------------------------- shared by later rooms
+const pullSolution = () => {
   // A pull hung in the air over the middle of the gap catches you mid jump and holds you there until you walk out of it.
   Bot.record("pull");
   Bot.walkTo(174, 3);
@@ -1694,38 +1655,7 @@ SOLUTIONS["PULL"] = () => {
   Bot.expect(G.p.onGround && Bot.px() > 305, "across the gap");
   Bot.walkTo(570);
 };
-SOLUTIONS["SLOW"] = () => {
-  // The tide passes over the plate and the door is three tiles thick. A slow ring around the plate makes the tide linger.
-  Bot.record("tide");
-  Bot.walkTo(250, 3);
-  Bot.run(30);
-  Bot.stop();
-  Bot.record("slow");
-  Bot.walkTo(150, 3);
-  Bot.run(10);
-  Bot.stop();
-  Bot.waitUntil(() => G.echoes.slow.restT > 30, 900, "the slow ring to settle");
-  Bot.walkTo(268, 3);
-  for (let i = 0; i < 900 && Bot.px() < 350; i++) {
-    if (G.L.doorOpen.a) Bot.dir(1); else if (Bot.px() > 272) Bot.dir(-1); else Bot.dir(0);
-    Bot.tick();
-    if (G.dead) Bot.fail("crushed by the door");
-  }
-  Bot.expect(Bot.px() > 350, "through the door");
-  Bot.walkTo(570);
-};
-SOLUTIONS["SHRINK"] = () => {
-  Bot.record("shrink");
-  Bot.walkTo(200, 3);
-  Bot.run(10);
-  Bot.stop();
-  Bot.waitUntil(() => G.echoes.shrink.restT > 30, 900, "the shrink ring to settle");
-  Bot.dir(1);
-  for (let i = 0; i < 700 && !G.won; i++) Bot.tick();
-  Bot.dir(0);
-  Bot.expect(G.won, "through the tunnel");
-};
-SOLUTIONS["VINE"] = () => {
+SOLUTIONS["SPROUT"] = () => {
   Bot.record("vine");
   Bot.walkTo(388, 3);
   Bot.run(10);
@@ -1745,33 +1675,7 @@ SOLUTIONS["VINE"] = () => {
   Bot.expect(G.won, "up the vine and to the door");
 };
 
-SOLUTIONS["BEAM"] = () => {
-  // A beam recorded facing the thorns lights the whole bed.
-  Bot.record("beam");
-  Bot.walkTo(130, 3);
-  Bot.run(10);
-  Bot.stop();
-  Bot.waitUntil(() => G.echoes.beam.restT > 30, 900, "the beam to settle");
-  Bot.walkTo(130, 3);
-  Bot.dir(1);
-  for (let i = 0; i < 700 && !G.won; i++) { Bot.tick(); if (G.dead) Bot.fail("died on the thorns"); }
-  Bot.dir(0);
-  Bot.expect(G.won, "across the thorns");
-};
-SOLUTIONS["REFLECTOR"] = () => {
-  // Stand in the beam from the ceiling facing left (a backslash) and it turns toward the gate.
-  Bot.record("reflector");
-  Bot.walkTo(424, 3);
-  Bot.dir(-1);
-  for (let i = 0; i < 100 && Bot.px() > 411; i++) Bot.tick();
-  Bot.dir(0);
-  Bot.run(10);
-  Bot.stop();
-  Bot.waitUntil(() => G.echoes.reflector.restT > 30, 900, "the reflector to settle");
-  Bot.waitUntil(() => G.L.gates.some((g) => g.open), 300, "the gate to open");
-  Bot.walkTo(570);
-};
-SOLUTIONS["FORK"] = () => {
+SOLUTIONS["PAIR"] = () => {
   // Stay on the first plate, then go to the second and stay. The twin repeats it later, so for a while both plates are held.
   Bot.record("fork");
   Bot.walkTo(170, 3);
@@ -1788,7 +1692,7 @@ SOLUTIONS["FORK"] = () => {
   Bot.expect(Bot.px() > 350, "through the door");
   Bot.walkTo(570);
 };
-SOLUTIONS["SHIFT"] = () => {
+SOLUTIONS["THRESHOLD"] = () => {
   // A shift ring inside the tunnel: the dark bridge appears and the gold block vanishes.
   Bot.record("shift");
   Bot.walkTo(170, 3);

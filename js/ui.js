@@ -108,7 +108,7 @@ const App = (() => {
         "SKYLIGHT", "TRAMPOLINE", "SKYHOOK", "STAGECOACH", "SLINGSHOT", "FERRY", "TWO STAGES", "SLUICE", "FERRY LIGHT", "PUMP ROOM", "LONG CROSSING",
         "BREEZE", "SAIL", "GALLOP", "WEATHERVANE", "UP AND OVER", "AFTERIMAGE", "CHORUS", "LEAPFROG", "STAY BEHIND", "APEX", "UPSIDE DOWN",
         "GLASS CEILING", "NIGHT TRAIN", "SHALLOWS TEMP", "WRECK TEMP", "GARDEN TEMP", "TRENCH TEMP", "FOUNDATION TEMP"],
-      // v17: the first 100-level build (pushed as 2cb1300), lab rooms included.
+      // v17: the first 100-level build (pushed as 2cb1300).
       17: ["FIRST STEPS", "THE PLATE", "STEPPING STONE", "TWIN PLATES", "STAIRCASE", "LAMPLIGHT", "SUNKEN GATE", "GATEHOUSE",
         "RELAY", "SWITCHBOARD", "GLASS WALL", "UNDER GLASS", "THREE PANES", "GHOST GLASS", "OVERHEAD", "CEILING PLATE",
         "LOOKING GLASS", "HALF OPEN", "HALL OF MIRRORS", "SKYLIGHT", "TRAMPOLINE", "SKYHOOK", "STAGECOACH", "SLINGSHOT",
@@ -121,8 +121,7 @@ const App = (() => {
         "SPORE LIFT", "HANGING VINE", "SPORE WIND", "TWO VINES", "TREETOP", "GREEN DARK", "ESCALATOR", "CANOPY",
         "PAIR", "CLOSET", "SLIDING DOORS", "TURNSTILE", "THE GRINDER", "TRIPLE", "THORN PAIR", "CLOCK TOWER",
         "DEEP END", "FOUR CORNERS", "THRESHOLD", "NIGHT STAIRS", "THE SPAN", "KEYSTONE", "ARCHWAY", "LAMP HALL",
-        "GILDED GLASS", "UNDERTOW", "THE FIRST LIGHT", "GOLDEN HOUR", "CALM", "MIRROR", "VINE", "PULL",
-        "BEAM", "REFLECTOR", "FORK", "SHIFT", "FLOAT", "SLOW", "SHRINK"],
+        "GILDED GLASS", "UNDERTOW", "THE FIRST LIGHT", "GOLDEN HOUR"],
       18: ["FIRST STEPS", "THE PLATE", "STEPPING STONE", "TWIN PLATES", "STAIRCASE", "LAMPLIGHT", "SUNKEN GATE", "GATEHOUSE", "RELAY",
         "SWITCHBOARD", "GLASS WALL", "UNDER GLASS", "THREE PANES", "GHOST GLASS", "OVERHEAD", "CEILING PLATE", "LOOKING GLASS",
         "HALF OPEN", "HALL OF MIRRORS", "SKYLIGHT", "TRAMPOLINE", "SKYHOOK", "STAGECOACH", "SLINGSHOT", "FERRY", "TWO STAGES",
@@ -133,8 +132,7 @@ const App = (() => {
         "BOUNCE WELL", "HAUL ACROSS", "RIGGING", "FLING", "SALVAGE", "DOCKSIDE", "SPROUT", "BOUGH", "HANGING VINE", "ROOT BRIDGE",
         "TRELLIS", "GREEN DARK", "TREETOP", "ESCALATOR", "KNOT", "CANOPY", "PAIR", "CLOSET", "MILLSTONE", "TURNSTILE", "THORN PAIR",
         "LONG SHUTTER", "THE GRINDER", "CLOCK TOWER", "DEEP END", "FOUR CORNERS", "THRESHOLD", "NIGHT STAIRS", "WAY BACK",
-        "KEYSTONE", "THE SPAN", "GOLD SEAL", "GILDED GLASS", "UNDERTOW", "THE FIRST LIGHT", "GOLDEN HOUR", "CALM", "MIRROR", "VINE",
-        "PULL", "BEAM", "REFLECTOR", "FORK", "SHIFT", "BRANCH", "SWING", "PORTAL", "FLOAT", "SLOW", "SHRINK"],
+        "KEYSTONE", "THE SPAN", "GOLD SEAL", "GILDED GLASS", "UNDERTOW", "THE FIRST LIGHT", "GOLDEN HOUR"],
       19: ["FIRST STEPS", "THE PLATE", "STEPPING STONE", "TWIN PLATES", "STAIRCASE", "LAMPLIGHT", "SUNKEN GATE", "GATEHOUSE",
         "RELAY", "SWITCHBOARD", "GLASS WALL", "UNDER GLASS", "THREE PANES", "GHOST GLASS", "OVERHEAD", "CEILING PLATE",
         "LOOKING GLASS", "HALF OPEN", "HALL OF MIRRORS", "AFTERIMAGE", "TRAMPOLINE", "SKYHOOK", "STAGECOACH", "SLINGSHOT",
@@ -147,8 +145,7 @@ const App = (() => {
         "CLOSET", "MILLSTONE", "TURNSTILE", "THORN PAIR", "LONG SHUTTER", "THE GRINDER", "CLOCK TOWER", "DEEP END",
         "FOUR CORNERS", "THRESHOLD", "NIGHT STAIRS", "WAY BACK", "KEYSTONE", "THE SPAN", "GOLD SEAL", "GILDED GLASS",
         "UNDERTOW", "THE FIRST LIGHT", "GOLDEN HOUR", "THE LONG WAY", "GOLD LEAF", "SECOND THOUGHTS", "THE OTHER HALF",
-        "EVERY ECHO", "CALM", "MIRROR", "VINE", "PULL", "BEAM", "REFLECTOR", "FORK", "SHIFT", "BRANCH", "SWING", "PORTAL",
-        "FLOAT", "SLOW", "SHRINK"],
+        "EVERY ECHO"],
     };
     // Same name but a different puzzle now: the old result no longer applies.
     const REDESIGNED = {
@@ -205,15 +202,12 @@ const App = (() => {
   const isDone = (i) => !!save.done[i];
   // A bonus level (`bonus: N` in its definition) sits outside the main path: the level before it in the list does not
   // unlock it, the level after it does not wait for it, and it opens once N stars are earned in its tier.
-  const mainPrev = (i) => { for (let j = i - 1; j >= 0; j--) if (!LEVELS[j].bonus && !LEVELS[j].lab) return j; return -1; };
-  const mainNext = (i) => { for (let j = i + 1; j < LEVELS.length; j++) if (!LEVELS[j].bonus && !LEVELS[j].lab) return j; return -1; };
-  // The lab rooms (dev only) follow each other and never end the game.
-  const labNext = (i) => { for (let j = i + 1; j < LEVELS.length; j++) if (LEVELS[j].lab) return j; return -1; };
+  const mainPrev = (i) => { for (let j = i - 1; j >= 0; j--) if (!LEVELS[j].bonus) return j; return -1; };
+  const mainNext = (i) => { for (let j = i + 1; j < LEVELS.length; j++) if (!LEVELS[j].bonus) return j; return -1; };
   const tierStars = (t) => tierLevels[t].reduce((n, i) => n + (LEVELS[i].bonus ? 0 : starsOf(i)), 0);
   const isUnlocked = (i) => {
     if (UNLOCK_ALL || dev.unlockAll || i === 0) return true;
     const L = LEVELS[i];
-    if (L.lab) return false;
     if (L.bonus) return isDone(i) || tierStars(L.chapter) >= L.bonus;
     return isDone(mainPrev(i)) || isDone(i);
   };
@@ -245,18 +239,17 @@ const App = (() => {
   const levelNum = LEVELS.map((l, i) => {
     let n = 0;
     for (let k = 0; k <= i; k++) if (LEVELS[k].chapter === l.chapter) n++;
-    return (CHAPTERS[l.chapter].lab ? "L" : String(l.chapter + 1)) + "-" + n;
+    return String(l.chapter + 1) + "-" + n;
   });
   const tierLevels = CHAPTERS.map((c, t) => LEVELS.map((l, i) => i).filter((i) => LEVELS[i].chapter === t));
   // A tier sits on the page its chapter names, or by default five tiers to a page.
   const pageOfTier = (t) => (CHAPTERS[t].page !== undefined ? CHAPTERS[t].page : Math.floor(t / TIERS_PER_PAGE));
   const tiersOnPage = (p) => CHAPTERS.map((c, t) => t).filter((t) => pageOfTier(t) === p);
   const pageOf = (i) => pageOfTier(LEVELS[i].chapter);
-  const pageVisible = (p) => !PAGES[p].dev || dev.unlockAll;
-  const lastPage = () => { let q = 0; PAGES.forEach((pg, k) => { if (pageVisible(k)) q = k; }); return q; };
+  const lastPage = () => PAGES.length - 1;
   const pageHasLevels = (p) => LEVELS.some((l, i) => pageOf(i) === p);
   const tierKinds = CHAPTERS.map((c, t) => tierLevels[t].map((i) => LEVELS[i].unlock).filter(Boolean));
-  const totalLanterns = LEVELS.filter((l) => !l.lab && levelHasLantern(l)).length;
+  const totalLanterns = LEVELS.filter((l) => levelHasLantern(l)).length;
 
   function levelHasLantern(def) {
     const g = makeGrid();
@@ -287,9 +280,9 @@ const App = (() => {
     const s = save.stars[i];
     return s ? s.filter(Boolean).length : 0;
   };
-  const gameLevels = LEVELS.filter((l) => !l.lab).length;
-  const totalStars = () => LEVELS.reduce((n, l, i) => n + (l.lab ? 0 : starsOf(i)), 0);
-  const totalLanternsGot = () => Object.keys(save.lanterns).filter((k) => save.lanterns[k] && lanternLevels[k] && !LEVELS[k].lab).length;
+  const gameLevels = LEVELS.length;
+  const totalStars = () => LEVELS.reduce((n, l, i) => n + starsOf(i), 0);
+  const totalLanternsGot = () => Object.keys(save.lanterns).filter((k) => save.lanterns[k] && lanternLevels[k]).length;
 
   // ---------------------------------------------------------------- cards
   // Cards show once ever: a tier card on its first level, and an echo card on the level that unlocks it.
@@ -300,7 +293,7 @@ const App = (() => {
   function cardsFor(i) {
     const def = LEVELS[i], list = [];
     const t = def.chapter;
-    if (!def.lab && tierLevels[t][0] === i && !save.seen["tier" + t]) list.push({ type: "tier", tier: t, key: "tier" + t });
+    if (tierLevels[t][0] === i && !save.seen["tier" + t]) list.push({ type: "tier", tier: t, key: "tier" + t });
     if (def.unlock && !save.seen["echo_" + def.unlock]) list.push({ type: "echo", kind: def.unlock, key: "echo_" + def.unlock });
     return list;
   }
@@ -402,7 +395,7 @@ const App = (() => {
     ];
   }
 
-  const hasSolMap = () => !LEVELS[A.idx].lab && typeof SOLMAP !== "undefined" && !!(SOLMAP[LEVELS[A.idx].name] || []).length;
+  const hasSolMap = () => typeof SOLMAP !== "undefined" && !!(SOLMAP[LEVELS[A.idx].name] || []).length;
 
   function pauseItems() {
     return [
@@ -416,14 +409,6 @@ const App = (() => {
   }
 
   function completeItems() {
-    if (LEVELS[A.idx].lab) {
-      const ln = labNext(A.idx);
-      return [
-        { label: ln < 0 ? "LEVELS" : "NEXT ROOM", act: () => { if (ln < 0) goSelect(); else startLevel(ln); } },
-        { label: "RETRY", act: () => startLevel(A.idx) },
-        { label: "LEVELS", act: goSelect },
-      ];
-    }
     // The ending plays after the last level of page two; page three comes after it. The last level of page three just finishes.
     const nxt = mainNext(A.idx), ends = LEVELS[A.idx].name === ENDING.after, last = nxt < 0 || ends;
     const inter = !last && LEVELS[A.idx].name === INTERLUDE.after;
@@ -564,11 +549,10 @@ const App = (() => {
         // Each tier is a row; move along it with left and right, between tiers with up and down. Q and E (or the page keys)
         // turn the page; a page with no levels yet only shows its empty rows.
         if (A.selLevel !== A.syncSel) { A.syncSel = A.selLevel; A.page = pageOf(A.selLevel); }
-        if (!pageVisible(A.page)) A.page = 0;
         const turn = Input.hitAny(["KeyE", "PageDown"]) ? 1 : Input.hitAny(["KeyQ", "PageUp"]) ? -1 : 0;
-        const jump = Input.hitAny(["Digit1", "Numpad1"]) ? 0 : Input.hitAny(["Digit2", "Numpad2"]) ? 1 : Input.hitAny(["Digit3", "Numpad3"]) ? 2 : Input.hitAny(["Digit4", "Numpad4"]) ? 3 : -1;
+        const jump = Input.hitAny(["Digit1", "Numpad1"]) ? 0 : Input.hitAny(["Digit2", "Numpad2"]) ? 1 : Input.hitAny(["Digit3", "Numpad3"]) ? 2 : -1;
         if (turn || jump >= 0) {
-          const np = jump >= 0 ? (pageVisible(jump) ? jump : A.page) : Math.max(0, Math.min(lastPage(), A.page + turn));
+          const np = jump >= 0 ? jump : Math.max(0, Math.min(lastPage(), A.page + turn));
           if (np !== A.page) {
             A.page = np;
             Sfx.play("ui");
@@ -589,7 +573,7 @@ const App = (() => {
           let nt = t;
           for (let k = 0; k < CHAPTERS.length; k++) {
             nt = (nt + d + CHAPTERS.length) % CHAPTERS.length;
-            if (tierLevels[nt].length && (!CHAPTERS[nt].lab || dev.unlockAll)) return nt;
+            if (tierLevels[nt].length) return nt;
           }
           return t;
         };
@@ -802,7 +786,6 @@ const App = (() => {
     // is underlined, so the tabs read as something to click.
     let tx = 12;
     PAGES.forEach((pg, k) => {
-      if (!pageVisible(k)) return;
       const on = A.page === k, ty = 8, label = "PAGE " + (k + 1), tw0 = Font.width(label, 1);
       const over = A.mouse.x >= tx - 4 && A.mouse.x < tx + tw0 + 4 && A.mouse.y >= ty - 4 && A.mouse.y < ty + 12;
       if (on) {
@@ -870,7 +853,7 @@ const App = (() => {
         if (LEVELS[i].swap) Render.drawSwapIcon(ctx, x + 9, y + th - 9, open ? "#ffffff" : "#4d5468");
         hits.push({ x, y, w: tw, h: th, level: i });
       });
-      if (tierLevels[t].length < 10 && !CHAPTERS[t].lab) ghosts();
+      if (tierLevels[t].length < 10) ghosts();
     });
     let line;
     if (!pageHasLevels(A.page)) {
