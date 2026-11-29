@@ -768,6 +768,17 @@ SOLUTIONS["CLOCK TOWER"] = () => {
 
 // ================================================================ tier 10: the foundation (shift, then everything)
 SOLUTIONS["NIGHT STAIRS"] = () => {
+  // Lantern first: four one-way ledges zigzag up the dark left wall to the top corner; then start again.
+  Bot.walkTo(100, 3);
+  Bot.jumpTo(100, 24);
+  Bot.walkTo(70, 2);
+  Bot.jumpTo(40, 24);
+  Bot.walkTo(70, 2);
+  Bot.jumpTo(100, 24);
+  Bot.walkTo(65, 2);
+  Bot.jumpTo(45, 20);
+  Bot.expect(G.lanternsGot === 1, "the lantern on the top ledge");
+  Bot.press("KeyR"); Bot.tick();
   // The first ring hangs in the air over the floor and brings up the first two steps. Climb them and record the second ring on the second step:
   // it brings up the third. Both stay.
   hoverAt("shift", 250, 44, 56);
@@ -1926,6 +1937,19 @@ SOLUTIONS["GOLD SEAL"] = () => {
 };
 
 SOLUTIONS["UNDERTOW"] = () => {
+  // Lantern first: a shade hung in the air over the first bank is a step, and a jump off it reaches the lantern floating above the start.
+  // Then start again so the echo is cleared.
+  hoverAt("shade", 90, 44, 50);
+  settle("shade", 20);
+  Bot.walkTo(52, 3);
+  Bot.jumpTo(90, 24);
+  Bot.expect(G.p.stand === G.echoes.shade, "standing on the hanging shade");
+  Bot.jumpKey(true);
+  for (let i = 0; i < 50 && !G.L.lanterns[0].got; i++) { Bot.dir(Bot.px() < 88 ? 1 : Bot.px() > 92 ? -1 : 0); Bot.tick(); }
+  Bot.jumpKey(false);
+  Bot.dir(0);
+  Bot.expect(G.lanternsGot === 1, "the lantern above the start");
+  Bot.press("KeyR"); Bot.tick();
   runChain([
     stPull("pull", 140, 275),
     stVine("vine", 328, 180),

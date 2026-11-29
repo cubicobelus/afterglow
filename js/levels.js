@@ -1423,6 +1423,8 @@ def(9, "NIGHT STAIRS", {
   g.fill(22, 3, 30, 14, "#");
   g.fill(28, 1, 28, 2, "X");
   g.set(5, 8, "L").set(15, 3, "L").set(26, 1, "L");
+  g.fill(3, 12, 5, 12, "=").fill(1, 9, 3, 9, "=").fill(3, 6, 5, 6, "=").fill(1, 4, 3, 4, "=");
+  g.set(2, 3, "o");
 });
 
 const wayBack = (g) => {
@@ -1508,6 +1510,7 @@ def(9, "UNDERTOW", {
   g.fill(26, 1, 26, 4, "#").fill(26, 5, 26, 8, "A");
   g.fill(29, 7, 29, 8, "X");
   g.set(10, 4, "L").set(14, 8, "L");
+  g.set(4, 8, "o");
 });
 
 def(9, "THE FIRST LIGHT", {
@@ -1928,7 +1931,9 @@ const DIARY = {
   "PAIR": "DAY ONE. THE LAMP NEEDS OIL AND I NEED A REASON TO CLIMB. SHE WAS MY REASON.",
   "THE GRINDER": "I COUNT THE BARRELS EVERY NIGHT. ONE NIGHT I COUNTED WRONG.",
   "FOUR CORNERS": "SOMETHING FOLLOWS ME DOWN THE STAIRS. NO. IT WAS LEADING.",
-  "KEYSTONE": "CARVED IN THE STONE: THE FIRE CAME FIRST. WE ONLY BUILT AROUND IT.",
+  "NIGHT STAIRS": "CARVED IN THE STONE: THE FIRE CAME FIRST. WE ONLY BUILT AROUND IT.",
+  "KEYSTONE": "CARVED IN THE STONE: FEED IT, AND IT REMEMBERS YOU.",
+  "UNDERTOW": "CARVED, NEWER, IN HIS HAND: I WAS NOT THE FIRST KEEPER. I WILL NOT BE THE LAST.",
 };
 // Shown once every lantern in the game has been found: on the level complete screen of the last one, and on the ending.
 const LAST_LANTERN = "WRITTEN ON THE INSIDE OF THE LENS, IN HIS HAND: KEEP HER LIT.";
