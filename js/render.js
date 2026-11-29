@@ -90,7 +90,59 @@ const Render = (() => {
     return L.rows[r][c] === "#";
   }
 
-  function drawWallTile(x, L, c, r, pal, theme) {
+  // Distance (in tiles, 8-way) from each wall tile to the nearest open tile. Wall deep inside a solid mass fades toward dark rock.
+  function rockDepth(L) {
+    const dist = [];
+    const q = [];
+    for (let r = 0; r < ROWS; r++) {
+      dist.push(new Array(COLS).fill(-1));
+      for (let c = 0; c < COLS; c++) if (L.rows[r][c] !== "#") { dist[r][c] = 0; q.push([c, r]); }
+    }
+    for (let i = 0; i < q.length; i++) {
+      const [c, r] = q[i];
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          const nc = c + dx, nr = r + dy;
+          if (nc < 0 || nc >= COLS || nr < 0 || nr >= ROWS || dist[nr][nc] >= 0) continue;
+          dist[nr][nc] = dist[r][c] + 1;
+          q.push([nc, nr]);
+        }
+      }
+    }
+    return dist;
+  }
+
+  // Plain dark rock for wall three or more tiles from open space: no brick, a few grain flecks and the odd crack.
+  function drawRockTile(x, c, r, pal) {
+    const px = c * TILE, py = r * TILE;
+    x.fillStyle = tint(pal.wall, -0.18);
+    x.fillRect(px, py, TILE, TILE);
+    x.fillStyle = rgba(pal.mortar, 0.88);
+    x.fillRect(px, py, TILE, TILE);
+    x.fillStyle = rgba(pal.wallLo, 0.35 + hash(c, r) * 0.2);
+    x.fillRect(px + Math.floor(hash(c * 3, r) * 10), py + Math.floor(hash(c, r * 3) * 10), 7 + Math.floor(hash(r, c) * 6), 5);
+    for (let i = 0; i < 3; i++) {
+      const sx = Math.floor(hash(c * 7 + i, r * 3) * 18) + 1, sy = Math.floor(hash(c * 5, r * 11 + i) * 18) + 1;
+      x.fillStyle = rgba(pal.wallHi, 0.1);
+      x.fillRect(px + sx, py + sy, 1, 1);
+    }
+    if (hash(c * 13, r * 7) > 0.8) {
+      x.fillStyle = rgba(pal.wallHi, 0.08);
+      const cx = px + 4 + Math.floor(hash(c, r) * 8), cy = py + 3 + Math.floor(hash(r, c) * 6);
+      x.fillRect(cx, cy, 5, 1); x.fillRect(cx + 4, cy + 1, 4, 1); x.fillRect(cx + 7, cy + 2, 1, 5);
+    }
+  }
+
+  function drawWallTile(x, L, c, r, pal, theme, depth) {
+    if (depth >= 3) { drawRockTile(x, c, r, pal); return; }
+    drawBrickTile(x, L, c, r, pal, theme);
+    if (depth === 2) {
+      x.fillStyle = rgba(pal.mortar, 0.55);
+      x.fillRect(c * TILE, r * TILE, TILE, TILE);
+    }
+  }
+
+  function drawBrickTile(x, L, c, r, pal, theme) {
     const px = c * TILE, py = r * TILE;
     const up = solidAt(L, c, r - 1), dn = solidAt(L, c, r + 1), lf = solidAt(L, c - 1, r), rt = solidAt(L, c + 1, r);
     const deep = up && dn && lf && rt;
@@ -214,9 +266,10 @@ const Render = (() => {
   function bakeTiles(L) {
     const pal = CHAPTERS[L.chapter].pal, theme = CHAPTERS[L.chapter].theme;
     const c = mkCanvas(W, H), x = c.getContext("2d");
+    const depth = rockDepth(L);
     for (let r = 0; r < ROWS; r++) {
       for (let col = 0; col < COLS; col++) {
-        if (L.rows[r][col] === "#") drawWallTile(x, L, col, r, pal, theme);
+        if (L.rows[r][col] === "#") drawWallTile(x, L, col, r, pal, theme, depth[r][col]);
       }
     }
     for (const h of L.halves) {
