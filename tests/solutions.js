@@ -244,6 +244,15 @@ SOLUTIONS["CEILING PLATE"] = () => {
 
 // 13 LEAPFROG: carry the light across a long dark bridge by swapping with the glow echo.
 SOLUTIONS["LEAPFROG"] = () => {
+  // Lantern first: three one-way ledges climb the wall behind the start; then start again.
+  Bot.walkTo(50, 3);
+  Bot.jumpTo(50, 24);
+  Bot.walkTo(74, 2);
+  Bot.jumpTo(110, 24);
+  Bot.walkTo(90, 2);
+  Bot.jumpTo(50, 24);
+  Bot.expect(G.lanternsGot === 1, "the lantern on the top ledge");
+  Bot.press("KeyR"); Bot.tick();
   Bot.record("glow");
   Bot.walkTo(100);
   Bot.run(6);
