@@ -261,12 +261,16 @@ const App = (() => {
     return g.rows().some((r) => r.includes("o"));
   }
   const lanternLevels = LEVELS.map((l) => levelHasLantern(l));
+  // The diary screen lists, page by page and in level order, every lantern that holds a diary line.
+  const diaryEntries = (p) => LEVELS.map((l, i) => i).filter((i) => lanternLevels[i] && LEVELS[i].diary && pageOf(i) === p);
+  const diaryFound = () => LEVELS.filter((l, i) => lanternLevels[i] && l.diary && save.lanterns[i]).length;
+  const diaryTotal = () => LEVELS.filter((l, i) => lanternLevels[i] && l.diary).length;
 
   // ---------------------------------------------------------------- state
   const A = {
     state: "title", T: 0, idx: 0, sel: 0, hits: [], settingsBack: "title",
     fade: 1, fadeTarget: 0, fadeCb: null, cards: [], cardT: 0, introT: 0, hintT: 0, hintForce: 0,
-    result: null, selLevel: 0, page: 0, syncSel: 0, endT: 0, story: null, storyNext: -1, rebind: null, resetArm: 0, toast: null, turnPage: 0, turnT: 0, glowPage: -1, glowT: 0,
+    result: null, selLevel: 0, page: 0, diaryPage: 0, syncSel: 0, endT: 0, story: null, storyNext: -1, rebind: null, resetArm: 0, toast: null, turnPage: 0, turnT: 0, glowPage: -1, glowT: 0,
     mouse: { x: -1, y: -1 },
   };
 
@@ -397,6 +401,8 @@ const App = (() => {
     return [
       { label: any ? "CONTINUE" : "PLAY", act: () => startLevel(any ? Math.min(firstOpen(), LEVELS.length - 1) : 0) },
       { label: "LEVELS", act: () => { fadeTo(() => { A.state = "select"; A.selLevel = Math.min(firstOpen(), LEVELS.length - 1); A.syncSel = A.selLevel; A.page = pageOf(A.selLevel); }); } },
+      // The diary shows up once the first line in it has been found.
+      ...(diaryFound() ? [{ label: "DIARY", act: () => { fadeTo(() => { A.state = "diary"; A.diaryPage = 0; }); } }] : []),
       { label: "SETTINGS", act: () => openSettings("title") },
     ];
   }
@@ -569,6 +575,14 @@ const App = (() => {
     switch (A.state) {
       case "title": {
         navMenu(titleItems());
+        break;
+      }
+      case "diary": {
+        const turn = Input.hitAny(["ArrowRight", "KeyD", "KeyE", "PageDown"]) ? 1 : Input.hitAny(["ArrowLeft", "KeyA", "KeyQ", "PageUp"]) ? -1 : 0;
+        const jump = Input.hitAny(["Digit1", "Numpad1"]) ? 0 : Input.hitAny(["Digit2", "Numpad2"]) ? 1 : Input.hitAny(["Digit3", "Numpad3"]) ? 2 : -1;
+        const np = jump >= 0 ? jump : Math.max(0, Math.min(lastPage(), A.diaryPage + turn));
+        if (np !== A.diaryPage) { A.diaryPage = np; Sfx.play("ui"); }
+        if (Input.hitAny(["Escape", "Backspace", "Enter", "Space"])) goTitle();
         break;
       }
       case "settings": {
@@ -873,6 +887,53 @@ const App = (() => {
     Font.draw(ctx, "ARROWS OR WASD + ENTER   F FULLSCREEN", 200, SCREEN_H - 22, { scale: 1, color: "rgba(200,210,235,0.5)", align: "center" });
     const sx = totalStars(), lx = totalLanternsGot();
     if (sx || lx) Font.draw(ctx, "STARS " + sx + "/" + (gameLevels * 3) + "   LANTERNS " + lx + "/" + totalLanterns, 200, 96, { scale: 1, color: "#ffd35a", align: "center" });
+  }
+
+  // The diary: one page per page of levels. A found line shows in full, a missing one as question marks beside its level,
+  // so the screen doubles as a list of where the lanterns are still hiding.
+  function drawDiary(hits) {
+    drawPlainBg();
+    Font.draw(ctx, "DIARY", SCREEN_W / 2, 10, { scale: 3, color: "#ffe9a8", align: "center" });
+    let tx = 12;
+    PAGES.forEach((pg, k) => {
+      const on = A.diaryPage === k, label = "PAGE " + (k + 1), w = Font.width(label, 1);
+      const over = A.mouse.x >= tx - 4 && A.mouse.x < tx + w + 4 && A.mouse.y >= 4 && A.mouse.y < 20;
+      if (on) {
+        ctx.fillStyle = "rgba(255,233,168,0.14)";
+        ctx.fillRect(tx - 4, 4, w + 8, 16);
+        ctx.strokeStyle = "rgba(255,233,168,0.7)";
+        ctx.lineWidth = 1;
+        ctx.strokeRect(tx - 3.5, 4.5, w + 7, 15);
+      }
+      Font.draw(ctx, label, tx, 8, { scale: 1, color: on ? "#ffe9a8" : over ? "#c9d2ea" : "#6d7690", shadow: null });
+      if (over && !on) { ctx.fillStyle = "rgba(201,210,234,0.6)"; ctx.fillRect(tx, 17, w, 1); }
+      hits.push({ x: tx - 4, y: 4, w: w + 8, h: 16, i: 90 + k, act: () => { A.diaryPage = k; } });
+      tx += w + 14;
+    });
+    Font.draw(ctx, PAGES[A.diaryPage].name, 12, 24, { scale: 1, color: "#ffe9a8", shadow: null });
+    Font.draw(ctx, "FOUND " + diaryFound() + "/" + diaryTotal(), SCREEN_W - 10, 10, { scale: 1, color: "#ffd35a", align: "right" });
+    const list = diaryEntries(A.diaryPage);
+    let y = 52;
+    if (!list.length) Font.draw(ctx, "NOTHING IS WRITTEN HERE YET.", SCREEN_W / 2, 150, { scale: 1, color: "#7c859b", align: "center" });
+    list.forEach((i) => {
+      const def = LEVELS[i], got = !!save.lanterns[i];
+      Font.draw(ctx, levelNum[i], 40, y, { scale: 1, color: got ? CHAPTERS[def.chapter].pal.accent : "#4d5468", shadow: null });
+      Render.drawLanternIcon(ctx, 82, y + 4, got);
+      if (got) {
+        Font.wrap(def.diary, 520, 1).forEach((l, k) => Font.draw(ctx, l, 96, y + k * 10, { scale: 1, color: "#e8dcb0", shadow: null }));
+        y += Font.wrap(def.diary, 520, 1).length * 10 + 8;
+      } else {
+        Font.draw(ctx, "?  ?  ?", 96, y, { scale: 1, color: "#4d5468", shadow: null });
+        y += 18;
+      }
+    });
+    if (A.diaryPage === lastPage() && totalLanterns > 0 && totalLanternsGot() === totalLanterns) {
+      Font.draw(ctx, LAST_LANTERN, SCREEN_W / 2, Math.max(y + 10, 300), { scale: 1, color: "#fff3b0", align: "center" });
+    }
+    Font.draw(ctx, "LEFT AND RIGHT TURN THE PAGE   ESC BACK", SCREEN_W / 2, SCREEN_H - 16, { scale: 1, color: "rgba(200,210,235,0.5)", align: "center" });
+    const bw = Font.width("BACK", 1), bx = SCREEN_W - 14 - bw, over = A.mouse.x >= bx - 6 && A.mouse.x < bx + bw + 6 && A.mouse.y >= SCREEN_H - 22 && A.mouse.y < SCREEN_H - 4;
+    Font.draw(ctx, "BACK", bx, SCREEN_H - 16, { scale: 1, color: over ? "#ffe9a8" : "#aab2c5", shadow: null });
+    hits.push({ x: bx - 6, y: SCREEN_H - 22, w: bw + 12, h: 18, i: 99, act: goTitle });
   }
 
   function slider(x, y, v, on) {
@@ -1194,6 +1255,7 @@ const App = (() => {
     switch (A.state) {
       case "title": drawTitle(A.hits); break;
       case "settings": drawSettings(A.hits); break;
+      case "diary": drawDiary(A.hits); break;
       case "keys": drawKeys(A.hits); break;
       case "select": drawSelect(A.hits); break;
       case "chapter": drawCard(); break;
