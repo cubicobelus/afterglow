@@ -97,8 +97,8 @@ SOLUTIONS["REFLECTION"] = () => {
 };
 
 // Hang an echo in the air at x (a player centre): jump straight up there and stop recording on the way down, when the feet are
-// between lo and hi pixels above the floor (row 15, y 300).
-const hoverAt = (slot, x, lo, hi) => {
+// between lo and hi pixels above the floor (row 15, y 300, or floorY).
+const hoverAt = (slot, x, lo, hi, floorY) => {
   Bot.record(slot);
   Bot.walkTo(x, 3);
   Bot.jumpKey(true);
@@ -106,7 +106,7 @@ const hoverAt = (slot, x, lo, hi) => {
   for (let i = 0; i < 90; i++) {
     Bot.tick();
     if (G.dead) Bot.fail("died while hovering");
-    const h = 300 - Bot.feet();
+    const h = (floorY || 300) - Bot.feet();
     if (i > 8 && G.p.vy > 0 && h <= hi && h >= lo) { found = true; break; }
   }
   Bot.expect(found, "a hover window at x " + x);
@@ -2003,6 +2003,11 @@ SOLUTIONS["FOUR CORNERS"] = () => {
 
 // ================================================================ page three: the afterglow
 SOLUTIONS["THE LONG WAY"] = () => {
+  // Lantern first: it hangs two tiles up beside the start, one hop from the floor; then start again.
+  Bot.walkTo(70, 3);
+  Bot.jumpTo(70, 24);
+  Bot.expect(G.lanternsGot === 1, "the lantern above the start");
+  Bot.press("KeyR"); Bot.tick();
   // A chain of eight. Lower floor left to right: glow for the thorns, phase for the glass, calm for the vent, the second glow for the
   // planks, the vine up the shaft. Upper floor right to left: shade on the plate, shift at the gold wall, pull over the spikes.
   runChain([
@@ -2286,6 +2291,17 @@ SOLUTIONS["CROSSCURRENT"] = () => {
 };
 
 SOLUTIONS["HANDOFF"] = () => {
+  // Lantern first: four one-way ledges zigzag up the empty left room; then start again.
+  Bot.walkTo(300, 3);
+  Bot.jumpTo(300, 24);
+  Bot.walkTo(332, 2);
+  Bot.jumpTo(380, 24);
+  Bot.walkTo(368, 2);
+  Bot.jumpTo(320, 24);
+  Bot.walkTo(332, 2);
+  Bot.jumpTo(380, 24);
+  Bot.expect(G.lanternsGot === 1, "the lantern on the top ledge");
+  Bot.press("KeyR"); Bot.tick();
   // A spring on the left floor throws a mirror recording high; the puppet then flies through a sealed room in the right-hand tower for a
   // moment. A swap made in that moment, while recording a phase, leaves the phase by the glass inside; made again while recording the
   // spring (which is recycled), it leaves the spring in the nook; made once more on the run, it takes you in to walk through the glass.
@@ -2435,6 +2451,19 @@ SOLUTIONS["BLIND SPOT"] = () => {
 };
 
 SOLUTIONS["LATE ARRIVAL"] = () => {
+  // Lantern first: a fork hung in the air in the first room is a step, and a jump off it reaches the lantern. Its twin hangs in the same
+  // place. Then start again so both are cleared.
+  hoverAt("fork", 110, 44, 50, 440);
+  Bot.waitUntil(() => G.echoes.fork.restT > 20 && G.echoes["fork~"].restT > 20, 1200, "the fork and its twin to hang");
+  Bot.walkTo(72, 3);
+  Bot.jumpTo(110, 24);
+  Bot.expect(G.p.stand === G.echoes.fork || G.p.stand === G.echoes["fork~"], "standing on the hanging fork");
+  Bot.jumpKey(true);
+  for (let i = 0; i < 50 && !G.L.lanterns[0].got; i++) { Bot.dir(Bot.px() < 108 ? 1 : Bot.px() > 112 ? -1 : 0); Bot.tick(); }
+  Bot.jumpKey(false);
+  Bot.dir(0);
+  Bot.expect(G.lanternsGot === 1, "the lantern above the first room");
+  Bot.press("KeyR"); Bot.tick();
   // One plate opens both doors of a long corridor. The fork's first holds it while you pass the first door, and its twin, 150 ticks behind,
   // holds it again for the far door; neither can be done alone, and every other echo is busy later. The spring and the flip are then recorded
   // through both doors: the spring at the foot of the ledge, the flip on it, and the run bounces off the spring into the flip's ring.

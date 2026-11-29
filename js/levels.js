@@ -1568,6 +1568,7 @@ def(10, "THE LONG WAY", {
   g.fill(19, 15, 24, 15, "^");
   g.fill(3, 14, 3, 15, "X");
   g.set(10, 8, "L").set(27, 6, "L").set(44, 5, "L");
+  g.set(3, 19, "o");
 });
 def(10, "GOLD LEAF", {
   cols: 48, rows: 27, echoes: ["gust", "shade", "calm", "shift", "phase"], recMax: 40,
@@ -1662,6 +1663,8 @@ def(10, "HANDOFF", {
   g.fill(39, 2, 44, 13, ".");
   g.fill(45, 6, 46, 13, "#");
   g.fill(45, 4, 46, 5, "X");
+  g.fill(14, 19, 16, 19, "=").fill(18, 16, 20, 16, "=").fill(14, 13, 16, 13, "=").fill(18, 10, 20, 10, "=");
+  g.set(19, 9, "o");
 });
 def(10, "BLIND SPOT", {
   cols: 48, rows: 27, echoes: ["beam", "reflector", "portal", "portal", "shade"], recMax: 60,
@@ -1697,6 +1700,7 @@ def(10, "LATE ARRIVAL", {
   g.fill(33, 21, 34, 21, "^");
   g.fill(39, 8, 46, 21, "#");
   g.fill(45, 6, 45, 7, "X");
+  g.set(5, 15, "o");
 });
 def(10, "STILL WATER", {
   cols: 48, rows: 27, echoes: ["branch", "calm", "slow", "slow"], recMax: 60, clockOpen: 30,
@@ -1901,8 +1905,7 @@ for (const l of LEVELS) l.par = PAR[l.name];
 // The diary: each hidden lantern holds one line, shown on the level complete screen once the lantern has been found.
 // Read in order they tell the night the lamp went out. Page one is the keeper's own diary; page two is what the water
 // kept (his drowned pages, the ship's log, his daughter years later, the Trench bringing old lines back changed,
-// carvings under the tower); page three is the flame itself. Tier 7's lines wait for its rework. Lines for lanterns
-// not placed yet are in the notes (story-text).
+// carvings under the tower); page three is the flame itself. Within a tier the three lines go to its three lantern levels in level order.
 const DIARY = {
   "THE PLATE": "DAY ONE. THE LAMP NEEDS OIL AND I NEED A REASON TO CLIMB.",
   "STEPPING STONE": "I COUNT THE BARRELS EVERY NIGHT. THEY NEVER COME OUT EVEN.",
@@ -1932,6 +1935,9 @@ const DIARY = {
   "THE GRINDER": "I COUNT THE BARRELS EVERY NIGHT. ONE NIGHT I COUNTED WRONG.",
   "FOUR CORNERS": "SOMETHING FOLLOWS ME DOWN THE STAIRS. NO. IT WAS LEADING.",
   "NIGHT STAIRS": "CARVED IN THE STONE: THE FIRE CAME FIRST. WE ONLY BUILT AROUND IT.",
+  "THE LONG WAY": "I REMEMBER THE OIL, THE GLASS, THE PUMPS, THE BOAT. I REMEMBER BEING CARRIED.",
+  "HANDOFF": "SHE SAW ME THAT NIGHT. I WAS THE LANTERN ON THE WATER.",
+  "LATE ARRIVAL": "EVERY STEP I LEFT BEHIND IS STILL STANDING SOMEWHERE.",
   "KEYSTONE": "CARVED IN THE STONE: FEED IT, AND IT REMEMBERS YOU.",
   "UNDERTOW": "CARVED, NEWER, IN HIS HAND: I WAS NOT THE FIRST KEEPER. I WILL NOT BE THE LAST.",
 };
