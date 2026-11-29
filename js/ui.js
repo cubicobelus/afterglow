@@ -248,6 +248,10 @@ const App = (() => {
   const pageOf = (i) => pageOfTier(LEVELS[i].chapter);
   const lastPage = () => PAGES.length - 1;
   const pageHasLevels = (p) => LEVELS.some((l, i) => pageOf(i) === p);
+  const firstOfPage = (p) => LEVELS.findIndex((l, i) => pageOf(i) === p);
+  // A page is open once its first level is, so finishing the last level of the page before it is what opens it.
+  const pageOpen = (p) => p === 0 || (pageHasLevels(p) ? isUnlocked(firstOfPage(p)) : UNLOCK_ALL || dev.unlockAll);
+  const lastOpenPage = () => { let k = 0; for (let p = 0; p <= lastPage(); p++) if (pageOpen(p)) k = p; return k; };
   const tierKinds = CHAPTERS.map((c, t) => tierLevels[t].map((i) => LEVELS[i].unlock).filter(Boolean));
   const totalLanterns = LEVELS.filter((l) => levelHasLantern(l)).length;
 
@@ -262,7 +266,7 @@ const App = (() => {
   const A = {
     state: "title", T: 0, idx: 0, sel: 0, hits: [], settingsBack: "title",
     fade: 1, fadeTarget: 0, fadeCb: null, cards: [], cardT: 0, introT: 0, hintT: 0, hintForce: 0,
-    result: null, selLevel: 0, page: 0, syncSel: 0, endT: 0, story: null, storyNext: -1, rebind: null, resetArm: 0, toast: null,
+    result: null, selLevel: 0, page: 0, syncSel: 0, endT: 0, story: null, storyNext: -1, rebind: null, resetArm: 0, toast: null, turnPage: 0, turnT: 0, glowPage: -1, glowT: 0,
     mouse: { x: -1, y: -1 },
   };
 
@@ -420,6 +424,38 @@ const App = (() => {
     ];
   }
 
+  // The text screens lead on to the next page. The first time a page is earned a short scene turns to it; after that
+  // the interlude goes straight into page two and the ending lands on the level select, so replays stay quick.
+  function endStory() {
+    if (A.fadeTarget === 1) return;
+    if (A.story === INTERLUDE && A.storyNext >= 0) {
+      if (save.seen.page1) startLevel(A.storyNext); else beginPageTurn(1);
+    } else if (A.story === ENDING && pageHasLevels(2)) {
+      if (save.seen.page2) openPage(2, false); else beginPageTurn(2);
+    } else goTitle();
+  }
+  function beginPageTurn(p) {
+    save.seen["page" + p] = true;
+    persist();
+    fadeTo(() => { A.state = "pageturn"; A.turnPage = p; A.turnT = 0; Sfx.play(p === 1 ? "swap" : "lantern"); });
+  }
+  // Opens the level select on a page with its first level chosen; a fresh unlock makes the tab glow and its padlock pop off.
+  function openPage(p, glow) {
+    fadeTo(() => {
+      A.state = "select";
+      A.page = p;
+      A.selLevel = Math.max(0, firstOfPage(p));
+      A.syncSel = A.selLevel;
+      A.glowPage = glow ? p : -1;
+      A.glowT = glow ? 130 : 0;
+      if (glow) Sfx.play("ok");
+    });
+  }
+  function finishPageTurn() {
+    if (A.fadeTarget === 1) return;
+    openPage(A.turnPage, true);
+  }
+
   // Erases every saved time, star, lantern and setting, as if the game had never been opened here.
   function wipeAllData() {
     try {
@@ -552,16 +588,18 @@ const App = (() => {
         const turn = Input.hitAny(["KeyE", "PageDown"]) ? 1 : Input.hitAny(["KeyQ", "PageUp"]) ? -1 : 0;
         const jump = Input.hitAny(["Digit1", "Numpad1"]) ? 0 : Input.hitAny(["Digit2", "Numpad2"]) ? 1 : Input.hitAny(["Digit3", "Numpad3"]) ? 2 : -1;
         if (turn || jump >= 0) {
-          const np = jump >= 0 ? jump : Math.max(0, Math.min(lastPage(), A.page + turn));
-          if (np !== A.page) {
+          const np = jump >= 0 ? jump : Math.max(0, Math.min(lastOpenPage(), A.page + turn));
+          if (jump >= 0 && jump <= lastPage() && !pageOpen(jump)) Sfx.play("nope");
+          else if (np !== A.page && np <= lastPage()) {
             A.page = np;
             Sfx.play("ui");
-            const first = LEVELS.findIndex((l) => pageOf(LEVELS.indexOf(l)) === np);
+            const first = firstOfPage(np);
             if (first >= 0) { A.selLevel = first; A.syncSel = first; }
           }
           break;
         }
-        if (!pageHasLevels(A.page)) {
+        if (A.glowT > 0) A.glowT--;
+        if (!pageHasLevels(A.page) || !pageOpen(A.page)) {
           if (Input.hitAny(["Escape", "Backspace"])) goTitle();
           break;
         }
@@ -620,7 +658,13 @@ const App = (() => {
       }
       case "ending": {
         A.endT++;
-        if (A.endT > 60 && Input.hitAny(["Enter", "Space", "Escape"])) { if (A.story === INTERLUDE && A.storyNext >= 0) startLevel(A.storyNext); else goTitle(); }
+        if (A.endT > 60 && Input.hitAny(["Enter", "Space", "Escape"])) endStory();
+        break;
+      }
+      case "pageturn": {
+        A.turnT++;
+        if (A.turnT > 60 && Input.hitAny(["Enter", "Space", "Escape"])) finishPageTurn();
+        else if (A.turnT >= (A.turnPage === 1 ? 300 : 230)) finishPageTurn();
         break;
       }
     }
@@ -631,6 +675,21 @@ const App = (() => {
   {
     const rng = Render.mulberry(42);
     for (let i = 0; i < 120; i++) stars.push({ x: rng() * SCREEN_W, y: rng() * SCREEN_H * 0.75, p: rng() * 6, s: rng() < 0.15 ? 2 : 1 });
+  }
+
+  // The lighthouse as the title scene paints it. The page-two scene draws it again in teal for the reflection.
+  function drawTowerShape(c, body, glass) {
+    c.fillStyle = body;
+    c.beginPath();
+    c.moveTo(430, 262); c.lineTo(446, 150); c.lineTo(494, 150); c.lineTo(510, 262);
+    c.closePath(); c.fill();
+    c.fillRect(440, 136, 60, 14);
+    c.fillRect(448, 100, 44, 36);
+    c.fillStyle = glass;
+    c.fillRect(454, 108, 32, 22);
+    c.fillStyle = body;
+    c.fillRect(468, 108, 4, 22);
+    c.beginPath(); c.moveTo(444, 100); c.lineTo(470, 80); c.lineTo(496, 100); c.closePath(); c.fill();
   }
 
   function drawTitleScene() {
@@ -673,18 +732,7 @@ const App = (() => {
     }
     Render.glowAt(ctx, lx, ly, 90, "#ffe2a0", 0.35);
     ctx.restore();
-    // tower
-    ctx.fillStyle = "#0b0f24";
-    ctx.beginPath();
-    ctx.moveTo(430, 262); ctx.lineTo(446, 150); ctx.lineTo(494, 150); ctx.lineTo(510, 262);
-    ctx.closePath(); ctx.fill();
-    ctx.fillRect(440, 136, 60, 14);
-    ctx.fillRect(448, 100, 44, 36);
-    ctx.fillStyle = "#ffd88a";
-    ctx.fillRect(454, 108, 32, 22);
-    ctx.fillStyle = "#0b0f24";
-    ctx.fillRect(468, 108, 4, 22);
-    ctx.beginPath(); ctx.moveTo(444, 100); ctx.lineTo(470, 80); ctx.lineTo(496, 100); ctx.closePath(); ctx.fill();
+    drawTowerShape(ctx, "#0b0f24", "#ffd88a");
     // rocks
     ctx.fillStyle = "#070a1a";
     ctx.beginPath();
@@ -704,6 +752,99 @@ const App = (() => {
     Render.glowAt(ctx, 106, 252, 26, "#ffb347", 0.25);
     Render.glowAt(ctx, 132, 252, 26, ecol, 0.25);
     ctx.restore();
+  }
+
+  // A dark, quiet water surface for a page that is still closed.
+  function drawCalmWater(x, y, w, h) {
+    const g = ctx.createLinearGradient(0, y, 0, y + h);
+    g.addColorStop(0, "#0b2230");
+    g.addColorStop(1, "#050f1a");
+    ctx.fillStyle = g;
+    ctx.fillRect(x, y, w, h);
+    for (let i = 0; i < 22; i++) {
+      const wy = y + 6 + ((i * 29) % (h - 12)), len = 40 + (i % 5) * 18;
+      const wx = x + ((i * 97 + A.T * (0.1 + (i % 3) * 0.06)) % (w + len)) - len;
+      const x1 = Math.max(x, wx), x2 = Math.min(x + w, wx + len);
+      ctx.fillStyle = "rgba(127,208,192," + (0.05 + (i % 4) * 0.02) + ")";
+      if (x2 > x1) ctx.fillRect(x1, wy + Math.round(Math.sin(A.T * 0.03 + i)), x2 - x1, 1);
+    }
+  }
+
+  // The reflection is the tower painted once, then copied a row at a time with each row nudged sideways by a slow wave.
+  let towerCv = null;
+  function towerReflection() {
+    if (towerCv) return towerCv;
+    towerCv = document.createElement("canvas");
+    towerCv.width = 120; towerCv.height = 200;
+    const c = towerCv.getContext("2d");
+    c.translate(-410, -70);
+    drawTowerShape(c, "#1d6f7c", "#b8fff0");
+    return towerCv;
+  }
+
+  const clamp01 = (v) => Math.max(0, Math.min(1, v));
+
+  // A new page begins. Page two sinks the view below the waterline of the night scene so the tower hangs upside down in
+  // the water; page three lets the lit lamp swell with warm light.
+  function drawPageTurn() {
+    const T = A.turnT, two = A.turnPage === 1, pal = CHAPTERS[two ? 5 : 10].pal;
+    // The titles sit where they miss the tower: under its reflection on page two, in the open sky on page three.
+    const title = (p, n, name, cx, y) => {
+      const a = clamp01((T - n) / 40), b = clamp01((T - n - 25) / 40);
+      ctx.globalAlpha = a;
+      Font.draw(ctx, p, cx, y, { scale: 2, color: "#aab7c4", align: "center" });
+      ctx.globalAlpha = b;
+      Font.draw(ctx, name, cx, y + 32, { scale: 4, color: pal.accent, align: "center" });
+      ctx.globalAlpha = 1;
+    };
+    if (two) {
+      const ease = (v) => v * v * (3 - 2 * v);
+      const sink = 250 * ease(clamp01(T / 190)), mix = ease(clamp01((T - 20) / 100));
+      ctx.save();
+      ctx.translate(0, -sink);
+      drawTitleScene();
+      const g = ctx.createLinearGradient(0, 262, 0, 640);
+      g.addColorStop(0, "#14707a");
+      g.addColorStop(0.25, "#0d4a5c");
+      g.addColorStop(1, "#031219");
+      ctx.globalAlpha = mix;
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 262, SCREEN_W, 380);
+      const cv = towerReflection();
+      ctx.globalAlpha = mix;
+      for (let sy = 0; sy < 200; sy += 2) {
+        const dx = Math.sin(sy * 0.2 + A.T * 0.05) * (1 + sy * 0.03);
+        ctx.drawImage(cv, 0, sy, 120, 2, 410 + dx, 450 - sy, 120, 2);
+      }
+      ctx.globalAlpha = mix;
+      for (let i = 0; i < 40; i++) {
+        const wy = 268 + (i * 41) % 340, len = 20 + (i % 5) * 14, wx = (i * 83 + A.T * (0.2 + (i % 3) * 0.1)) % (SCREEN_W + 80) - 40;
+        ctx.fillStyle = "rgba(127,240,224," + (0.06 + (i % 4) * 0.025) + ")";
+        ctx.fillRect(wx, wy, len, 1);
+      }
+      ctx.fillStyle = "rgba(190,255,245,0.45)";
+      ctx.fillRect(0, 262, SCREEN_W, 1);
+      ctx.restore();
+      ctx.globalAlpha = 1;
+      dim(0.3 * clamp01((T - 150) / 40));
+      title("PAGE TWO", 170, "THE REFLECTION", SCREEN_W / 2, 214);
+    } else {
+      drawTitleScene();
+      const k = clamp01(T / 110);
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      Render.glowAt(ctx, 470, 112, 100 + 180 * k, "#ffb860", 0.25 + 0.25 * k);
+      Render.glowAt(ctx, 470, 112, 40 + 60 * k, "#fff4d0", 0.5 * k);
+      const w = ctx.createLinearGradient(0, 120, 0, SCREEN_H);
+      w.addColorStop(0, "rgba(255,190,110,0)");
+      w.addColorStop(1, "rgba(255,170,90," + (0.12 * k) + ")");
+      ctx.fillStyle = w;
+      ctx.fillRect(0, 120, SCREEN_W, SCREEN_H - 120);
+      ctx.restore();
+      dim(0.3 * clamp01((T - 60) / 40));
+      title("PAGE THREE", 80, "THE AFTERGLOW", 220, 60);
+    }
+    if (T > 60 && Math.floor(A.T / 30) % 2 === 0) Font.draw(ctx, "PRESS ENTER", SCREEN_W / 2, SCREEN_H - 20, { scale: 1, color: "rgba(154,163,187,0.6)", align: "center" });
   }
 
   function drawPlainBg() {
@@ -786,22 +927,51 @@ const App = (() => {
     // is underlined, so the tabs read as something to click.
     let tx = 12;
     PAGES.forEach((pg, k) => {
-      const on = A.page === k, ty = 8, label = "PAGE " + (k + 1), tw0 = Font.width(label, 1);
-      const over = A.mouse.x >= tx - 4 && A.mouse.x < tx + tw0 + 4 && A.mouse.y >= ty - 4 && A.mouse.y < ty + 12;
+      const on = A.page === k, ty = 8, label = "PAGE " + (k + 1), open = pageOpen(k);
+      // A closed page carries a little padlock after its label. When the page has only just opened the tab glows and
+      // the padlock pops off and fades.
+      const glowing = A.glowPage === k && A.glowT > 0, tw0 = Font.width(label, 1), full = tw0 + (open && !glowing ? 0 : 9);
+      const over = A.mouse.x >= tx - 4 && A.mouse.x < tx + full + 4 && A.mouse.y >= ty - 4 && A.mouse.y < ty + 12;
+      if (glowing) {
+        const pulse = 0.5 + 0.5 * Math.sin(A.glowT * 0.25), fade = Math.min(1, A.glowT / 40);
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.globalAlpha = fade * (0.25 + 0.3 * pulse);
+        ctx.fillStyle = "#ffe9a8";
+        ctx.fillRect(tx - 7, ty - 7, full + 14, 22);
+        ctx.restore();
+      }
       if (on) {
         ctx.fillStyle = "rgba(255,233,168,0.14)";
-        ctx.fillRect(tx - 4, ty - 4, tw0 + 8, 16);
+        ctx.fillRect(tx - 4, ty - 4, full + 8, 16);
         ctx.strokeStyle = "rgba(255,233,168,0.7)";
         ctx.lineWidth = 1;
-        ctx.strokeRect(tx - 3.5, ty - 3.5, tw0 + 7, 15);
+        ctx.strokeRect(tx - 3.5, ty - 3.5, full + 7, 15);
       }
-      Font.draw(ctx, label, tx, ty, { scale: 1, color: on ? "#ffe9a8" : over ? "#c9d2ea" : "#6d7690", shadow: null });
-      if (over && !on) { ctx.fillStyle = "rgba(201,210,234,0.6)"; ctx.fillRect(tx, ty + 9, tw0, 1); }
+      Font.draw(ctx, label, tx, ty, { scale: 1, color: !open ? "#3f465c" : on ? "#ffe9a8" : over ? "#c9d2ea" : "#6d7690", shadow: null });
+      if (!open || glowing) {
+        const t = glowing ? 130 - A.glowT : 0, px = tx + tw0 + 3, py = ty - 1 - (t > 20 ? (t - 20) * 0.25 : 0);
+        ctx.save();
+        ctx.globalAlpha = glowing ? Math.max(0, 1 - Math.max(0, t - 20) / 40) : 1;
+        ctx.fillStyle = ctx.strokeStyle = glowing ? "#ffe9a8" : "#4d5468";
+        ctx.fillRect(px, py + 5, 5, 4);
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.arc(px + 2.5, py + 5, 2, Math.PI, 0); ctx.stroke();
+        ctx.restore();
+      }
+      if (over && !on && open) { ctx.fillStyle = "rgba(201,210,234,0.6)"; ctx.fillRect(tx, ty + 9, tw0, 1); }
       const hx = tx - 4;
-      tx += tw0 + 14;
-      hits.push({ x: hx, y: ty - 4, w: tw0 + 8, h: 16, i: 90 + k, act: () => { A.page = k; if (pageHasLevels(k)) { const f = LEVELS.findIndex((l, n) => pageOf(n) === k); A.selLevel = f; A.syncSel = f; } } });
+      tx += full + 14;
+      hits.push({ x: hx, y: ty - 4, w: full + 8, h: 16, i: 90 + k, locked: !open, act: () => { A.page = k; if (pageHasLevels(k)) { const f = firstOfPage(k); A.selLevel = f; A.syncSel = f; } } });
     });
-    Font.draw(ctx, PAGES[A.page].name, 12, 24, { scale: 1, color: "#ffe9a8", shadow: null });
+    const pageShut = !pageOpen(A.page);
+    Font.draw(ctx, pageShut ? "???" : PAGES[A.page].name, 12, 24, { scale: 1, color: pageShut ? "#3f465c" : "#ffe9a8", shadow: null });
+    if (pageShut) {
+      drawCalmWater(12, 42, SCREEN_W - 24, SCREEN_H - 100);
+      Font.draw(ctx, A.page === 1 ? "FINISH PAGE ONE TO CROSS THE WATER" : "FINISH PAGE TWO TO SEE THE AFTERGLOW", SCREEN_W / 2, 150, { scale: 1, color: "#9fb8c0", align: "center" });
+      Font.draw(ctx, "ARROWS MOVE   1 2 3 OR CLICK FOR PAGES   ESC BACK", SCREEN_W / 2, SCREEN_H - 20, { scale: 1, color: "rgba(200,210,235,0.5)", align: "center" });
+      return;
+    }
     const tw = 40, th = 46, x0 = 150, gap = 3;
     const bonusX = x0 + 9 * (tw + gap) + 16;
     ctx.fillStyle = "rgba(200,210,235,0.12)";
@@ -1023,6 +1193,7 @@ const App = (() => {
       case "solmap": Render.solutionMap(ctx, SOLMAP[LEVELS[A.idx].name], A.T); break;
       case "complete": drawComplete(A.hits); break;
       case "ending": drawEnding(); break;
+      case "pageturn": drawPageTurn(); break;
     }
     if (dev.unlockAll && !dev.open) Font.draw(ctx, "DEV: ALL LEVELS UNLOCKED", SCREEN_W - 8, SCREEN_H - 12, { scale: 1, color: "rgba(159,227,160,0.55)", align: "right", shadow: null });
     if (dev.open) {
@@ -1089,6 +1260,7 @@ const App = (() => {
     for (const h of A.hits) {
       if (p.x >= h.x && p.x < h.x + h.w && p.y >= h.y && p.y < h.y + h.h) {
         if (A.fadeTarget === 1 || A.rebind) return;
+        if (h.locked) { Sfx.play("nope"); return; }
         if (h.level !== undefined) {
           A.selLevel = h.level;
           if (isUnlocked(h.level)) { Sfx.play("ok"); startLevel(h.level); } else Sfx.play("nope");
@@ -1107,7 +1279,8 @@ const App = (() => {
     if (A.state === "play" && e.button === 0) Input.pressed.Mouse0 = true;
     if (A.state === "solmap") { A.state = "pause"; Sfx.play("ui"); }
     if (A.state === "chapter" && A.cardT > 30) nextCard();
-    if (A.state === "ending" && A.endT > 60) { if (A.story === INTERLUDE && A.storyNext >= 0) startLevel(A.storyNext); else goTitle(); }
+    if (A.state === "ending" && A.endT > 60) endStory();
+    if (A.state === "pageturn" && A.turnT > 60) finishPageTurn();
   });
 
   // ---------------------------------------------------------------- fullscreen
