@@ -45,27 +45,35 @@ const Render = (() => {
   // ------------------------------------------------------------ camera
   // WIDE shows the whole room. CLOSE shows a window of it at a whole-number zoom (CAM_ZOOM screen pixels per room pixel),
   // which follows the player with a little lag, and keeps its offset in whole room pixels so nothing is drawn between pixels.
-  const CAM_ZOOM = 2, CAM_DZ_X = 16, CAM_DZ_Y = 10, CAM_EASE = 0.12;
-  const cam = { close: false, x: 0, y: 0, ox: 0, oy: 0 };
+  // A level opens WIDE; after CAM_WAIT ticks it eases into CLOSE over the next ticks (k goes 0 to 1). The toggle key switches
+  // between them and the choice holds for later levels until the game is reloaded.
+  const CAM_ZOOM = 2, CAM_DZ_X = 16, CAM_DZ_Y = 10, CAM_EASE = 0.12, CAM_WAIT = 150, CAM_IN = 45, CAM_OUT = 30;
+  const cam = { close: false, k: 0, wait: 0, pref: true, x: 0, y: 0, ox: 0, oy: 0, sx: 0, sy: 0, sw: W, sh: H };
   function camSet() {
     const vw = SCREEN_W / CAM_ZOOM, vh = SCREEN_H / CAM_ZOOM;
     cam.ox = Math.max(0, Math.min(W - vw, Math.round(cam.x - vw / 2)));
     cam.oy = Math.max(0, Math.min(H - vh, Math.round(cam.y - vh / 2)));
+    // The part of the room on screen, between the whole room (k 0) and the close window (k 1).
+    const e = cam.k * cam.k * (3 - 2 * cam.k);
+    cam.sx = cam.ox * e; cam.sy = cam.oy * e;
+    cam.sw = W + (vw - W) * e; cam.sh = H + (vh - H) * e;
   }
-  function camReset(def) {
-    cam.close = def.camera === "close";
-    cam.x = G.p.x + PW / 2; cam.y = G.p.y + PH / 2;
-    camSet();
+  function camSnap() { cam.x = G.p.x + PW / 2; cam.y = G.p.y + PH / 2; }
+  function camReset() {
+    cam.close = false; cam.k = 0;
+    cam.wait = cam.pref ? CAM_WAIT : 0;
+    camSnap(); camSet();
   }
-  function camToggle() { cam.close = !cam.close; if (cam.close) { cam.x = G.p.x + PW / 2; cam.y = G.p.y + PH / 2; camSet(); } }
+  function camToggle() { cam.wait = 0; cam.close = !cam.close; cam.pref = cam.close; }
   // One step per game tick: the window stays put while the player is inside the dead zone, then eases after them.
   function camStep() {
-    if (!cam.close) return;
+    if (cam.wait > 0 && --cam.wait === 0) cam.close = true;
     const tx = G.p.x + PW / 2, ty = G.p.y + PH / 2;
-    if (G.t <= 1) { cam.x = tx; cam.y = ty; }
+    if (G.t <= 1 || cam.k === 0) { cam.x = tx; cam.y = ty; }
     const dx = tx - cam.x, dy = ty - cam.y;
     if (Math.abs(dx) > CAM_DZ_X) cam.x += (dx - Math.sign(dx) * CAM_DZ_X) * CAM_EASE;
     if (Math.abs(dy) > CAM_DZ_Y) cam.y += (dy - Math.sign(dy) * CAM_DZ_Y) * CAM_EASE;
+    cam.k = cam.close ? Math.min(1, cam.k + 1 / CAM_IN) : Math.max(0, cam.k - 1 / CAM_OUT);
     camSet();
   }
 
@@ -74,7 +82,7 @@ const Render = (() => {
   let roomCanvas = null, roomCtx = null;
   function fitRoom() {
     if (darkCanvas.width !== W || darkCanvas.height !== H) { darkCanvas = mkCanvas(W, H); darkCtx = darkCanvas.getContext("2d"); }
-    if (W !== SCREEN_W || H !== SCREEN_H || cam.close) {
+    if (W !== SCREEN_W || H !== SCREEN_H || cam.k > 0) {
       if (!roomCanvas || roomCanvas.width !== W || roomCanvas.height !== H) { roomCanvas = mkCanvas(W, H); roomCtx = roomCanvas.getContext("2d"); }
     }
   }
@@ -1778,7 +1786,7 @@ const Render = (() => {
     if (!L.bg) bake(L);
     fitRoom();
     // A big room is drawn at its own size, then scaled down onto the screen.
-    const big = W !== SCREEN_W || H !== SCREEN_H || cam.close;
+    const big = W !== SCREEN_W || H !== SCREEN_H || cam.k > 0;
     const ctx = big ? roomCtx : screen;
     const t = T;
     const pal = CHAPTERS[L.chapter].pal;
@@ -1850,8 +1858,8 @@ const Render = (() => {
     ctx.restore();
     if (big) {
       screen.save();
-      screen.imageSmoothingEnabled = !cam.close;
-      if (cam.close) screen.drawImage(roomCanvas, cam.ox, cam.oy, SCREEN_W / CAM_ZOOM, SCREEN_H / CAM_ZOOM, 0, 0, SCREEN_W, SCREEN_H);
+      screen.imageSmoothingEnabled = cam.k < 1;
+      if (cam.k > 0) screen.drawImage(roomCanvas, cam.sx, cam.sy, cam.sw, cam.sh, 0, 0, SCREEN_W, SCREEN_H);
       else screen.drawImage(roomCanvas, 0, 0, SCREEN_W, SCREEN_H);
       screen.restore();
     }
@@ -1876,10 +1884,10 @@ const Render = (() => {
     });
     G.echoes = fake; G.dead = true; G.rec = null;
     computeFields();
-    const saveClose = cam.close;
-    cam.close = false;
+    const saveK = cam.k;
+    cam.k = 0;
     world(screen, T);
-    cam.close = saveClose;
+    cam.k = saveK;
     G.echoes = saveEch; G.dead = saveDead; G.rec = saveRec;
     computeFields();
     const L = G.L, s = SCREEN_W / W;
@@ -1997,7 +2005,7 @@ const Render = (() => {
   }
 
   function hud(ctx, T, num) {
-    if (cam.close) edgeArrows(ctx);
+    if (cam.k >= 1) edgeArrows(ctx);
     const L = G.L;
     const title = num + "  " + L.name;
     Font.draw(ctx, title, 8, 6, { scale: 1, color: "#e8e2d0" });
