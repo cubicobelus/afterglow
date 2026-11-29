@@ -16,6 +16,14 @@ const hop = (x, hold) => Bot.jumpTo(x, hold === undefined ? 24 : hold);
 
 // ================================================================ tier 4: the beacon (calm)
 SOLUTIONS["STILL AIR"] = () => {
+  // Lantern first: three one-way ledges climb the left side of the room to the top; then start again.
+  Bot.walkTo(110, 3);
+  Bot.jumpTo(130, 24);
+  Bot.jumpTo(60, 24);
+  Bot.walkTo(94, 2);
+  Bot.jumpTo(140, 24);
+  Bot.expect(G.lanternsGot === 1, "the lantern on the top ledge");
+  Bot.press("KeyR"); Bot.tick();
   // The vent past the gap blows back anyone in the air. A calm by the edge silences it inside its ring.
   recWait("calm", 190, 12);
   settle("calm");
