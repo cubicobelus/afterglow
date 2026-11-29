@@ -1263,6 +1263,7 @@ def(8, "PAIR", {
   g.fill(16, 1, 16, 8, "#").fill(16, 9, 16, 14, "A");
   g.fill(28, 13, 28, 14, "X");
   g.set(4, 10, "L").set(14, 11, "L").set(22, 8, "L");
+  g.set(6, 12, "o");
 });
 
 def(8, "CLOSET", {
@@ -1343,6 +1344,8 @@ def(8, "THE GRINDER", {
   g.fill(28, 7, 28, 8, "X");
   g.blade(15, 11, 40, 12, 0);
   g.set(4, 10, "L").set(9, 9, "L").set(15, 14, "L").set(24, 6, "L");
+  g.fill(9, 12, 11, 12, "=").fill(5, 9, 7, 9, "=").fill(9, 6, 11, 6, "=").fill(4, 4, 6, 4, "=");
+  g.set(5, 3, "o");
 });
 
 def(8, "CLOCK TOWER", {
@@ -1922,6 +1925,8 @@ const DIARY = {
   "HANGING VINE": "I COME BACK EVERY SPRING. HIS SEEDS STILL COME UP WITHOUT HIM.",
   "GREEN DARK": "THAT NIGHT A LIGHT ON THE WATER LED ME HOME. NOBODY BELIEVES ME.",
   "CANOPY": "I LEAVE A LANTERN LIT AT THE GATE. IN THE MORNING IT IS ALWAYS FULL.",
+  "PAIR": "DAY ONE. THE LAMP NEEDS OIL AND I NEED A REASON TO CLIMB. SHE WAS MY REASON.",
+  "THE GRINDER": "I COUNT THE BARRELS EVERY NIGHT. ONE NIGHT I COUNTED WRONG.",
   "FOUR CORNERS": "SOMETHING FOLLOWS ME DOWN THE STAIRS. NO. IT WAS LEADING.",
   "KEYSTONE": "CARVED IN THE STONE: THE FIRE CAME FIRST. WE ONLY BUILT AROUND IT.",
 };

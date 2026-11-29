@@ -1872,6 +1872,17 @@ SOLUTIONS["LONG SHUTTER"] = () => {
   Bot.walkTo(570);
 };
 SOLUTIONS["THE GRINDER"] = () => {
+  // Lantern first: four one-way ledges zigzag up into the unlit top left corner; then start again.
+  Bot.walkTo(170, 3);
+  Bot.jumpTo(205, 24);
+  Bot.walkTo(190, 2);
+  Bot.jumpTo(140, 24);
+  Bot.walkTo(125, 2);
+  Bot.jumpTo(190, 24);
+  Bot.walkTo(185, 2);
+  Bot.jumpTo(110, 24);
+  Bot.expect(G.lanternsGot === 1, "the lantern on the top ledge");
+  Bot.press("KeyR"); Bot.tick();
   // The blade sweeps the vine every few ticks. A slow ring near its hub makes it crawl; climb just after it has gone past.
   recWait("vine", 348, 12);
   recWait("slow", 300, 10);

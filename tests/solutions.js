@@ -1685,6 +1685,11 @@ SOLUTIONS["SPROUT"] = () => {
 };
 
 SOLUTIONS["PAIR"] = () => {
+  // Lantern first: it hangs two tiles up over the floor by the start, one hop from the way to the plates; then start again.
+  Bot.walkTo(130, 3);
+  Bot.jumpTo(130, 24);
+  Bot.expect(G.lanternsGot === 1, "the lantern above the floor");
+  Bot.press("KeyR"); Bot.tick();
   // Stay on the first plate, then go to the second and stay. The twin repeats it later, so for a while both plates are held.
   Bot.record("fork");
   Bot.walkTo(170, 3);
