@@ -54,7 +54,7 @@ const CHAPTERS = [
   {
     name: "THE GARDEN", line: "NOTHING HERE STAYS WHERE YOU LEFT IT.", theme: "garden", mood: 7,
     story: ["HE PLANTED IT FOR HIS DAUGHTER.", "IT GREW WITHOUT HIM."],
-    pal: { bg1: "#06200f", bg2: "#1d5a2c", wall: "#3f6b48", wallHi: "#86c58f", wallLo: "#264a2e", mortar: "#0c2a14", accent: "#a6ff9a" },
+    pal: { bg1: "#06200f", bg2: "#1d5a2c", wall: "#3a3826", wallHi: "#86c58f", wallLo: "#211f14", mortar: "#14120a", accent: "#a6ff9a" },
   },
   {
     name: "THE TRENCH", line: "THE LIGHT STOPS HERE.", theme: "trench", mood: 8,
