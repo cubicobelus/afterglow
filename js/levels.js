@@ -1107,9 +1107,10 @@ def(6, "DOCKSIDE", {
   g.fill(6, 1, 16, 6, "#");
   g.pit(4, 25);
   g.mover(4, 12, 5, 12, 2, { sp: 40, dwell: 60 });
-  g.fill(26, 6, 28, 14, "#");
-  g.set(27, 5, "a");
-  g.fill(29, 1, 29, 5, "A").fill(29, 6, 29, 14, "#");
+  // the stern stands two tiles high: a rope hung from a jump off the platform cannot throw you onto it
+  g.fill(26, 4, 28, 14, "#");
+  g.set(27, 3, "a");
+  g.fill(29, 1, 29, 3, "A").fill(29, 4, 29, 14, "#");
   g.fill(30, 3, 30, 14, "#");
   g.fill(30, 1, 30, 2, "X");
   g.set(3, 10, "L").set(24, 2, "L");
