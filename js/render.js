@@ -576,15 +576,30 @@ const Render = (() => {
         x.fillStyle = "rgba(255,255,255," + a + ")";
         x.fillRect(sx, sy, rng() < 0.15 ? 2 : 1, 1);
       }
-      const mg = x.createRadialGradient(500, 70, 4, 500, 70, 60);
+      // The moon sits somewhere different in each room: a spot picked from the level index, kept in open sky and clear of the HUD text.
+      let mx = 500, my = 70;
+      {
+        const slots = [];
+        for (let yy = 52; yy <= 118; yy += 22) for (let xx = 140; xx <= Math.min(540, W - 100); xx += 40) slots.push([xx, yy]);
+        const start = Math.floor(hash(L.idx * 7 + 3, 11) * slots.length), stride = 7;
+        for (let k = 0; k < slots.length; k++) {
+          const sl = slots[(start + k * stride) % slots.length];
+          let clear = true;
+          for (let ty = Math.floor((sl[1] - 30) / TILE); ty <= Math.floor((sl[1] + 30) / TILE) && clear; ty++) {
+            for (let tx = Math.floor((sl[0] - 30) / TILE); tx <= Math.floor((sl[0] + 30) / TILE); tx++) if (solidAt(L, tx, ty)) { clear = false; break; }
+          }
+          if (clear) { mx = sl[0]; my = sl[1]; break; }
+        }
+      }
+      const mg = x.createRadialGradient(mx, my, 4, mx, my, 60);
       mg.addColorStop(0, "rgba(255,248,214,0.35)");
       mg.addColorStop(1, "rgba(255,248,214,0)");
       x.fillStyle = mg;
-      x.fillRect(430, 0, 140, 140);
+      x.fillRect(mx - 70, my - 70, 140, 140);
       x.fillStyle = "#f4ecc8";
-      x.beginPath(); x.arc(500, 70, 22, 0, TAU); x.fill();
+      x.beginPath(); x.arc(mx, my, 22, 0, TAU); x.fill();
       x.fillStyle = "rgba(180,170,140,0.5)";
-      x.beginPath(); x.arc(493, 64, 5, 0, TAU); x.arc(508, 78, 4, 0, TAU); x.arc(510, 60, 3, 0, TAU); x.fill();
+      x.beginPath(); x.arc(mx - 7, my - 6, 5, 0, TAU); x.arc(mx + 8, my + 8, 4, 0, TAU); x.arc(mx + 10, my - 10, 3, 0, TAU); x.fill();
       const sea = x.createLinearGradient(0, 230, 0, H);
       sea.addColorStop(0, "rgba(10,20,60,0)");
       sea.addColorStop(1, "rgba(5,10,30,0.7)");
@@ -592,12 +607,25 @@ const Render = (() => {
       x.fillRect(0, 230, W, H - 230);
       x.fillStyle = "rgba(255,255,255,0.06)";
       for (let i = 0; i < 18; i++) x.fillRect(Math.floor(rng() * W), 250 + Math.floor(rng() * 100), 10 + Math.floor(rng() * 30), 1);
+      // distant tower silhouettes with buttresses, a stair turret and a few lit windows
       for (let i = 0; i < 3; i++) {
-        const ax = 40 + i * 220;
-        x.fillStyle = "rgba(0,0,12,0.28)";
-        x.beginPath();
-        x.moveTo(ax, H); x.lineTo(ax, 150); x.arc(ax + 50, 150, 50, Math.PI, TAU); x.lineTo(ax + 100, H);
-        x.closePath(); x.fill();
+        const tw = 54 + Math.floor(rng() * 16), tx0 = 50 + i * 210 + Math.floor(rng() * 40), top = 160 + Math.floor(rng() * 40);
+        x.fillStyle = "rgba(0,0,12,0.3)";
+        x.fillRect(tx0, top, tw, H - top);
+        // battlements
+        for (let k = 0; k < tw; k += 12) x.fillRect(tx0 + k, top - 8, 7, 8);
+        // buttresses leaning against the shaft
+        x.beginPath(); x.moveTo(tx0 - 16, H); x.lineTo(tx0, top + 50); x.lineTo(tx0, H); x.closePath(); x.fill();
+        x.beginPath(); x.moveTo(tx0 + tw + 16, H); x.lineTo(tx0 + tw, top + 50); x.lineTo(tx0 + tw, H); x.closePath(); x.fill();
+        // a narrow stair turret with a pointed roof on one side
+        const sx = i % 2 ? tx0 - 14 : tx0 + tw - 2;
+        x.fillRect(sx, top + 20, 16, H - top - 20);
+        x.beginPath(); x.moveTo(sx - 2, top + 20); x.lineTo(sx + 8, top - 2); x.lineTo(sx + 18, top + 20); x.closePath(); x.fill();
+        // windows
+        x.fillStyle = "rgba(255,226,150,0.28)";
+        for (let k = 0; k < 3; k++) if (rng() > 0.25) x.fillRect(tx0 + 10 + (k % 2) * 28, top + 22 + k * 34, 4, 8);
+        x.fillStyle = "rgba(255,226,150,0.18)";
+        for (let k = 0; k < 4; k++) x.fillRect(sx + 6, top + 36 + k * 30, 2, 5);
       }
     }
     return c;
