@@ -776,21 +776,37 @@ const Render = (() => {
     drawRun(ctx, run, "#ffd27a", "#5a5446", "#a89d80", null, true);
   }
 
+  // The lantern: a round floating orb with a white-gold flame and a few rising sparks. Wall lamps are square boxes on the wall, so the two read apart.
   function drawLantern(ctx, ln, t) {
     if (ln.got) return;
     const bob = Math.sin(t * 0.06 + ln.tx) * 2;
-    const x = ln.x, y = ln.y + bob;
+    const x = ln.x, y = Math.round(ln.y + bob);
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
-    glowAt(ctx, x, y, 22, "#ffe08a", 0.3 + 0.1 * Math.sin(t * 0.1));
+    glowAt(ctx, x, y, 24, "#fff0b8", 0.34 + 0.1 * Math.sin(t * 0.1));
     ctx.restore();
-    ctx.fillStyle = "#2b2f3c";
-    ctx.fillRect(x - 1, y - 8, 2, 3);
-    ctx.fillRect(x - 4, y - 5, 8, 2);
-    ctx.fillRect(x - 4, y + 4, 8, 2);
-    ctx.fillStyle = "rgba(255,236,170,0.55)";
-    ctx.fillRect(x - 3, y - 3, 6, 7);
-    drawFlame(ctx, x, y + 2, t + ln.tx * 7, "#ffd35a", "#ffffff", 0, 1);
+    // dark rim so the orb shows on bright rooms, gold glass, pale core
+    ctx.fillStyle = "#3a2f1c";
+    ctx.beginPath(); ctx.arc(x, y, 7, 0, TAU); ctx.fill();
+    ctx.fillStyle = "#ffd35a";
+    ctx.beginPath(); ctx.arc(x, y, 6, 0, TAU); ctx.fill();
+    ctx.fillStyle = "#fff2c0";
+    ctx.beginPath(); ctx.arc(x, y, 4, 0, TAU); ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath(); ctx.arc(x, y + 1, 2, 0, TAU); ctx.fill();
+    ctx.fillRect(x - 1, y - 3, 2, 2);
+    // cap and ring
+    ctx.fillStyle = "#3a2f1c";
+    ctx.fillRect(x - 2, y - 9, 4, 2);
+    ctx.fillRect(x - 1, y - 10, 2, 1);
+    // sparks
+    for (let i = 0; i < 3; i++) {
+      const p = ((t * 0.018 + i / 3 + ln.tx * 0.37) % 1 + 1) % 1;
+      ctx.globalAlpha = Math.max(0, 1 - p) * 0.9;
+      ctx.fillStyle = i === 1 ? "#ffd35a" : "#fff6c8";
+      ctx.fillRect(Math.round(x + Math.sin(i * 2.3 + p * 7) * 5), Math.round(y - 8 - p * 8), 1, 1);
+    }
+    ctx.globalAlpha = 1;
   }
 
   function drawOneWays(x, L, pal) {
@@ -1805,13 +1821,15 @@ const Render = (() => {
   }
 
   function drawLanternIcon(ctx, x, y, got) {
-    ctx.fillStyle = got ? "#ffd35a" : "rgba(160,168,185,0.35)";
-    ctx.fillRect(x - 1, y - 5, 2, 2);
-    ctx.fillRect(x - 3, y - 3, 6, 6);
-    ctx.fillStyle = got ? "#fff3b0" : "rgba(20,24,34,0.9)";
-    ctx.fillRect(x - 2, y - 2, 4, 4);
-    ctx.fillStyle = got ? "#ffd35a" : "rgba(160,168,185,0.35)";
-    ctx.fillRect(x - 3, y + 3, 6, 1);
+    const rim = got ? "#3a2f1c" : "rgba(160,168,185,0.35)";
+    ctx.fillStyle = rim;
+    ctx.fillRect(x - 1, y - 6, 2, 1);
+    ctx.fillRect(x - 1, y - 5, 2, 1);
+    ctx.beginPath(); ctx.arc(x, y, 4, 0, TAU); ctx.fill();
+    ctx.fillStyle = got ? "#ffd35a" : "rgba(20,24,34,0.9)";
+    ctx.beginPath(); ctx.arc(x, y, 3, 0, TAU); ctx.fill();
+    ctx.fillStyle = got ? "#ffffff" : "rgba(20,24,34,0.9)";
+    ctx.beginPath(); ctx.arc(x, y + 0.5, 1.5, 0, TAU); ctx.fill();
   }
 
   // Two arrows pointing opposite ways: the swap ability. (x, y) is the centre; 9 by 7 pixels.
