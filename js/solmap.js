@@ -2,7 +2,7 @@
 
 // Every recording of the scripted solution, numbered in the order it is made, with where its echo rests.
 // Rows: [number, kind, x, y, face, gravity, flags, redo, path]; flags: 1 fork twin, 2 replaced; redo is the number of the recording that replaced it (0 if none); path only for a tide.
-// Made by a script from tests/solutions*.js.
+// Made by a script from tests/solutions*.js (tests/mkmaps.js); tests/index.html fails a level whose map here is out of date.
 const SOLMAP = {
   "FIRST STEPS": [],
   "THE PLATE": [[1,"shade",150,248,1,1,2,2],[2,"shade",183,284,1,1,0,0]],

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Solution map maker</title>
+<style>
+  body { font: 14px ui-monospace, Consolas, monospace; background: #111; color: #ddd; padding: 16px; }
+  textarea { width: 100%; height: 70vh; background: #000; color: #ddd; }
+</style>
+</head>
+<body>
+<h1>Solution map</h1>
+<p>Runs every scripted solution and prints the text of js/solmap.js. Save it over that file whenever a level or its solution changes.</p>
+<textarea id="out" readonly>running...</textarea>
+<script src="../js/levels.js"></script>
+<script src="../js/engine.js"></script>
+<script src="bot.js"></script>
+<script src="solutions.js"></script>
+<script src="solutions2.js"></script>
+<script src="mkmaps.js"></script>
+<script>
+  document.getElementById("out").value = SolMapGen.fileText();
+</script>
+</body>
+</html>

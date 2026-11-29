@@ -13,10 +13,12 @@
 <pre id="out">running...</pre>
 <script src="../js/levels.js"></script>
 <script src="../js/engine.js"></script>
+<script src="../js/solmap.js"></script>
 <script src="bot.js"></script>
 <script src="solutions.js"></script>
 <script src="solutions2.js"></script>
 <script src="mechanics.js"></script>
+<script src="mkmaps.js"></script>
 <script>
   // Optional ?only=3 or ?only=3,5 to run a subset. Results are also in window.RESULTS.
   const only = (new URLSearchParams(location.search).get("only") || "").split(",").filter(Boolean).map(Number);
@@ -78,10 +80,14 @@
     try {
       Bot.load(i);
       if (!SOLUTIONS[LEVELS[i].name]) throw new Error("no solution written yet");
+      SolMapGen.begin();
       SOLUTIONS[LEVELS[i].name]();
       Bot.run(2);
       if (!G.won) throw new Error("finished the script but did not reach the exit (at " + Math.round(G.p.x) + "," + Math.round(G.p.y) + ")");
       if (G.L.lanterns.length && G.lanternsGot < G.L.lanterns.length) throw new Error("won, but the solution did not collect the lantern");
+      // The solution map (js/solmap.js) must match what this solution just did; rebuild it with tests/solmap.html when it does not.
+      const stale = SolMapGen.stale(LEVELS[i].name, SolMapGen.rows());
+      if (stale) throw new Error(stale);
       res = { i, name, ok: true, secs: Math.round(G.time * 10) / 10, rec: G.recCount, info: "won, " + (Math.round(G.time * 10) / 10) + "s, " + G.recCount + " recordings, deaths " + G.deaths };
     } catch (e) {
       res = { i, name, ok: false, info: e.message };
