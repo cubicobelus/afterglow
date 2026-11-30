@@ -567,6 +567,12 @@ const App = (() => {
     if (dev.open) {
       if (Input.hitAny(["Enter", "Space"])) { setDevUnlock(!dev.unlockAll); Sfx.play("ok"); }
       if (Input.hit("Escape")) dev.open = false;
+      // 2 or 3 plays that page's page-turn scene (it does not change what is unlocked)
+      const turn = Input.hitAny(["Digit2", "Numpad2"]) ? 1 : Input.hitAny(["Digit3", "Numpad3"]) ? 2 : 0;
+      if (turn) {
+        dev.open = false;
+        fadeTo(() => { A.state = "pageturn"; A.turnPage = turn; A.turnT = 0; Sfx.play(turn === 1 ? "swap" : "lantern"); });
+      }
       Input.clear();
       return;
     }
@@ -1011,28 +1017,33 @@ const App = (() => {
     }
   }
 
-  // A page with a single tier (page three) shows its levels as two rows of five big tiles.
-  function drawBigTier(hits, t) {
-    const pal = CHAPTERS[t].pal, lv = tierLevels[t];
-    const bw = 96, bh = 112, bg = 12, bx0 = Math.round((SCREEN_W - 5 * bw - 4 * bg) / 2), by0 = 46;
+  // One level tile, 40 x 46: number, three star pips centred, the swap icon bottom left and the lantern bottom right.
+  function drawTile(i, x, y, pal, lock) {
+    const tw = 40, th = 46, sel = A.selLevel === i, open = isUnlocked(i);
+    ctx.fillStyle = open ? "rgba(20,28,56,0.92)" : "rgba(14,16,28,0.9)";
+    ctx.fillRect(x, y, tw, th);
+    ctx.strokeStyle = sel ? "#ffe9a8" : open ? pal.accent : "#2b3042";
+    ctx.lineWidth = sel ? 2 : 1;
+    ctx.strokeRect(x + 0.5, y + 0.5, tw - 1, th - 1);
+    Font.draw(ctx, levelNum[i], x + 5, y + 5, { scale: 1, color: open ? "#ffffff" : "#4d5468", shadow: null });
+    if (open) drawStarPips(x + 5, y + 20, i, 8, 3);
+    if (!open) lock(x, y, "#4d5468");
+    if (lanternLevels[i]) Render.drawLanternIcon(ctx, x + tw - 9, y + th - 8, !!save.lanterns[i]);
+    if (LEVELS[i].swap) Render.drawSwapIcon(ctx, x + 9, y + th - 9, open ? "#ffffff" : "#4d5468");
+  }
+
+  // A page with a single tier (page three) shows its levels as two rows of five tiles, each the normal tile drawn at twice the size.
+  function drawBigTier(hits, t, lock) {
+    const pal = CHAPTERS[t].pal, lv = tierLevels[t], k = 2, bw = 40 * k, bh = 46 * k, bg = 16;
+    const bx0 = Math.round((SCREEN_W - 5 * bw - 4 * bg) / 2), by0 = 42 + Math.round((268 - 2 * bh - bg) / 2);
     lv.forEach((i, n) => {
       const x = bx0 + (n % 5) * (bw + bg), y = by0 + Math.floor(n / 5) * (bh + bg);
-      const sel = A.selLevel === i, open = isUnlocked(i), dim = "#4d5468";
-      ctx.fillStyle = open ? "rgba(20,28,56,0.92)" : "rgba(14,16,28,0.9)";
-      ctx.fillRect(x, y, bw, bh);
-      ctx.strokeStyle = sel ? "#ffe9a8" : open ? pal.accent : "#2b3042";
-      ctx.lineWidth = sel ? 2 : 1;
-      ctx.strokeRect(x + 0.5, y + 0.5, bw - 1, bh - 1);
-      Font.draw(ctx, levelNum[i], x + 8, y + 8, { scale: 2, color: open ? "#ffffff" : dim, shadow: null });
-      if (open) drawStarPips(x + 8, y + bh - 22, i, 14, 5);
-      else {
-        ctx.fillStyle = ctx.strokeStyle = dim;
-        ctx.fillRect(x + bw / 2 - 10, y + bh / 2 - 2, 20, 16);
-        ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.arc(x + bw / 2, y + bh / 2 - 2, 6, Math.PI, 0); ctx.stroke();
-      }
-      if (lanternLevels[i]) Render.drawLanternIcon(ctx, x + bw - 12, y + bh - 15, !!save.lanterns[i]);
-      if (LEVELS[i].swap) Render.drawSwapIcon(ctx, x + bw - 12, y + 12, open ? "#ffffff" : dim);
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(k, k);
+      ctx.imageSmoothingEnabled = false;
+      drawTile(i, 0, 0, pal, lock);
+      ctx.restore();
       hits.push({ x, y, w: bw, h: bh, level: i });
     });
   }
@@ -1091,19 +1102,19 @@ const App = (() => {
       return;
     }
     const pageTiers = tiersOnPage(A.page), soloTier = pageTiers.length === 1 && tierLevels[pageTiers[0]].length ? pageTiers[0] : -1;
-    if (soloTier >= 0) drawBigTier(hits, soloTier);
+    const lock = (x, y, col) => {
+      ctx.fillStyle = col;
+      ctx.fillRect(x + 15, y + 22, 10, 8);
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(x + 20, y + 22, 3.5, Math.PI, 0); ctx.stroke();
+    };
+    if (soloTier >= 0) drawBigTier(hits, soloTier, lock);
     else {
       const tw = 40, th = 46, x0 = 150, gap = 3;
       const bonusX = x0 + 9 * (tw + gap) + 16;
       ctx.fillStyle = "rgba(200,210,235,0.12)";
       ctx.fillRect(bonusX - 9, 42, 1, (TIERS_PER_PAGE - 1) * 54 + th);
-      const lock = (x, y, col) => {
-        ctx.fillStyle = col;
-        ctx.fillRect(x + 15, y + 22, 10, 8);
-        ctx.strokeStyle = col;
-        ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.arc(x + 20, y + 22, 3.5, Math.PI, 0); ctx.stroke();
-      };
       tiersOnPage(A.page).forEach((t, row) => {
         const y = 42 + row * 54;
         const pal = CHAPTERS[t].pal;
@@ -1131,17 +1142,7 @@ const App = (() => {
         tierLevels[t].forEach((i, n) => {
           // Bonus levels stand apart in a column of their own at the right.
           const x = LEVELS[i].bonus ? bonusX : x0 + n * (tw + gap);
-          const sel = A.selLevel === i, open = isUnlocked(i);
-          ctx.fillStyle = open ? "rgba(20,28,56,0.92)" : "rgba(14,16,28,0.9)";
-          ctx.fillRect(x, y, tw, th);
-          ctx.strokeStyle = sel ? "#ffe9a8" : open ? pal.accent : "#2b3042";
-          ctx.lineWidth = sel ? 2 : 1;
-          ctx.strokeRect(x + 0.5, y + 0.5, tw - 1, th - 1);
-          Font.draw(ctx, levelNum[i], x + 5, y + 5, { scale: 1, color: open ? "#ffffff" : "#4d5468", shadow: null });
-          if (open) drawStarPips(x + 5, y + 20, i, 9, 3);
-          if (!open) lock(x, y, "#4d5468");
-          if (lanternLevels[i]) Render.drawLanternIcon(ctx, x + tw - 9, y + th - 11, !!save.lanterns[i]);
-          if (LEVELS[i].swap) Render.drawSwapIcon(ctx, x + 9, y + th - 9, open ? "#ffffff" : "#4d5468");
+          drawTile(i, x, y, pal, lock);
           hits.push({ x, y, w: tw, h: th, level: i });
         });
         if (tierLevels[t].length < 10) ghosts();
@@ -1340,7 +1341,7 @@ const App = (() => {
       ctx.fillStyle = dev.unlockAll ? "rgba(90,200,120,0.28)" : "rgba(255,255,255,0.08)";
       ctx.fillRect(bx + 20, ty - 5, bw - 40, 19);
       Font.draw(ctx, "UNLOCK ALL LEVELS   " + (dev.unlockAll ? "ON" : "OFF"), SCREEN_W / 2, ty, { scale: 1, color: dev.unlockAll ? "#9fe3a0" : "#e8e2d0", align: "center" });
-      Font.draw(ctx, "= NEXT LEVEL   - PREVIOUS LEVEL", SCREEN_W / 2, by + bh - 34, { scale: 1, color: "rgba(200,210,235,0.6)", align: "center", shadow: null });
+      Font.draw(ctx, "= NEXT LEVEL   - PREVIOUS LEVEL   2 3 PAGE TURNS", SCREEN_W / 2, by + bh - 34, { scale: 1, color: "rgba(200,210,235,0.6)", align: "center", shadow: null });
       Font.draw(ctx, "ENTER OR CLICK TOGGLES   \\ OR ESC CLOSES", SCREEN_W / 2, by + bh - 18, { scale: 1, color: "rgba(200,210,235,0.6)", align: "center", shadow: null });
       dev.rect = { x: bx + 20, y: ty - 5, w: bw - 40, h: 19 };
     }
