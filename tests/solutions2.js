@@ -1724,52 +1724,34 @@ const balOverLip = () => {
   Bot.expect(G.p.onGround && Bot.px() > 552, "carried over the lip by the well");
 };
 SOLUTIONS["BALLAST"] = () => {
-  // A rope from the ledge. A throw lands on the step below the far bank, which is too low to climb. A shade is left on the step against
-  // the bank: standing on it is the step that reaches the bank. The pull is recorded standing on the little ledge at the lip, so its well
-  // holds plate one and carries a throw up over the bank. The shade is recorded again, on plate two, and the final throw goes over the lip.
+  // Three recordings. The rope is recorded high (a long fall before stopping), so a throw off it lands on the little ledge at the lip.
+  // The pull is recorded there: it holds plate one and its well carries a throw up over the bank. The shade rides that over the lip
+  // to plate two, and the final throw goes over the lip too.
   Bot.record("swing");
   Bot.dir(1);
-  while (Bot.px() < BAL.jx) Bot.tick();
+  while (Bot.px() < 48) Bot.tick();
   Bot.jumpKey(true);
-  for (let i = 0; i < BAL.T; i++) Bot.tick();
+  for (let i = 0; i < 45; i++) Bot.tick();
   Bot.dir(0); Bot.jumpKey(false);
   Bot.stop();
-  Bot.record("shade");
-  settle("swing", 40);
-  balThrow(BAL.rtA, () => G.p.onGround);
-  Bot.walkTo(BAL.shx, 3);
-  Bot.run(15);
-  Bot.stop();
   Bot.record("pull");
-  settle("swing", 40); settle("shade", 30);
-  balThrow(BAL.rtB, () => G.p.stand === G.echoes.shade || G.p.onGround);
-  if (G.p.stand !== G.echoes.shade) { Bot.walkTo(BAL.hopx, 3); Bot.jumpTo(BAL.shx, 18); }
-  Bot.expect(G.p.stand === G.echoes.shade, "up on the shade");
-  Bot.dir(1);
-  Bot.jumpKey(true);
-  for (let i = 0; i < 60; i++) { if (i === 22) Bot.jumpKey(false); Bot.tick(); if (G.p.onGround && Bot.px() > 462) break; }
-  Bot.jumpKey(false); Bot.dir(0);
-  Bot.expect(G.p.onGround && Bot.px() > 460, "on the far bank");
-  Bot.walkTo(BAL.hx, 2);
-  Bot.run(8);
-  Bot.jumpKey(true);
-  for (let i = 0; i < 60; i++) { if (i === 8) Bot.jumpKey(false); Bot.tick(); if (G.p.onGround && i > 4) break; }
-  Bot.jumpKey(false);
+  settle("swing", 40);
+  balThrow(0.95, () => G.p.onGround);
   Bot.walkTo(450, 2);
   Bot.expect(G.p.onGround && Bot.feet() < 170 && G.L.plates[0].pressed, "on the ledge, holding plate one");
   Bot.run(15);
   Bot.stop();
   Bot.record("shade");
   settle("swing", 40); settle("pull", 30);
-  balThrow(BAL.rtB, () => G.p.onGround || (Bot.px() > 440 && Math.abs(G.p.vy) < 30));
+  balThrow(0.95, () => G.p.onGround || (Bot.px() > 440 && Math.abs(G.p.vy) < 30));
   balOverLip();
   Bot.walkTo(BAL.plate2, 3);
   Bot.run(15);
   Bot.stop();
   settle("swing", 40); settle("pull", 30); settle("shade", 30);
-  balThrow(BAL.rtF, () => G.p.onGround || (Bot.px() > 440 && Math.abs(G.p.vy) < 30));
+  balThrow(1.17, () => G.p.onGround || (Bot.px() > 440 && Math.abs(G.p.vy) < 30));
   balOverLip();
-  Bot.expect(G.lanternsGot === 1, "the lantern on the high throw");
+  Bot.expect(G.lanternsGot === 1, "the lantern on the late throw");
   Bot.waitUntil(() => G.L.doorOpen.a, 300, "the door to open");
   Bot.walkTo(630, 3);
 };

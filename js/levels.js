@@ -1069,7 +1069,7 @@ def(6, "FLING", {
 
 def(6, "BALLAST", {
   echoes: ["swing", "pull", "shade"], recMax: 30,
-  hint: "THE DOOR WANTS TWO PLATES HELD, AND THE ROPE CANNOT BE ONE OF THEM. NOTHING REACHES THE BANK ON THE FIRST TRY.",
+  hint: "THE DOOR WANTS TWO PLATES HELD, AND THE ROPE CANNOT BE ONE OF THEM. WHERE THE ROPE HANGS DECIDES WHERE IT CAN THROW YOU.",
 }, (g) => {
   g.base();
   g.fill(1, 10, 2, 14, "#");
@@ -1872,7 +1872,7 @@ const PAR = {
   "RIGGING": { t: 45, r: 1 },
   "HAND OVER HAND": { t: 40, r: 2 },
   "FLING": { t: 30, r: 2 },
-  "BALLAST": { t: 80, r: 4 },
+  "BALLAST": { t: 80, r: 3 },
   "BOUGH": { t: 20, r: 1 },
   "ROOT BRIDGE": { t: 25, r: 1 },
   "TRELLIS": { t: 35, r: 2 },
