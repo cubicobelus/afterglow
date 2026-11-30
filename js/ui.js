@@ -270,10 +270,14 @@ const App = (() => {
   const tierKinds = CHAPTERS.map((c, t) => tierLevels[t].map((i) => LEVELS[i].unlock).filter(Boolean));
   const totalLanterns = LEVELS.filter((l) => levelHasLantern(l)).length;
 
+  // Built at the level's own size (big rooms put lanterns below row 18), then the room size is put back.
   function levelHasLantern(def) {
+    const c = COLS, r = ROWS;
+    setRoomSize(def.cols || 32, def.rows || 18);
     const g = makeGrid();
     def.build(g);
-    return g.rows().some((r) => r.includes("o"));
+    setRoomSize(c, r);
+    return g.rows().some((row) => row.includes("o"));
   }
   const lanternLevels = LEVELS.map((l) => levelHasLantern(l));
   // The diary screen lists, page by page and in level order, every lantern that holds a diary line.
@@ -646,8 +650,16 @@ const App = (() => {
           }
           return t;
         };
-        if (Input.hitAny(["ArrowDown", "KeyS"])) { const nt = stepTier(1); next = tierLevels[nt][Math.min(pos, tierLevels[nt].length - 1)]; }
-        if (Input.hitAny(["ArrowUp", "KeyW"])) { const nt = stepTier(-1); next = tierLevels[nt][Math.min(pos, tierLevels[nt].length - 1)]; }
+        // On a one-tier page (two rows of five) up and down move between the rows first.
+        const solo = tiersOnPage(pageOfTier(t)).length === 1, len = tierLevels[t].length;
+        if (Input.hitAny(["ArrowDown", "KeyS"])) {
+          if (solo && pos + 5 < len) next = tierLevels[t][pos + 5];
+          else { const nt = stepTier(1); next = tierLevels[nt][Math.min(solo ? pos % 5 : pos, tierLevels[nt].length - 1)]; }
+        }
+        if (Input.hitAny(["ArrowUp", "KeyW"])) {
+          if (solo && pos >= 5) next = tierLevels[t][pos - 5];
+          else { const nt = stepTier(-1); next = tierLevels[nt][Math.min(pos, tierLevels[nt].length - 1)]; }
+        }
         if (next !== cur) { A.selLevel = next; Sfx.play("ui"); }
         if (Input.hitAny(["Enter", "Space"])) {
           if (isUnlocked(A.selLevel)) { Sfx.play("ok"); startLevel(A.selLevel); } else Sfx.play("nope");
@@ -999,6 +1011,32 @@ const App = (() => {
     }
   }
 
+  // A page with a single tier (page three) shows its levels as two rows of five big tiles.
+  function drawBigTier(hits, t) {
+    const pal = CHAPTERS[t].pal, lv = tierLevels[t];
+    const bw = 96, bh = 112, bg = 12, bx0 = Math.round((SCREEN_W - 5 * bw - 4 * bg) / 2), by0 = 46;
+    lv.forEach((i, n) => {
+      const x = bx0 + (n % 5) * (bw + bg), y = by0 + Math.floor(n / 5) * (bh + bg);
+      const sel = A.selLevel === i, open = isUnlocked(i), dim = "#4d5468";
+      ctx.fillStyle = open ? "rgba(20,28,56,0.92)" : "rgba(14,16,28,0.9)";
+      ctx.fillRect(x, y, bw, bh);
+      ctx.strokeStyle = sel ? "#ffe9a8" : open ? pal.accent : "#2b3042";
+      ctx.lineWidth = sel ? 2 : 1;
+      ctx.strokeRect(x + 0.5, y + 0.5, bw - 1, bh - 1);
+      Font.draw(ctx, levelNum[i], x + 8, y + 8, { scale: 2, color: open ? "#ffffff" : dim, shadow: null });
+      if (open) drawStarPips(x + 8, y + bh - 22, i, 14, 5);
+      else {
+        ctx.fillStyle = ctx.strokeStyle = dim;
+        ctx.fillRect(x + bw / 2 - 10, y + bh / 2 - 2, 20, 16);
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(x + bw / 2, y + bh / 2 - 2, 6, Math.PI, 0); ctx.stroke();
+      }
+      if (lanternLevels[i]) Render.drawLanternIcon(ctx, x + bw - 12, y + bh - 15, !!save.lanterns[i]);
+      if (LEVELS[i].swap) Render.drawSwapIcon(ctx, x + bw - 12, y + 12, open ? "#ffffff" : dim);
+      hits.push({ x, y, w: bw, h: bh, level: i });
+    });
+  }
+
   function drawSelect(hits) {
     drawPlainBg();
     Font.draw(ctx, "LEVELS", SCREEN_W / 2, 10, { scale: 3, color: "#ffe9a8", align: "center" });
@@ -1052,59 +1090,63 @@ const App = (() => {
       Font.draw(ctx, "ARROWS MOVE   1 2 3 OR CLICK FOR PAGES   ESC BACK", SCREEN_W / 2, SCREEN_H - 20, { scale: 1, color: "rgba(200,210,235,0.5)", align: "center" });
       return;
     }
-    const tw = 40, th = 46, x0 = 150, gap = 3;
-    const bonusX = x0 + 9 * (tw + gap) + 16;
-    ctx.fillStyle = "rgba(200,210,235,0.12)";
-    ctx.fillRect(bonusX - 9, 42, 1, (TIERS_PER_PAGE - 1) * 54 + th);
-    const lock = (x, y, col) => {
-      ctx.fillStyle = col;
-      ctx.fillRect(x + 15, y + 22, 10, 8);
-      ctx.strokeStyle = col;
-      ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.arc(x + 20, y + 22, 3.5, Math.PI, 0); ctx.stroke();
-    };
-    tiersOnPage(A.page).forEach((t, row) => {
-      const y = 42 + row * 54;
-      const pal = CHAPTERS[t].pal;
-      Font.draw(ctx, CHAPTERS[t].name, 12, y + 4, { scale: 1, color: pal.accent, alpha: tierLevels[t].length ? 1 : 0.6 });
-      // A planned tier shows its missing levels as empty slots (nine levels and a bonus) until they exist.
-      const ghosts = () => {
-        const have = tierLevels[t].filter((i) => !LEVELS[i].bonus).length, hasBonus = tierLevels[t].some((i) => LEVELS[i].bonus);
-        for (let n = have; n < 10; n++) {
-          if (n === 9 && hasBonus) continue;
-          const x = n === 9 ? bonusX : x0 + n * (tw + gap);
-          ctx.fillStyle = "rgba(14,16,28,0.6)";
-          ctx.fillRect(x, y, tw, th);
-          ctx.strokeStyle = "#232838";
-          ctx.lineWidth = 1;
-          ctx.strokeRect(x + 0.5, y + 0.5, tw - 1, th - 1);
-          Font.draw(ctx, (t + 1) + "-" + (n + 1), x + 5, y + 5, { scale: 1, color: "#3a4054", shadow: null });
-          lock(x, y, "#3a4054");
-        }
+    const pageTiers = tiersOnPage(A.page), soloTier = pageTiers.length === 1 && tierLevels[pageTiers[0]].length ? pageTiers[0] : -1;
+    if (soloTier >= 0) drawBigTier(hits, soloTier);
+    else {
+      const tw = 40, th = 46, x0 = 150, gap = 3;
+      const bonusX = x0 + 9 * (tw + gap) + 16;
+      ctx.fillStyle = "rgba(200,210,235,0.12)";
+      ctx.fillRect(bonusX - 9, 42, 1, (TIERS_PER_PAGE - 1) * 54 + th);
+      const lock = (x, y, col) => {
+        ctx.fillStyle = col;
+        ctx.fillRect(x + 15, y + 22, 10, 8);
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.arc(x + 20, y + 22, 3.5, Math.PI, 0); ctx.stroke();
       };
-      if (!tierLevels[t].length) { ghosts(); return; }
-      tierKinds[t].forEach((kind, k) => {
-        if (Render.EMBLEMS[kind]) Render.slotIcon(ctx, 18 + k * 18, y + 26, kind, 0, true);
-        else Render.drawSwapIcon(ctx, 22 + k * 18, y + 26, "#ffffff");
+      tiersOnPage(A.page).forEach((t, row) => {
+        const y = 42 + row * 54;
+        const pal = CHAPTERS[t].pal;
+        Font.draw(ctx, CHAPTERS[t].name, 12, y + 4, { scale: 1, color: pal.accent, alpha: tierLevels[t].length ? 1 : 0.6 });
+        // A planned tier shows its missing levels as empty slots (nine levels and a bonus) until they exist.
+        const ghosts = () => {
+          const have = tierLevels[t].filter((i) => !LEVELS[i].bonus).length, hasBonus = tierLevels[t].some((i) => LEVELS[i].bonus);
+          for (let n = have; n < 10; n++) {
+            if (n === 9 && hasBonus) continue;
+            const x = n === 9 ? bonusX : x0 + n * (tw + gap);
+            ctx.fillStyle = "rgba(14,16,28,0.6)";
+            ctx.fillRect(x, y, tw, th);
+            ctx.strokeStyle = "#232838";
+            ctx.lineWidth = 1;
+            ctx.strokeRect(x + 0.5, y + 0.5, tw - 1, th - 1);
+            Font.draw(ctx, (t + 1) + "-" + (n + 1), x + 5, y + 5, { scale: 1, color: "#3a4054", shadow: null });
+            lock(x, y, "#3a4054");
+          }
+        };
+        if (!tierLevels[t].length) { ghosts(); return; }
+        tierKinds[t].forEach((kind, k) => {
+          if (Render.EMBLEMS[kind]) Render.slotIcon(ctx, 18 + k * 18, y + 26, kind, 0, true);
+          else Render.drawSwapIcon(ctx, 22 + k * 18, y + 26, "#ffffff");
+        });
+        tierLevels[t].forEach((i, n) => {
+          // Bonus levels stand apart in a column of their own at the right.
+          const x = LEVELS[i].bonus ? bonusX : x0 + n * (tw + gap);
+          const sel = A.selLevel === i, open = isUnlocked(i);
+          ctx.fillStyle = open ? "rgba(20,28,56,0.92)" : "rgba(14,16,28,0.9)";
+          ctx.fillRect(x, y, tw, th);
+          ctx.strokeStyle = sel ? "#ffe9a8" : open ? pal.accent : "#2b3042";
+          ctx.lineWidth = sel ? 2 : 1;
+          ctx.strokeRect(x + 0.5, y + 0.5, tw - 1, th - 1);
+          Font.draw(ctx, levelNum[i], x + 5, y + 5, { scale: 1, color: open ? "#ffffff" : "#4d5468", shadow: null });
+          if (open) drawStarPips(x + 5, y + 20, i, 9, 3);
+          if (!open) lock(x, y, "#4d5468");
+          if (lanternLevels[i]) Render.drawLanternIcon(ctx, x + tw - 9, y + th - 11, !!save.lanterns[i]);
+          if (LEVELS[i].swap) Render.drawSwapIcon(ctx, x + 9, y + th - 9, open ? "#ffffff" : "#4d5468");
+          hits.push({ x, y, w: tw, h: th, level: i });
+        });
+        if (tierLevels[t].length < 10) ghosts();
       });
-      tierLevels[t].forEach((i, n) => {
-        // Bonus levels stand apart in a column of their own at the right.
-        const x = LEVELS[i].bonus ? bonusX : x0 + n * (tw + gap);
-        const sel = A.selLevel === i, open = isUnlocked(i);
-        ctx.fillStyle = open ? "rgba(20,28,56,0.92)" : "rgba(14,16,28,0.9)";
-        ctx.fillRect(x, y, tw, th);
-        ctx.strokeStyle = sel ? "#ffe9a8" : open ? pal.accent : "#2b3042";
-        ctx.lineWidth = sel ? 2 : 1;
-        ctx.strokeRect(x + 0.5, y + 0.5, tw - 1, th - 1);
-        Font.draw(ctx, levelNum[i], x + 5, y + 5, { scale: 1, color: open ? "#ffffff" : "#4d5468", shadow: null });
-        if (open) drawStarPips(x + 5, y + 20, i, 9, 3);
-        if (!open) lock(x, y, "#4d5468");
-        if (lanternLevels[i]) Render.drawLanternIcon(ctx, x + tw - 9, y + th - 11, !!save.lanterns[i]);
-        if (LEVELS[i].swap) Render.drawSwapIcon(ctx, x + 9, y + th - 9, open ? "#ffffff" : "#4d5468");
-        hits.push({ x, y, w: tw, h: th, level: i });
-      });
-      if (tierLevels[t].length < 10) ghosts();
-    });
+    }
     let line;
     if (!pageHasLevels(A.page)) {
       line = PAGES[A.page].name + "   LEVELS COMING SOON";

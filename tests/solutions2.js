@@ -2649,24 +2649,6 @@ const EVERY_ECHO = [
     },
   },
   {
-    key: "shade",
-    // a gap a jump cannot clear: a shade stopped over it is the step
-    place() { Bot.walkTo(972, 3); Bot.dir(1); Bot.jumpKey(true); for (let i = 0; i < 26; i++) { if (i === 10) Bot.jumpKey(false); Bot.tick(); } Bot.jumpKey(false); Bot.dir(0); Bot.stop(); },
-    pass() {
-      settle("shade", 20);
-      const e = G.echoes.shade;
-      walkThrough(966, 4);
-      Bot.walkTo(972, 3);
-      Bot.jumpTo(e.x + PW / 2, 24);
-      Bot.expect(G.p.stand === e, "standing on the shade");
-      Bot.run(4);
-      Bot.dir(1); Bot.jumpKey(true);
-      for (let i = 0; i < 200; i++) { if (i === 12) Bot.jumpKey(false); Bot.tick(); if (G.dead) Bot.fail("fell in the step gap"); if (G.p.onGround && i > 4) break; }
-      Bot.jumpKey(false); Bot.dir(0);
-      Bot.expect(G.p.onGround && Bot.px() > 1105, "across the step gap");
-    },
-  },
-  {
     key: "spring",
     place() { Bot.walkTo(1190, 3); Bot.run(8); Bot.stop(); },
     pass() {
@@ -2791,13 +2773,13 @@ const EVERY_ECHO = [
     place() { Bot.walkTo(686, 2); Bot.dir(-1); Bot.tick(); Bot.dir(0); Bot.run(10); Bot.stop(); },
     pass() { Bot.waitUntil(() => { const br = G.branches.find((q) => q.echo === G.echoes.branch); return br && br.w >= 100; }, 900, "the bough"); Bot.walkTo(556, 3); },
   },
-  // Two doors and one second shade: it holds the near plate while a portal is left between the doors, its twin hangs in the air
+  // Two doors and the shade: it holds the near plate while a portal is left between the doors, its twin hangs in the air
   // by the block, and then the shade drops through the hole to the plate in the pocket below, which holds the far door.
-  { key: "shade2", place() { Bot.walkTo(350, 3); Bot.run(12); Bot.stop(); }, pass() {} },
+  { key: "shade", place() { Bot.walkTo(350, 3); Bot.run(12); Bot.stop(); }, pass() {} },
   { key: "portal", place() { Bot.walkTo(332, 3); Bot.jumpTo(286, 12); Bot.expect(Bot.feet() < 145, "over the hole"); Bot.waitUntil(() => G.L.doorOpen.b, 900, "door b"); Bot.walkTo(250, 3); Bot.run(10); Bot.stop(); }, pass() {} },
   { key: "portal2", place() { Bot.walkTo(420, 3); Bot.jumpKey(true); for (let i = 0; i < 60; i++) { Bot.tick(); if (i > 4 && G.p.vy > -20) break; } Bot.jumpKey(false); Bot.stop(); }, pass() {} },
   {
-    key: "shade2",
+    key: "shade",
     place() { Bot.walkTo(310, 2); Bot.waitUntil(() => G.p.onGround && Bot.feet() > 290, 300, "the drop to the pocket"); Bot.walkTo(110, 3); Bot.run(12); Bot.stop(); },
     pass() {
       Bot.waitUntil(() => portalOn(G.echoes.portal) && portalOn(G.echoes.portal2) && G.L.doorOpen.a, 2400, "the portals and door a");

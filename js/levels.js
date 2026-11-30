@@ -1725,13 +1725,13 @@ def(10, "STILL WATER", {
 // The finale: a tower of four floors, one station for every echo the game has. 64 x 36 tiles, drawn at half size.
 def(10, "EVERY ECHO", {
   cols: 64, rows: 36, recMax: 200,
-  echoes: ["shade", "glow", "fork", "calm", "gust", "tide", "spring", "mirror", "pull", "slow", "phase", "beam", "reflector", "shift", "flip", "swing", "vine", "branch", "shade", "portal", "portal"],
+  echoes: ["glow", "fork", "calm", "gust", "tide", "spring", "mirror", "pull", "slow", "phase", "beam", "reflector", "shift", "flip", "swing", "vine", "branch", "shade", "portal", "portal"],
   hint: "ONE OF EVERY ECHO, FLOOR BY FLOOR, EACH RECORDED GETTING PAST WHAT THE OTHERS DID. TAB STEPS THROUGH THE SLOTS.",
 }, (g) => {
   g.base();
   // floors: the ground (surface row 31), then slabs at rows 23, 15 and 7, each with a way up at alternate ends
   g.fill(1, 23, 57, 23, "#");
-  // floor one, left to right: a gap for a ferry, thorns, two plates and their door, a vent gap, a gust gap, a gap for a step, a spring up
+  // floor one, left to right: a gap for a ferry, thorns, two plates and their door, a vent gap, a gust gap, a spring up
   g.set(2, 30, "@");
   g.pit(4, 9);
   g.fill(12, 30, 16, 30, "t");
@@ -1741,7 +1741,6 @@ def(10, "EVERY ECHO", {
   g.set(29, 30, "<");
   g.pit(35, 43);
   g.set(44, 30, "<");
-  g.pit(49, 54);
   g.set(3, 26, "L").set(24, 26, "L").set(46, 26, "L").set(60, 26, "L");
   // floor two, right to left: a door whose plate is shut in a room across the tower, a spiked pit hanging over a low passage, spikes, a blade in a tunnel, glass, a mushroom up
   g.fill(1, 15, 16, 15, "#").fill(21, 15, 62, 15, "#");
@@ -1898,7 +1897,7 @@ const PAR = {
   "BLIND SPOT": { t: 110, r: 6 },
   "LATE ARRIVAL": { t: 60, r: 3 },
   "STILL WATER": { t: 90, r: 4 },
-  "EVERY ECHO": { t: 1785, r: 22 },
+  "EVERY ECHO": { t: 1785, r: 21 },
 };
 for (const l of LEVELS) l.par = PAR[l.name];
 
