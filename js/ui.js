@@ -430,7 +430,6 @@ const App = (() => {
       { label: "RESUME", act: () => { A.state = "play"; } },
       { label: "RESTART LEVEL", act: () => startLevel(A.idx) },
       ...(hasSolMap() ? [{ label: "SOLUTION MAP", act: () => { A.state = "solmap"; } }] : []),
-      { label: fsElement() ? "LEAVE FULLSCREEN" : "FULLSCREEN", fsToggle: true, act: () => {} },
       { label: "SETTINGS", act: () => openSettings("pause") },
       { label: "LEVELS", act: goSelect },
     ];
@@ -1312,6 +1311,7 @@ const App = (() => {
       Font.draw(ctx, A.toast.text, SCREEN_W / 2, SCREEN_H - 22, { scale: 1, color: "#ffe9a8", align: "center", shadow: null });
       ctx.globalAlpha = 1;
     }
+    drawEscRing(ctx);
     if (A.fade > 0) {
       ctx.fillStyle = "rgba(0,0,0," + A.fade + ")";
       ctx.fillRect(0, 0, SCREEN_W, SCREEN_H);
@@ -1429,8 +1429,28 @@ const App = (() => {
     return items ? items[i] : null;
   }
 
+  // Holding Esc in fullscreen fills a small ring of dots in the top left; when it is full the game leaves fullscreen
+  // itself (before the browser's own, longer hold), so the player can see how long to hold.
+  const ESC_HOLD = 900, ESC_SHOW = 150;
+  let escDownAt = 0;
+  window.addEventListener("keyup", (e) => { if (e.code === "Escape") escDownAt = 0; });
+  window.addEventListener("blur", () => { escDownAt = 0; });
+  function drawEscRing(ctx) {
+    if (!escDownAt || !fsElement()) { escDownAt = 0; return; }
+    const held = performance.now() - escDownAt;
+    if (held >= ESC_HOLD) { escDownAt = 0; exitFullscreen(); return; }
+    if (held < ESC_SHOW) return;
+    const k = (held - ESC_SHOW) / (ESC_HOLD - ESC_SHOW), n = 12, cx = 16, cy = 16;
+    for (let i = 0; i < n; i++) {
+      const a = -Math.PI / 2 + i / n * Math.PI * 2;
+      ctx.fillStyle = i < Math.ceil(k * n) ? "#ffe9a8" : "rgba(200,210,235,0.3)";
+      ctx.fillRect(Math.round(cx + Math.cos(a) * 7) - 1, Math.round(cy + Math.sin(a) * 7) - 1, 2, 2);
+    }
+  }
+
   window.addEventListener("keydown", (e) => {
     Sfx.resume();
+    if (e.code === "Escape" && !e.repeat && escLocked && fsElement()) escDownAt = performance.now();
     if (e.repeat || A.rebind) return;
     if (Input.bind.fullscreen.includes(e.code)) { toggleFullscreen(); return; }
     if (e.code === "Escape" && fsElement() && !escLocked) {

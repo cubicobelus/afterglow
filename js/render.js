@@ -45,10 +45,10 @@ const Render = (() => {
   // ------------------------------------------------------------ camera
   // WIDE shows the whole room. CLOSE shows a window of it at a whole-number zoom (CAM_ZOOM screen pixels per room pixel),
   // which follows the player with a little lag, and keeps its offset in whole room pixels so nothing is drawn between pixels.
-  // A level opens WIDE; after CAM_WAIT ticks it eases into CLOSE over the next ticks (k goes 0 to 1). The toggle key switches
-  // between them and the choice holds for later levels until the game is reloaded.
-  const CAM_ZOOM = 2, CAM_DZ_X = 16, CAM_DZ_Y = 10, CAM_EASE = 0.12, CAM_WAIT = 150, CAM_IN = 45, CAM_OUT = 30;
-  const cam = { close: false, k: 0, wait: 0, pref: true, x: 0, y: 0, ox: 0, oy: 0, sx: 0, sy: 0, sw: W, sh: H };
+  // Levels open WIDE. The toggle key switches to CLOSE (k eases 0 to 1, drawn without smoothing so pixels stay sharp); the choice
+  // holds for later levels until the game is reloaded, and a level opened while it is CLOSE starts wide and eases in after CAM_WAIT ticks.
+  const CAM_ZOOM = 2, CAM_DZ_X = 16, CAM_DZ_Y = 10, CAM_EASE = 0.12, CAM_WAIT = 150, CAM_IN = 24, CAM_OUT = 18;
+  const cam = { close: false, k: 0, wait: 0, pref: false, x: 0, y: 0, ox: 0, oy: 0, sx: 0, sy: 0, sw: W, sh: H };
   function camSet() {
     const vw = SCREEN_W / CAM_ZOOM, vh = SCREEN_H / CAM_ZOOM;
     cam.ox = Math.max(0, Math.min(W - vw, Math.round(cam.x - vw / 2)));
@@ -908,29 +908,37 @@ const Render = (() => {
     drawRun(ctx, run, "#ffd27a", "#5a5446", "#a89d80", null, true);
   }
 
-  // The lantern: a round floating orb with a white-gold flame and a few rising sparks. Wall lamps are square boxes on the wall, so the two read apart.
+  // The lantern: a small floating lantern in whole pixels (cap, gold glass, flickering flame, base) with a few rising sparks.
+  // Wall lamps are dark boxes fixed to the wall, so the two read apart.
   function drawLantern(ctx, ln, t) {
     if (ln.got) return;
     const bob = Math.sin(t * 0.06 + ln.tx) * 2;
-    const x = ln.x, y = Math.round(ln.y + bob);
+    const x = Math.round(ln.x), y = Math.round(ln.y + bob);
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
     glowAt(ctx, x, y, 24, "#fff0b8", 0.34 + 0.1 * Math.sin(t * 0.1));
     ctx.restore();
-    // dark rim so the orb shows on bright rooms, gold glass, pale core
-    ctx.fillStyle = "#3a2f1c";
-    ctx.beginPath(); ctx.arc(x, y, 7, 0, TAU); ctx.fill();
+    const rim = "#3a2f1c";
+    ctx.fillStyle = rim;
+    ctx.fillRect(x - 1, y - 9, 3, 1);          // hanging loop
+    ctx.fillRect(x - 1, y - 8, 1, 1);
+    ctx.fillRect(x + 1, y - 8, 1, 1);
+    ctx.fillRect(x - 2, y - 7, 5, 1);          // cap
+    ctx.fillRect(x - 3, y - 6, 7, 1);
+    ctx.fillRect(x - 3, y - 5, 1, 9);          // frame sides
+    ctx.fillRect(x + 3, y - 5, 1, 9);
+    ctx.fillRect(x - 3, y + 4, 7, 1);          // base
+    ctx.fillRect(x - 2, y + 5, 5, 1);
+    ctx.fillStyle = "#e0a838";                 // glass, darker at the edges
+    ctx.fillRect(x - 2, y - 5, 5, 9);
     ctx.fillStyle = "#ffd35a";
-    ctx.beginPath(); ctx.arc(x, y, 6, 0, TAU); ctx.fill();
-    ctx.fillStyle = "#fff2c0";
-    ctx.beginPath(); ctx.arc(x, y, 4, 0, TAU); ctx.fill();
+    ctx.fillRect(x - 1, y - 5, 3, 9);
+    const tall = (Math.floor(t / 7 + ln.tx) % 3) !== 0;
+    ctx.fillStyle = "#fff2c0";                 // flame
+    ctx.fillRect(x - 1, y - 1, 3, 4);
+    ctx.fillRect(x, y - (tall ? 3 : 2), 1, tall ? 2 : 1);
     ctx.fillStyle = "#ffffff";
-    ctx.beginPath(); ctx.arc(x, y + 1, 2, 0, TAU); ctx.fill();
-    ctx.fillRect(x - 1, y - 3, 2, 2);
-    // cap and ring
-    ctx.fillStyle = "#3a2f1c";
-    ctx.fillRect(x - 2, y - 9, 4, 2);
-    ctx.fillRect(x - 1, y - 10, 2, 1);
+    ctx.fillRect(x, y, 1, 2);
     // sparks
     for (let i = 0; i < 3; i++) {
       const p = ((t * 0.018 + i / 3 + ln.tx * 0.37) % 1 + 1) % 1;
@@ -1858,7 +1866,7 @@ const Render = (() => {
     ctx.restore();
     if (big) {
       screen.save();
-      screen.imageSmoothingEnabled = cam.k < 1;
+      screen.imageSmoothingEnabled = cam.k === 0;
       if (cam.k > 0) screen.drawImage(roomCanvas, cam.sx, cam.sy, cam.sw, cam.sh, 0, 0, SCREEN_W, SCREEN_H);
       else screen.drawImage(roomCanvas, 0, 0, SCREEN_W, SCREEN_H);
       screen.restore();
@@ -1957,15 +1965,16 @@ const Render = (() => {
   }
 
   function drawLanternIcon(ctx, x, y, got) {
-    const rim = got ? "#3a2f1c" : "rgba(160,168,185,0.35)";
-    ctx.fillStyle = rim;
-    ctx.fillRect(x - 1, y - 6, 2, 1);
-    ctx.fillRect(x - 1, y - 5, 2, 1);
-    ctx.beginPath(); ctx.arc(x, y, 4, 0, TAU); ctx.fill();
+    x = Math.round(x); y = Math.round(y);
+    ctx.fillStyle = got ? "#3a2f1c" : "rgba(160,168,185,0.35)";
+    ctx.fillRect(x - 1, y - 5, 3, 1);
+    ctx.fillRect(x - 2, y - 4, 5, 1);
+    ctx.fillRect(x - 2, y - 3, 1, 6);
+    ctx.fillRect(x + 2, y - 3, 1, 6);
+    ctx.fillRect(x - 2, y + 3, 5, 1);
     ctx.fillStyle = got ? "#ffd35a" : "rgba(20,24,34,0.9)";
-    ctx.beginPath(); ctx.arc(x, y, 3, 0, TAU); ctx.fill();
-    ctx.fillStyle = got ? "#ffffff" : "rgba(20,24,34,0.9)";
-    ctx.beginPath(); ctx.arc(x, y + 0.5, 1.5, 0, TAU); ctx.fill();
+    ctx.fillRect(x - 1, y - 3, 3, 6);
+    if (got) { ctx.fillStyle = "#ffffff"; ctx.fillRect(x, y - 1, 1, 3); }
   }
 
   // Two arrows pointing opposite ways: the swap ability. (x, y) is the centre; 9 by 7 pixels.
