@@ -908,37 +908,31 @@ const Render = (() => {
     drawRun(ctx, run, "#ffd27a", "#5a5446", "#a89d80", null, true);
   }
 
-  // The lantern: a small floating lantern in whole pixels (cap, gold glass, flickering flame, base) with a few rising sparks.
-  // Wall lamps are dark boxes fixed to the wall, so the two read apart.
+  // The lantern: built like the wall lamps (iron frame, warm glass, the same flame) so it shares their look, but it has
+  // a carry handle and gold trim, floats with a glow and a few rising sparks, and has no post, so the two read apart.
   function drawLantern(ctx, ln, t) {
     if (ln.got) return;
     const bob = Math.sin(t * 0.06 + ln.tx) * 2;
     const x = Math.round(ln.x), y = Math.round(ln.y + bob);
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
-    glowAt(ctx, x, y, 24, "#fff0b8", 0.34 + 0.1 * Math.sin(t * 0.1));
+    glowAt(ctx, x, y, 24, "#fff0b8", 0.3 + 0.08 * Math.sin(t * 0.1));
     ctx.restore();
-    const rim = "#3a2f1c";
-    ctx.fillStyle = rim;
-    ctx.fillRect(x - 1, y - 9, 3, 1);          // hanging loop
-    ctx.fillRect(x - 1, y - 8, 1, 1);
-    ctx.fillRect(x + 1, y - 8, 1, 1);
-    ctx.fillRect(x - 2, y - 7, 5, 1);          // cap
-    ctx.fillRect(x - 3, y - 6, 7, 1);
-    ctx.fillRect(x - 3, y - 5, 1, 9);          // frame sides
-    ctx.fillRect(x + 3, y - 5, 1, 9);
-    ctx.fillRect(x - 3, y + 4, 7, 1);          // base
-    ctx.fillRect(x - 2, y + 5, 5, 1);
-    ctx.fillStyle = "#e0a838";                 // glass, darker at the edges
-    ctx.fillRect(x - 2, y - 5, 5, 9);
-    ctx.fillStyle = "#ffd35a";
-    ctx.fillRect(x - 1, y - 5, 3, 9);
-    const tall = (Math.floor(t / 7 + ln.tx) % 3) !== 0;
-    ctx.fillStyle = "#fff2c0";                 // flame
-    ctx.fillRect(x - 1, y - 1, 3, 4);
-    ctx.fillRect(x, y - (tall ? 3 : 2), 1, tall ? 2 : 1);
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(x, y, 1, 2);
+    ctx.fillStyle = "#1b1e27";
+    ctx.fillRect(x - 2, y - 10, 4, 1);         // handle
+    ctx.fillRect(x - 2, y - 9, 1, 2);
+    ctx.fillRect(x + 1, y - 9, 1, 2);
+    ctx.fillRect(x - 4, y - 7, 8, 2);          // cap
+    ctx.fillRect(x - 4, y + 3, 8, 2);          // base
+    ctx.fillStyle = "rgba(255,225,160,0.5)";   // glass
+    ctx.fillRect(x - 3, y - 5, 6, 8);
+    ctx.fillStyle = "#2a2f3c";
+    ctx.fillRect(x - 4, y - 5, 1, 8);
+    ctx.fillRect(x + 3, y - 5, 1, 8);
+    ctx.fillStyle = "#d9a441";                 // gold trim
+    ctx.fillRect(x - 4, y - 7, 8, 1);
+    ctx.fillRect(x - 4, y + 4, 8, 1);
+    drawFlame(ctx, x, y + 1, t + ln.tx * 13, "#ffb347", "#fff3b0", 0, 1.2);
     // sparks
     for (let i = 0; i < 3; i++) {
       const p = ((t * 0.018 + i / 3 + ln.tx * 0.37) % 1 + 1) % 1;
@@ -1966,15 +1960,20 @@ const Render = (() => {
 
   function drawLanternIcon(ctx, x, y, got) {
     x = Math.round(x); y = Math.round(y);
-    ctx.fillStyle = got ? "#3a2f1c" : "rgba(160,168,185,0.35)";
-    ctx.fillRect(x - 1, y - 5, 3, 1);
-    ctx.fillRect(x - 2, y - 4, 5, 1);
-    ctx.fillRect(x - 2, y - 3, 1, 6);
-    ctx.fillRect(x + 2, y - 3, 1, 6);
-    ctx.fillRect(x - 2, y + 3, 5, 1);
-    ctx.fillStyle = got ? "#ffd35a" : "rgba(20,24,34,0.9)";
-    ctx.fillRect(x - 1, y - 3, 3, 6);
-    if (got) { ctx.fillStyle = "#ffffff"; ctx.fillRect(x, y - 1, 1, 3); }
+    const iron = got ? "#1b1e27" : "rgba(160,168,185,0.35)";
+    ctx.fillStyle = iron;
+    ctx.fillRect(x - 1, y - 6, 2, 1);
+    ctx.fillRect(x - 3, y - 5, 6, 1);
+    ctx.fillRect(x - 3, y - 4, 1, 6);
+    ctx.fillRect(x + 2, y - 4, 1, 6);
+    ctx.fillRect(x - 3, y + 2, 6, 1);
+    ctx.fillStyle = got ? "rgba(255,225,160,0.55)" : "rgba(20,24,34,0.9)";
+    ctx.fillRect(x - 2, y - 4, 4, 6);
+    if (got) {
+      ctx.fillStyle = "#d9a441"; ctx.fillRect(x - 3, y - 5, 6, 1); ctx.fillRect(x - 3, y + 2, 6, 1);
+      ctx.fillStyle = "#ffb347"; ctx.fillRect(x - 1, y - 2, 2, 3);
+      ctx.fillStyle = "#fff3b0"; ctx.fillRect(x - 1, y - 1, 2, 2);
+    }
   }
 
   // Two arrows pointing opposite ways: the swap ability. (x, y) is the centre; 9 by 7 pixels.

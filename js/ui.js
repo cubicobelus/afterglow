@@ -1429,7 +1429,7 @@ const App = (() => {
     return items ? items[i] : null;
   }
 
-  // Holding Esc in fullscreen fills a small ring of dots in the top left; when it is full the game leaves fullscreen
+  // Holding Esc in fullscreen fills a small ring of dots at the top middle; when it is full the game leaves fullscreen
   // itself (before the browser's own, longer hold), so the player can see how long to hold.
   const ESC_HOLD = 900, ESC_SHOW = 150;
   let escDownAt = 0;
@@ -1440,7 +1440,7 @@ const App = (() => {
     const held = performance.now() - escDownAt;
     if (held >= ESC_HOLD) { escDownAt = 0; exitFullscreen(); return; }
     if (held < ESC_SHOW) return;
-    const k = (held - ESC_SHOW) / (ESC_HOLD - ESC_SHOW), n = 12, cx = 16, cy = 16;
+    const k = (held - ESC_SHOW) / (ESC_HOLD - ESC_SHOW), n = 12, cx = SCREEN_W / 2, cy = 16;
     for (let i = 0; i < n; i++) {
       const a = -Math.PI / 2 + i / n * Math.PI * 2;
       ctx.fillStyle = i < Math.ceil(k * n) ? "#ffe9a8" : "rgba(200,210,235,0.3)";
