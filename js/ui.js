@@ -6,6 +6,8 @@ const App = (() => {
   const ctx = canvas.getContext("2d");
   const params = new URLSearchParams(location.search);
   const UNLOCK_ALL = params.has("unlock");
+  // Touch mode (js/touch.js) swaps key names in the text for taps.
+  const touchOn = () => typeof TouchUI !== "undefined" && TouchUI.active;
 
   // ---------------------------------------------------------------- save
   const SAVE_KEY = "afterglow.save";
@@ -426,7 +428,7 @@ const App = (() => {
       { label: "RESUME", act: () => { A.state = "play"; } },
       { label: "RESTART LEVEL", act: () => startLevel(A.idx) },
       // No keys on a touch screen, so clear and view live here.
-      ...(typeof TouchUI !== "undefined" && TouchUI.active ? [
+      ...(touchOn() ? [
         { label: "CLEAR ECHOES", act: () => { A.state = "play"; Input.pressed[Input.bind.clear[0]] = true; } },
         { label: Render.cam.close ? "VIEW: CLOSE" : "VIEW: WIDE", act: () => { Render.camToggle(); A.state = "play"; } },
       ] : []),
@@ -868,7 +870,7 @@ const App = (() => {
       dim(0.3 * clamp01((T - 60) / 40));
       title("PAGE THREE", 80, "THE AFTERGLOW", 220, 60);
     }
-    if (T > 60 && Math.floor(A.T / 30) % 2 === 0) Font.draw(ctx, "PRESS ENTER", SCREEN_W / 2, SCREEN_H - 20, { scale: 1, color: "rgba(154,163,187,0.6)", align: "center" });
+    if (T > 60 && Math.floor(A.T / 30) % 2 === 0) Font.draw(ctx, touchOn() ? "TAP TO GO ON" : "PRESS ENTER", SCREEN_W / 2, SCREEN_H - 20, { scale: 1, color: "rgba(154,163,187,0.6)", align: "center" });
   }
 
   function drawPlainBg() {
@@ -892,7 +894,7 @@ const App = (() => {
     ctx.restore();
     Font.draw(ctx, "YOUR PAST SELVES CAN HELP", 200, 78, { scale: 1, color: "#aab8dd", align: "center" });
     menu(titleItems(), hits, 200, 150, 28);
-    Font.draw(ctx, typeof TouchUI !== "undefined" && TouchUI.active ? "TAP TO CHOOSE" : "ARROWS OR WASD + ENTER   F FULLSCREEN", 200, SCREEN_H - 22, { scale: 1, color: "rgba(200,210,235,0.5)", align: "center" });
+    Font.draw(ctx, touchOn() ? "TAP TO CHOOSE" : "ARROWS OR WASD + ENTER   F FULLSCREEN", 200, SCREEN_H - 22, { scale: 1, color: "rgba(200,210,235,0.5)", align: "center" });
     Font.draw(ctx, "A GAME BY CUBICOBELUS", SCREEN_W - 8, SCREEN_H - 12, { scale: 1, color: "rgba(200,210,235,0.45)", align: "right" });
     const sx = totalStars(), lx = totalLanternsGot();
     if (sx || lx) Font.draw(ctx, "STARS " + sx + "/" + (gameLevels * 3) + "   LANTERNS " + lx + "/" + totalLanterns, 200, 96, { scale: 1, color: "#ffd35a", align: "center" });
@@ -1168,10 +1170,10 @@ const App = (() => {
         ctx.restore();
       }
       Font.draw(ctx, info.name, SCREEN_W / 2, 150, { scale: 4, color, align: "center" });
-      const blurb = c.kind === "swap" ? (typeof TouchUI !== "undefined" && TouchUI.active ? "TAP SWAP" : "PRESS " + keyName(Input.bind.swap[0])) + " TO TRADE PLACES WITH THE SELECTED ECHO, OF ANY KIND. IT TAKES YOUR SPOT. ONLY SOME LEVELS SWITCH IT ON: THEY SHOW THE SWAP SIGN IN THE LEVEL SELECT AND NEXT TO THE LEVEL NAME." : info.blurb;
+      const blurb = c.kind === "swap" ? (touchOn() ? "TAP SWAP" : "PRESS " + keyName(Input.bind.swap[0])) + " TO TRADE PLACES WITH THE SELECTED ECHO, OF ANY KIND. IT TAKES YOUR SPOT. ONLY SOME LEVELS SWITCH IT ON: THEY SHOW THE SWAP SIGN IN THE LEVEL SELECT AND NEXT TO THE LEVEL NAME." : info.blurb;
       Font.wrap(blurb, 420, 1).forEach((l, i) => Font.draw(ctx, l, SCREEN_W / 2, 200 + i * 12, { scale: 1, color: "#ffe9a8", align: "center" }));
     }
-    if (A.cardT > 30 && Math.floor(A.T / 30) % 2 === 0) Font.draw(ctx, "PRESS ENTER", SCREEN_W / 2, 300, { scale: 1, color: "#9aa3bb", align: "center" });
+    if (A.cardT > 30 && Math.floor(A.T / 30) % 2 === 0) Font.draw(ctx, touchOn() ? "TAP TO GO ON" : "PRESS ENTER", SCREEN_W / 2, 300, { scale: 1, color: "#9aa3bb", align: "center" });
     ctx.globalAlpha = 1;
   }
 
@@ -1188,7 +1190,7 @@ const App = (() => {
       if (a > 0) {
         Font.draw(ctx, levelNum[A.idx], SCREEN_W / 2, 96, { scale: 2, color: "#9aa3bb", align: "center", alpha: a });
         Font.draw(ctx, LEVELS[A.idx].name, SCREEN_W / 2, 118, { scale: 4, color: "#ffe9a8", align: "center", alpha: a });
-        if (LEVELS[A.idx].swap) Font.draw(ctx, "SWAP ON: " + (typeof TouchUI !== "undefined" && TouchUI.active ? "THE SWAP BUTTON" : keyName(Input.bind.swap[0])) + " TRADES PLACES WITH THE SELECTED ECHO", SCREEN_W / 2, 150, { scale: 1, color: "#ffffff", align: "center", alpha: a });
+        if (LEVELS[A.idx].swap) Font.draw(ctx, "SWAP ON: " + (touchOn() ? "THE SWAP BUTTON" : keyName(Input.bind.swap[0])) + " TRADES PLACES WITH THE SELECTED ECHO", SCREEN_W / 2, 150, { scale: 1, color: "#ffffff", align: "center", alpha: a });
       }
     }
     const L = G.L;
@@ -1225,7 +1227,7 @@ const App = (() => {
     Font.draw(ctx, "PAUSED", SCREEN_W / 2, 70, { scale: 4, color: "#ffe9a8", align: "center" });
     Font.draw(ctx, levelNum[A.idx] + "  " + LEVELS[A.idx].name, SCREEN_W / 2, 110, { scale: 1, color: "#c9d0e2", align: "center" });
     menu(pauseItems(), hits, SCREEN_W / 2, 140, 28);
-    Font.draw(ctx, keyName(Input.bind.pause[0]) + " TO RESUME   " + keyName(Input.bind.fullscreen[0]) + " FULLSCREEN", SCREEN_W / 2, SCREEN_H - 24, { scale: 1, color: "rgba(200,210,235,0.5)", align: "center" });
+    if (!touchOn()) Font.draw(ctx, keyName(Input.bind.pause[0]) + " TO RESUME   " + keyName(Input.bind.fullscreen[0]) + " FULLSCREEN", SCREEN_W / 2, SCREEN_H - 24, { scale: 1, color: "rgba(200,210,235,0.5)", align: "center" });
   }
 
   function drawComplete(hits) {
@@ -1279,7 +1281,7 @@ const App = (() => {
       Font.draw(ctx, "STARS " + totalStars() + "/" + (gameLevels * 3) + "   LANTERNS " + totalLanternsGot() + "/" + totalLanterns, SCREEN_W / 2, 268, { scale: 1, color: "#ffd35a", align: "center" });
       if (totalLanterns > 0 && totalLanternsGot() === totalLanterns) Font.draw(ctx, LAST_LANTERN, SCREEN_W / 2, 286, { scale: 1, color: "#fff3b0", align: "center" });
     }
-    if (A.endT > 60 && Math.floor(A.T / 30) % 2 === 0) Font.draw(ctx, "PRESS ENTER", SCREEN_W / 2, SCREEN_H - 30, { scale: 1, color: "#9aa3bb", align: "center" });
+    if (A.endT > 60 && Math.floor(A.T / 30) % 2 === 0) Font.draw(ctx, touchOn() ? "TAP TO GO ON" : "PRESS ENTER", SCREEN_W / 2, SCREEN_H - 30, { scale: 1, color: "#9aa3bb", align: "center" });
     ctx.globalAlpha = 1;
   }
 

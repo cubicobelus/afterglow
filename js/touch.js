@@ -139,6 +139,7 @@ const TouchUI = (() => {
     shown(portrait, port);
     for (const b of btns) shown(b, on);
     shown(bSwap, on && !!(G.L && G.L.swap));
+    shown(bRec, on && !!(G.L && G.L.echoes && G.L.echoes.length)); // first levels have no echoes to record
     const rec = !!G.rec;
     if (bRec.dataset.rec !== String(rec)) { bRec.dataset.rec = String(rec); bRec.textContent = rec ? "STOP" : "REC"; bRec.classList.toggle("live", rec); }
     const hints = on && seen < 3 && !G.won;
