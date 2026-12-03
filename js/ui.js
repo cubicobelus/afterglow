@@ -6,14 +6,6 @@ const App = (() => {
   const ctx = canvas.getContext("2d");
   const params = new URLSearchParams(location.search);
   const UNLOCK_ALL = params.has("unlock");
-  // Temporary dev tools: the backtick key opens a small panel with an unlock-all switch (remembered between visits).
-  const DEV_KEY = "afterglow.dev";
-  const dev = { open: false, unlockAll: false, rect: null };
-  try { dev.unlockAll = localStorage.getItem(DEV_KEY) === "1"; } catch (e) { /* storage unavailable */ }
-  function setDevUnlock(on) {
-    dev.unlockAll = on;
-    try { localStorage.setItem(DEV_KEY, on ? "1" : "0"); } catch (e) { /* ignore */ }
-  }
 
   // ---------------------------------------------------------------- save
   const SAVE_KEY = "afterglow.save";
@@ -221,7 +213,7 @@ const App = (() => {
   const mainNext = (i) => { for (let j = i + 1; j < LEVELS.length; j++) if (!LEVELS[j].bonus) return j; return -1; };
   const tierStars = (t) => tierLevels[t].reduce((n, i) => n + (LEVELS[i].bonus ? 0 : starsOf(i)), 0);
   const isUnlocked = (i) => {
-    if (UNLOCK_ALL || dev.unlockAll || i === 0) return true;
+    if (UNLOCK_ALL || i === 0) return true;
     const L = LEVELS[i];
     if (L.bonus) return isDone(i) || tierStars(L.chapter) >= L.bonus;
     return isDone(mainPrev(i)) || isDone(i);
@@ -265,7 +257,7 @@ const App = (() => {
   const pageHasLevels = (p) => LEVELS.some((l, i) => pageOf(i) === p);
   const firstOfPage = (p) => LEVELS.findIndex((l, i) => pageOf(i) === p);
   // A page is open once its first level is, so finishing the last level of the page before it is what opens it.
-  const pageOpen = (p) => p === 0 || (pageHasLevels(p) ? isUnlocked(firstOfPage(p)) : UNLOCK_ALL || dev.unlockAll);
+  const pageOpen = (p) => p === 0 || (pageHasLevels(p) ? isUnlocked(firstOfPage(p)) : UNLOCK_ALL);
   const lastOpenPage = () => { let k = 0; for (let p = 0; p <= lastPage(); p++) if (pageOpen(p)) k = p; return k; };
   const tierKinds = CHAPTERS.map((c, t) => tierLevels[t].map((i) => LEVELS[i].unlock).filter(Boolean));
   const totalLanterns = LEVELS.filter((l) => levelHasLantern(l)).length;
@@ -563,19 +555,6 @@ const App = (() => {
   // ---------------------------------------------------------------- update
   function update() {
     A.T++;
-    if (Input.hit("Backslash")) { dev.open = !dev.open; Sfx.play("ui"); Input.clear(); }
-    if (dev.open) {
-      if (Input.hitAny(["Enter", "Space"])) { setDevUnlock(!dev.unlockAll); Sfx.play("ok"); }
-      if (Input.hit("Escape")) dev.open = false;
-      // 2 or 3 plays that page's page-turn scene (it does not change what is unlocked)
-      const turn = Input.hitAny(["Digit2", "Numpad2"]) ? 1 : Input.hitAny(["Digit3", "Numpad3"]) ? 2 : 0;
-      if (turn) {
-        dev.open = false;
-        fadeTo(() => { A.state = "pageturn"; A.turnPage = turn; A.turnT = 0; Sfx.play(turn === 1 ? "swap" : "lantern"); });
-      }
-      Input.clear();
-      return;
-    }
     if (A.fadeTarget === 1 && A.fade < 1) A.fade = Math.min(1, A.fade + 0.07);
     else if (A.fadeTarget === 1 && A.fade >= 1) {
       const cb = A.fadeCb;
@@ -585,17 +564,6 @@ const App = (() => {
       Input.clear();
     } else if (A.fadeTarget === 0 && A.fade > 0) A.fade = Math.max(0, A.fade - 0.05);
     if (A.fadeTarget === 1) return;
-
-    // Temporary dev tool: = goes to the next level and - to the previous one, from play or pause.
-    if ((A.state === "play" || A.state === "pause") && A.fade === 0) {
-      const step = Input.hit("Equal") ? 1 : Input.hit("Minus") ? -1 : 0;
-      const to = A.idx + step;
-      if (step && to >= 0 && to < LEVELS.length) {
-        A.toast = { text: "DEV: " + levelNum[to] + " " + LEVELS[to].name, t: A.T };
-        startLevel(to, false, true);
-        return;
-      }
-    }
 
     switch (A.state) {
       case "title": {
@@ -920,6 +888,7 @@ const App = (() => {
     Font.draw(ctx, "YOUR PAST SELVES CAN HELP", 200, 78, { scale: 1, color: "#aab8dd", align: "center" });
     menu(titleItems(), hits, 200, 150, 28);
     Font.draw(ctx, "ARROWS OR WASD + ENTER   F FULLSCREEN", 200, SCREEN_H - 22, { scale: 1, color: "rgba(200,210,235,0.5)", align: "center" });
+    Font.draw(ctx, "A GAME BY CUBICOBELUS", SCREEN_W - 8, SCREEN_H - 12, { scale: 1, color: "rgba(200,210,235,0.45)", align: "right" });
     const sx = totalStars(), lx = totalLanternsGot();
     if (sx || lx) Font.draw(ctx, "STARS " + sx + "/" + (gameLevels * 3) + "   LANTERNS " + lx + "/" + totalLanterns, 200, 96, { scale: 1, color: "#ffd35a", align: "center" });
   }
@@ -1326,25 +1295,6 @@ const App = (() => {
       case "ending": drawEnding(); break;
       case "pageturn": drawPageTurn(); break;
     }
-    if (dev.unlockAll && !dev.open) Font.draw(ctx, "DEV: ALL LEVELS UNLOCKED", SCREEN_W - 8, SCREEN_H - 12, { scale: 1, color: "rgba(159,227,160,0.55)", align: "right", shadow: null });
-    if (dev.open) {
-      ctx.fillStyle = "rgba(4,5,12,0.82)";
-      ctx.fillRect(0, 0, SCREEN_W, SCREEN_H);
-      const bw = 320, bh = 112, bx = Math.round((SCREEN_W - bw) / 2), by = Math.round((SCREEN_H - bh) / 2);
-      ctx.fillStyle = "rgba(18,22,44,0.97)";
-      ctx.fillRect(bx, by, bw, bh);
-      ctx.strokeStyle = "#ffe9a8";
-      ctx.lineWidth = 1;
-      ctx.strokeRect(bx + 0.5, by + 0.5, bw - 1, bh - 1);
-      Font.draw(ctx, "DEV TOOLS", SCREEN_W / 2, by + 10, { scale: 2, color: "#ffe9a8", align: "center" });
-      const ty = by + 46;
-      ctx.fillStyle = dev.unlockAll ? "rgba(90,200,120,0.28)" : "rgba(255,255,255,0.08)";
-      ctx.fillRect(bx + 20, ty - 5, bw - 40, 19);
-      Font.draw(ctx, "UNLOCK ALL LEVELS   " + (dev.unlockAll ? "ON" : "OFF"), SCREEN_W / 2, ty, { scale: 1, color: dev.unlockAll ? "#9fe3a0" : "#e8e2d0", align: "center" });
-      Font.draw(ctx, "= NEXT LEVEL   - PREVIOUS LEVEL   2 3 PAGE TURNS", SCREEN_W / 2, by + bh - 34, { scale: 1, color: "rgba(200,210,235,0.6)", align: "center", shadow: null });
-      Font.draw(ctx, "ENTER OR CLICK TOGGLES   \\ OR ESC CLOSES", SCREEN_W / 2, by + bh - 18, { scale: 1, color: "rgba(200,210,235,0.6)", align: "center", shadow: null });
-      dev.rect = { x: bx + 20, y: ty - 5, w: bw - 40, h: 19 };
-    }
     if (A.toast && A.T - A.toast.t < 240) {
       const a = Math.min(1, (240 - (A.T - A.toast.t)) / 40);
       const w = Font.width(A.toast.text, 1) + 20;
@@ -1384,11 +1334,6 @@ const App = (() => {
   canvas.addEventListener("mousedown", (e) => {
     Sfx.resume();
     const p = toCanvas(e);
-    if (dev.open) {
-      const r = dev.rect;
-      if (r && p.x >= r.x && p.x < r.x + r.w && p.y >= r.y && p.y < r.y + r.h) { setDevUnlock(!dev.unlockAll); Sfx.play("ok"); }
-      return;
-    }
     for (const h of A.hits) {
       if (p.x >= h.x && p.x < h.x + h.w && p.y >= h.y && p.y < h.y + h.h) {
         if (A.fadeTarget === 1 || A.rebind) return;
@@ -1553,5 +1498,5 @@ const App = (() => {
   A.fade = 0;
   requestAnimationFrame(frame);
 
-  return { state: A, dev, startLevel, update, render, save, isUnlocked, levelNum };
+  return { state: A, startLevel, update, render, save, isUnlocked, levelNum };
 })();
