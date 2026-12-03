@@ -1,0 +1,153 @@
+// Touch controls: left half moves (floating stick), right half jumps, small buttons for the rest.
+// It drives the game through Input.down / Input.pressed, so the engine needs no change.
+const TouchUI = (() => {
+  const A = App.state, B = Input.bind;
+  const DEAD = 14, HINT_KEY = "afterglow.touchHints";
+  const T = { active: false };
+  const touches = new Map(); // identifier -> { role, ox, x }
+  let seen = 0, fsTried = false, lastT = 0, lastL = null, wasWon = false;
+  const hintGone = { move: false, jump: false };
+  try { seen = Number(localStorage.getItem(HINT_KEY)) || 0; } catch (e) { /* ignore */ }
+
+  const el = (tag, cls, html, parent) => {
+    const e = document.createElement(tag);
+    e.className = cls;
+    if (html) e.innerHTML = html;
+    (parent || document.body).appendChild(e);
+    return e;
+  };
+  const root = el("div", "tui");
+  const hintMove = el("div", "tui-hint tui-move", '<span>&#8249;</span><span>&#8250;</span>', root);
+  const hintJump = el("div", "tui-hint tui-jump", "JUMP", root);
+  const mk = (id, cls, html) => { const b = el("div", "tui-btn " + cls, html, root); b.dataset.btn = id; return b; };
+  const bRestart = mk("restart", "tui-restart", '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 3v5h-5"/></svg>');
+  const bPause = mk("pause", "tui-pause", "II");
+  const bRec = mk("record", "tui-rec", "REC");
+  const bSwap = mk("swap", "tui-swap", "SWAP");
+  const portrait = el("div", "tui-portrait", "TURN YOUR PHONE SIDEWAYS");
+  const btns = [bRestart, bPause, bRec, bSwap];
+
+  const press = (name) => { const c = B[name][0]; if (c) { if (!Input.down[c]) Input.pressed[c] = true; } };
+  const setHeld = (name, v) => { const c = B[name][0]; if (c) Input.down[c] = v; };
+  const tap = (name) => { const c = B[name][0]; if (c) Input.pressed[c] = true; };
+
+  function sync() {
+    let dx = 0, jump = false;
+    for (const t of touches.values()) {
+      if (t.role === "move") dx = t.x - t.ox;
+      else if (t.role === "jump") jump = true;
+    }
+    setHeld("left", dx < -DEAD);
+    setHeld("right", dx > DEAD);
+    setHeld("jump", jump);
+  }
+  function releaseAll() {
+    touches.clear();
+    sync();
+    for (const b of btns) b.classList.remove("on");
+  }
+
+  // Same mapping as ui.js toCanvas().
+  function slotAt(cx, cy) {
+    const cv = document.getElementById("game"), r = cv.getBoundingClientRect();
+    const x = (cx - r.left) * SCREEN_W / r.width, y = (cy - r.top) * SCREEN_H / r.height;
+    const s = Render.slots;
+    for (let i = 0; i < s.length; i++) if (x >= s[i].x - 3 && x < s[i].x + s[i].w + 3 && y >= s[i].y - 8 && y < s[i].y + s[i].h + 8) return i;
+    return -1;
+  }
+
+  function enterFs() {
+    if (fsTried || document.fullscreenElement || document.webkitFullscreenElement) return;
+    fsTried = true;
+    const d = document.documentElement, f = d.requestFullscreen || d.webkitRequestFullscreen;
+    try { const p = f && f.call(d); if (p && p.catch) p.catch(() => {}); } catch (e) { /* iPhones cannot */ }
+  }
+
+  const playing = () => A.state === "play" && !(T.active && innerHeight > innerWidth);
+
+  window.addEventListener("touchstart", (e) => {
+    T.active = true;
+    Sfx.resume();
+    if (!playing()) return; // menus use the synthesized mouse events
+    if (e.cancelable) e.preventDefault();
+    for (const t of e.changedTouches) {
+      const b = t.target.closest && t.target.closest("[data-btn]");
+      if (b) {
+        touches.set(t.identifier, { role: "btn", b });
+        b.classList.add("on");
+        tap(b.dataset.btn);
+        continue;
+      }
+      const slot = slotAt(t.clientX, t.clientY);
+      if (slot >= 0) {
+        touches.set(t.identifier, { role: "slot" });
+        if (G.sel !== slot) { G.sel = slot; Sfx.play("ui"); }
+        continue;
+      }
+      if (t.clientX < innerWidth / 2) {
+        touches.set(t.identifier, { role: "move", ox: t.clientX, x: t.clientX });
+        hintGone.move = true;
+      } else {
+        touches.set(t.identifier, { role: "jump" });
+        press("jump");
+        hintGone.jump = true;
+      }
+    }
+    sync();
+  }, { passive: false, capture: true });
+
+  window.addEventListener("touchmove", (e) => {
+    if (e.cancelable) e.preventDefault();
+    for (const t of e.changedTouches) {
+      const s = touches.get(t.identifier);
+      if (s && s.role === "move") s.x = t.clientX;
+    }
+    sync();
+  }, { passive: false, capture: true });
+
+  const end = (e) => {
+    for (const t of e.changedTouches) {
+      const s = touches.get(t.identifier);
+      if (s && s.b) s.b.classList.remove("on");
+      touches.delete(t.identifier);
+    }
+    sync();
+    if (e.type === "touchend") enterFs(); // fullscreen needs the finger to lift
+  };
+  window.addEventListener("touchend", end, { capture: true });
+  window.addEventListener("touchcancel", end, { capture: true });
+  window.addEventListener("blur", releaseAll);
+  document.addEventListener("visibilitychange", releaseAll);
+  window.addEventListener("keydown", () => { T.active = false; releaseAll(); }, true);
+  for (const ev of ["contextmenu", "gesturestart", "dragstart"]) document.addEventListener(ev, (e) => { if (T.active) e.preventDefault(); });
+
+  const shown = (e, on, d) => { const v = on ? d || "flex" : "none"; if (e.style.display !== v) e.style.display = v; };
+  function poll() {
+    const port = T.active && innerHeight > innerWidth;
+    if (port && A.state === "play") { A.state = "pause"; A.sel = 0; }
+    if (!T.active || A.state !== "play") { if (touches.size) releaseAll(); }
+    // A new attempt (restart or new level) brings the hints back until the player has done three levels.
+    if (G.L !== lastL || G.t < lastT) { hintGone.move = hintGone.jump = false; }
+    lastL = G.L; lastT = G.t;
+    if (G.won && !wasWon && T.active) {
+      seen++;
+      try { localStorage.setItem(HINT_KEY, String(seen)); } catch (e) { /* ignore */ }
+    }
+    wasWon = G.won;
+    const on = T.active && A.state === "play" && !port;
+    shown(root, T.active, "block");
+    shown(portrait, port);
+    for (const b of btns) shown(b, on);
+    shown(bSwap, on && !!(G.L && G.L.swap));
+    const rec = !!G.rec;
+    if (bRec.dataset.rec !== String(rec)) { bRec.dataset.rec = String(rec); bRec.textContent = rec ? "STOP" : "REC"; bRec.classList.toggle("live", rec); }
+    const hints = on && seen < 3 && !G.won;
+    hintMove.classList.toggle("off", !hints || hintGone.move);
+    hintJump.classList.toggle("off", !hints || hintGone.jump);
+    requestAnimationFrame(poll);
+  }
+  requestAnimationFrame(poll);
+
+  T.releaseAll = releaseAll;
+  return T;
+})();

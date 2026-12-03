@@ -2012,8 +2012,13 @@ const Render = (() => {
     }
   }
 
+  // Slot boxes as drawn last frame, in screen units, so touch taps can pick one without repeating the layout.
+  const slots = [];
+  const touchOn = () => typeof TouchUI !== "undefined" && TouchUI.active;
+
   function hud(ctx, T, num) {
     if (cam.k >= 1) edgeArrows(ctx);
+    slots.length = 0;
     const L = G.L;
     const title = num + "  " + L.name;
     Font.draw(ctx, title, 8, 6, { scale: 1, color: "#e8e2d0" });
@@ -2024,8 +2029,7 @@ const Render = (() => {
     }
     if (L.swap) {
       // swap is an ability some levels switch on, not an echo, so it gets its own chip away from the echo slots
-      const kq = keyName(Input.bind.swap[0]);
-      const label = "SWAP " + kq;
+      const label = touchOn() ? "SWAP" : "SWAP " + keyName(Input.bind.swap[0]);
       const w = 20 + label.length * 6;
       ctx.fillStyle = "rgba(6,8,16,0.75)";
       ctx.fillRect(8, 18, w, 13);
@@ -2045,6 +2049,7 @@ const Render = (() => {
       for (let i = 0; i < n; i++) {
         const kind = L.echoes[i], k = KINDS[kind], key = L.slotKeys[i];
         const x = x0 + i * (bw + gap);
+        slots.push({ x, y: y0, w: bw, h: 24 });
         const sel = G.sel === i;
         const recording = G.rec && G.rec.key === key;
         const have = !!G.echoes[key];
@@ -2077,7 +2082,7 @@ const Render = (() => {
         ctx.fillRect(bx - 1, 5, bwid + 2, 7);
         ctx.fillStyle = frac > 0.8 ? "#ff6b6b" : KINDS[G.rec.kind].color;
         ctx.fillRect(bx, 6, Math.round(bwid * frac), 5);
-        Font.draw(ctx, "RECORDING  " + keyName(Input.bind.record[0]) + (Input.bind.record.includes("Mouse0") ? " OR CLICK" : "") + " TO STOP", SCREEN_W / 2, 15, { scale: 1, color: "#ffd0d0", align: "center" });
+        Font.draw(ctx, touchOn() ? "RECORDING" : "RECORDING  " + keyName(Input.bind.record[0]) + (Input.bind.record.includes("Mouse0") ? " OR CLICK" : "") + " TO STOP", SCREEN_W / 2, 15, { scale: 1, color: "#ffd0d0", align: "center" });
       }
       if (G.notice && G.notice.t > 0) {
         const a = Math.min(1, G.notice.t / 30);
@@ -2086,13 +2091,13 @@ const Render = (() => {
       const kn = (name) => keyName(Input.bind[name][0]);
       // The clear hint only appears once there is an echo to clear.
       const keys = kn("record") + " " + (G.rec ? "STOP" : "RECORD") + "   " + kn("restart") + " RESTART" + (L.swap ? "   " + kn("swap") + " SWAP" : "") + (Object.keys(G.echoes).length ? "   " + kn("clear") + " CLEAR" : "") + "   " + kn("camera") + " VIEW";
-      Font.draw(ctx, keys, SCREEN_W / 2, SCREEN_H - 41, { scale: 1, color: "rgba(220,226,240,0.55)", align: "center", shadow: null });
-    } else {
+      if (!touchOn()) Font.draw(ctx, keys, SCREEN_W / 2, SCREEN_H - 41, { scale: 1, color: "rgba(220,226,240,0.55)", align: "center", shadow: null });
+    } else if (!touchOn()) {
       Font.draw(ctx, keyName(Input.bind.restart[0]) + " RESTART   " + keyName(Input.bind.camera[0]) + " VIEW", SCREEN_W / 2, SCREEN_H - 14, { scale: 1, color: "rgba(220,226,240,0.45)", align: "center", shadow: null });
     }
-    Font.draw(ctx, keyName(Input.bind.pause[0]) + " MENU", SCREEN_W - 8, 6, { scale: 1, color: "rgba(220,226,240,0.45)", align: "right", shadow: null });
+    if (!touchOn()) Font.draw(ctx, keyName(Input.bind.pause[0]) + " MENU", SCREEN_W - 8, 6, { scale: 1, color: "rgba(220,226,240,0.45)", align: "right", shadow: null });
     if (L.lanterns.length) drawLanternIcon(ctx, SCREEN_W - 14, 28, G.lanternsGot > 0);
   }
 
-  return { world, hud, cam, camReset, camStep, camToggle, solutionMap, bake, drawSwapIcon, drawActor, drawFlame, glowAt, drawLanternIcon, slotIcon, EMBLEMS, PLAYER_LOOK, rgba, tint, mulberry, hash };
+  return { world, hud, slots, cam, camReset, camStep, camToggle, solutionMap, bake, drawSwapIcon, drawActor, drawFlame, glowAt, drawLanternIcon, slotIcon, EMBLEMS, PLAYER_LOOK, rgba, tint, mulberry, hash };
 })();
