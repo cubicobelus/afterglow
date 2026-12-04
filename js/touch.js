@@ -53,6 +53,11 @@ const TouchUI = (() => {
   function slotAt(cx, cy) {
     const cv = document.getElementById("game"), r = cv.getBoundingClientRect();
     const x = (cx - r.left) * SCREEN_W / r.width, y = (cy - r.top) * SCREEN_H / r.height;
+    // A thumb on or near either hint ring is moving or jumping, never picking a slot.
+    for (const h of [hintMove, hintJump]) {
+      const b = h.getBoundingClientRect(), rx = cx - (b.left + b.width / 2), ry = cy - (b.top + b.height / 2);
+      if (rx * rx + ry * ry < (b.width * 0.8) * (b.width * 0.8)) return -1;
+    }
     const s = Render.slots || [];
     // Each slot owns its column (gaps split halfway), from just above the bar to the bottom of the screen.
     for (let i = 0; i < s.length; i++) {
