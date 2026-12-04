@@ -2052,7 +2052,8 @@ const Render = (() => {
       // Touch draws the bar at 2x (sharp whole pixels, bigger targets): full slots when they fit, otherwise narrow
       // icon slots, and 1x only when even those would be too thin. It also lifts the bar clear of the home-indicator strip.
       let zoom = 1;
-      if (touchOn()) {
+      // only when the game is drawn small (phones); on a tablet the plain bar is already a good size to touch
+      if (touchOn() && document.getElementById("game").getBoundingClientRect().width < SCREEN_W * 1.5) {
         if (n * bw + (n - 1) * gap <= (SCREEN_W - 16) / 2) zoom = 2;
         else {
           const w = Math.floor(((SCREEN_W - 16) / 2 - (n - 1) * 2) / n);

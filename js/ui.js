@@ -329,6 +329,7 @@ const App = (() => {
       A.introT = 0;
       A.hintT = 0;
       A.hintForce = 0;
+      A.askedHint = false;
       A.cards = skipCards ? [] : cardsFor(i);
       if (A.cards.length) {
         A.state = "chapter";
@@ -435,7 +436,7 @@ const App = (() => {
     return [
       { label: "RESUME", act: () => { A.state = "play"; } },
       // Touch has on-screen buttons for restart, clear and view, so its menu stays short.
-      ...(touchOn() ? (G.L && G.L.hint ? [{ label: "HINT", act: () => { A.state = "play"; A.hintForce = 480; } }] : [])
+      ...(touchOn() ? (G.L && G.L.hint ? [{ label: "HINT", act: () => { A.state = "play"; A.hintForce = 480; A.askedHint = true; } }] : [])
         : [{ label: "RESTART LEVEL", act: () => startLevel(A.idx) }]),
       ...(hasSolMap() ? [{ label: "SOLUTION MAP", act: () => { A.state = "solmap"; } }] : []),
       { label: "SETTINGS", act: () => openSettings("pause") },
@@ -661,7 +662,7 @@ const App = (() => {
       case "play": {
         A.introT++;
         A.hintT++;
-        if (Input.hitBind("hint")) A.hintForce = 480;
+        if (Input.hitBind("hint")) { A.hintForce = 480; A.askedHint = true; }
         if (Input.hitBind("camera")) Render.camToggle();
         if (A.hintForce > 0) A.hintForce--;
         if (Input.hitBind("pause")) { A.state = "pause"; A.sel = 0; Sfx.play("ui"); break; }
@@ -1216,6 +1217,25 @@ const App = (() => {
       ctx.globalAlpha = 1;
     } else if (L.hint && !touchOn() && (A.hintT >= 90 + 720 || (!autoHint && A.hintT > 90))) {
       Font.draw(ctx, keyName(Input.bind.hint[0]) + " HINT", SCREEN_W - 8, 18, { scale: 1, color: "rgba(220,226,240,0.35)", align: "right", shadow: null });
+    }
+    // A player stuck on one level is pointed at the help once: a hint after five minutes (unless one was asked for),
+    // the solution map after ten. The clock is this visit's play time, so pauses do not count and a restart does not reset it.
+    if (!hintOn && !G.won) {
+      const NUDGE_HINT = 5 * 3600, NUDGE_MAP = 10 * 3600, NUDGE_LEN = 480;
+      let msg = null, t0 = 0;
+      if (hasSolMap() && A.hintT >= NUDGE_MAP && A.hintT < NUDGE_MAP + NUDGE_LEN) {
+        msg = touchOn() ? "STUCK? THE MENU HAS A SOLUTION MAP" : "STUCK? THE " + keyName(Input.bind.pause[0]) + " MENU HAS A SOLUTION MAP"; t0 = NUDGE_MAP;
+      } else if (L.hint && !A.askedHint && A.hintT >= NUDGE_HINT && A.hintT < NUDGE_HINT + NUDGE_LEN) {
+        msg = touchOn() ? "STUCK? THE MENU HAS A HINT" : "STUCK? PRESS " + keyName(Input.bind.hint[0]) + " FOR A HINT"; t0 = NUDGE_HINT;
+      }
+      if (msg) {
+        const k = A.hintT - t0, w = Font.width(msg, 1) + 16;
+        ctx.globalAlpha = Math.min(1, k / 20, (NUDGE_LEN - k) / 30);
+        ctx.fillStyle = "rgba(5,6,14,0.78)";
+        ctx.fillRect(Math.round((SCREEN_W - w) / 2), 28, w, 16);
+        Font.draw(ctx, msg, SCREEN_W / 2, 32, { scale: 1, color: "#ffe9a8", align: "center", shadow: null });
+        ctx.globalAlpha = 1;
+      }
     }
     if (G.won) {
       ctx.fillStyle = "rgba(255,244,200," + Math.min(0.55, G.winT / 90) + ")";

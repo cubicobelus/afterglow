@@ -2,14 +2,13 @@
 // It drives the game through Input.down / Input.pressed, so the engine needs no change.
 const TouchUI = (() => {
   const A = App.state, B = Input.bind;
-  const DEAD = 12, HINT_KEY = "afterglow.touchHints";
+  const DEAD = 12;
   // A quick tap is hard to stretch on glass, so a jump counts as held for at least this long (ms); holding still goes higher.
   const T = { active: false, minJump: 160 };
   let jumpUntil = 0;
   const touches = new Map(); // identifier -> { role, ox, x }
-  let seen = 0, fsTried = false, lastT = 0, lastL = null, wasWon = false, lastTouch = 0, camSeeded = false;
+  let fsTried = false, lastT = 0, lastL = null, lastTouch = 0, camSeeded = false;
   const hintGone = { move: false, jump: false };
-  try { seen = Number(localStorage.getItem(HINT_KEY)) || 0; } catch (e) { /* ignore */ }
 
   const el = (tag, cls, html, parent) => {
     const e = document.createElement(tag);
@@ -157,20 +156,33 @@ const TouchUI = (() => {
   window.addEventListener("keydown", () => { T.active = false; releaseAll(); }, true);
   for (const ev of ["contextmenu", "gesturestart", "dragstart"]) document.addEventListener(ev, (e) => { if (T.active) e.preventDefault(); });
 
+  // Buttons stand in columns in the dark strips beside the game (phones). When the game fills the width (iPad), they
+  // move into a row in the strip above it instead, so they never cover the level name or the play area.
+  let layoutKey = "";
+  function layout() {
+    const r = document.getElementById("game").getBoundingClientRect();
+    const rows = r.left < 56 && r.top >= 56;
+    const key = rows + ":" + innerWidth + "x" + innerHeight;
+    if (key === layoutKey) return;
+    layoutKey = key;
+    const place = (b, side, i) => {
+      b.style.top = rows ? "calc(env(safe-area-inset-top) + 8px)" : "";
+      b.style[side] = rows ? "calc(env(safe-area-inset-" + side + ") + " + (8 + i * 56) + "px)" : "";
+    };
+    place(bPause, "left", 0); place(bRestart, "left", 1);
+    place(bView, "right", 0); place(bRec, "right", 1); place(bSwap, "right", 2);
+  }
+
   const shown = (e, on, d) => { const v = on ? d || "flex" : "none"; if (e.style.display !== v) e.style.display = v; };
   function poll() {
     if (jumpUntil && T.active && A.state === "play") sync(); // lets the minimum hold run out between touch events
     const port = T.active && innerHeight > innerWidth;
     if (port && A.state === "play") { A.state = "pause"; A.sel = 0; }
     if (!T.active || A.state !== "play") { if (touches.size) releaseAll(); }
-    // A new attempt (restart or new level) brings the hints back until the player has done three levels.
+    // A new attempt (restart or new level) brings the hints back.
     if (G.L !== lastL || G.t < lastT) { hintGone.move = hintGone.jump = false; }
     lastL = G.L; lastT = G.t;
-    if (G.won && !wasWon && T.active) {
-      seen++;
-      try { localStorage.setItem(HINT_KEY, String(seen)); } catch (e) { /* ignore */ }
-    }
-    wasWon = G.won;
+    layout();
     const on = T.active && A.state === "play" && !port;
     shown(root, T.active, "block");
     if (port) drawPortrait();
