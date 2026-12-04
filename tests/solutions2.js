@@ -1753,7 +1753,7 @@ SOLUTIONS["BALLAST"] = () => {
   balOverLip();
   Bot.expect(G.lanternsGot === 1, "the lantern on the late throw");
   Bot.waitUntil(() => G.L.doorOpen.a, 300, "the door to open");
-  Bot.walkTo(630, 3);
+  Bot.walkTo(612, 3);
 };
 
 // The Garden.

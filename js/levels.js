@@ -1083,8 +1083,9 @@ def(6, "BALLAST", {
   g.fill(15, 13, 22, 14, "#");
   g.fill(23, 9, 30, 14, "#");
   g.set(22, 8, "=").set(22, 7, "a").set(28, 8, "a");
-  g.fill(30, 1, 30, 4, "#").fill(30, 5, 30, 8, "A");
-  g.fill(31, 7, 31, 8, "X");
+  // The door and the exit sit one tile in from the outer wall, so the exit is framed like every other level's.
+  g.fill(29, 1, 29, 4, "#").fill(29, 5, 29, 8, "A");
+  g.fill(30, 1, 30, 6, "#").fill(30, 7, 30, 8, "X");
   g.set(17, 5, "o");
   g.set(11, 8, "L").set(26, 5, "L");
 });
