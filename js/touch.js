@@ -51,7 +51,7 @@ const TouchUI = (() => {
   function slotAt(cx, cy) {
     const cv = document.getElementById("game"), r = cv.getBoundingClientRect();
     const x = (cx - r.left) * SCREEN_W / r.width, y = (cy - r.top) * SCREEN_H / r.height;
-    const s = Render.slots;
+    const s = Render.slots || [];
     for (let i = 0; i < s.length; i++) if (x >= s[i].x - 3 && x < s[i].x + s[i].w + 3 && y >= s[i].y - 8 && y < s[i].y + s[i].h + 8) return i;
     return -1;
   }
