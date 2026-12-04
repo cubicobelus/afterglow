@@ -296,6 +296,12 @@ const App = (() => {
     const m = Math.floor(s / 60), r = Math.floor(s % 60);
     return m + ":" + (r < 10 ? "0" : "") + r;
   };
+  // a run's time to the hundredth (results and best times; the live clock shows tenths, par whole seconds)
+  const hundredths = (s) => Math.floor(s * 100 + 1e-6) / 100;
+  const fmtExact = (s) => {
+    const c = Math.round(hundredths(s) * 100), m = Math.floor(c / 6000), r = Math.floor(c / 100) % 60, h = c % 100;
+    return m + ":" + (r < 10 ? "0" : "") + r + "." + (h < 10 ? "0" : "") + h;
+  };
 
   const starsOf = (i) => {
     const s = save.stars[i];
@@ -360,7 +366,7 @@ const App = (() => {
     const old = save.stars[i] || [false, false, false];
     save.stars[i] = earned.map((v, k) => v || !!old[k]);
     save.done[i] = true;
-    if (newBest) save.best[i] = Math.round(t * 10) / 10;
+    if (newBest) save.best[i] = hundredths(t);
     const gotLantern = G.lanternsGot > 0;
     if (gotLantern) save.lanterns[i] = true;
     persist();
@@ -1141,7 +1147,7 @@ const App = (() => {
       if (!isUnlocked(A.selLevel)) line += L.bonus ? "   BONUS: " + tierStars(L.chapter) + "/" + L.bonus + " STARS IN " + CHAPTERS[L.chapter].name : "   LOCKED";
       else {
         if (L.bonus) line += "   BONUS";
-        if (save.best[A.selLevel] !== undefined) line += "   BEST " + fmtTime(save.best[A.selLevel]);
+        if (save.best[A.selLevel] !== undefined) line += "   BEST " + fmtExact(save.best[A.selLevel]);
         if (L.par) line += "   PAR " + fmtTime(L.par.t) + " / " + L.par.r + " ECHO" + (L.par.r === 1 ? "" : "ES");
       }
     }
@@ -1273,7 +1279,7 @@ const App = (() => {
       if (r.earned[k]) { ctx.fillStyle = "#fff3b0"; ctx.fillRect(cx - 9, 108, 18, 3); }
       Font.draw(ctx, labels[k], cx, 132, { scale: 1, color: r.earned[k] ? "#ffe9a8" : "#7c859b", align: "center" });
     }
-    Font.draw(ctx, "TIME " + fmtTime(r.time) + "     ECHOES " + r.echoes + "     DEATHS " + r.deaths, SCREEN_W / 2, 152, { scale: 1, color: "#ffffff", align: "center" });
+    Font.draw(ctx, "TIME " + fmtExact(r.time) + "     ECHOES " + r.echoes + "     DEATHS " + r.deaths, SCREEN_W / 2, 152, { scale: 1, color: "#ffffff", align: "center" });
     if (r.newBest) Font.draw(ctx, "NEW BEST", SCREEN_W / 2, 168, { scale: 1, color: "#8fe39a", align: "center" });
     let menuY = 212;
     if (lanternLevels[A.idx]) {

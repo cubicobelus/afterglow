@@ -138,7 +138,7 @@ const G = {
   L: null, t: 0, p: null, echoes: {}, rec: null, sel: 0,
   lights: [], flips: [], phases: [], winds: [], drafts: [], calms: [], pulls: [], slows: [], vines: [], shifts: [], beamRects: [], beams: [], branches: [], ropes: [],
   dead: false, deadT: 0, won: false, winT: 0,
-  deaths: 0, time: 0, timing: false, recCount: 0, swapCd: 0, lanternsGot: 0, notice: null,
+  deaths: 0, time: 0, ticks: 0, timing: false, recCount: 0, swapCd: 0, lanternsGot: 0, notice: null,
   particles: [], shake: 0, onWin: null,
 };
 
@@ -1156,7 +1156,8 @@ function tick() {
     return;
   }
   if (!G.timing && controlInput()) G.timing = true;
-  if (G.timing) G.time += DT;
+  // counted in whole steps, so a time is exact and the same run always gives the same time
+  if (G.timing) { G.ticks++; G.time = G.ticks / 60; }
   if (G.swapCd > 0) G.swapCd--;
   if (G.notice && G.notice.t > 0) G.notice.t--;
   handleActions();
@@ -1234,6 +1235,7 @@ const Game = {
     G.sel = 0;
     G.deaths = 0;
     G.time = 0;
+    G.ticks = 0;
     G.timing = false;
     G.recCount = 0;
     G.lanternsGot = 0;
