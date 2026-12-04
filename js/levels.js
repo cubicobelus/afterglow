@@ -819,7 +819,7 @@ def(4, "THE LENS", {
   g.fill(7, 3, 9, 3, "#");
   g.fill(8, 1, 8, 2, "X");
   g.set(5, 12, "L").set(21, 3, "L");
-  g.set(29, 1, "o");
+  g.set(28, 1, "o");
 });
 
 def(4, "OVER THE WALL", {

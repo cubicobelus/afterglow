@@ -1486,23 +1486,28 @@ const Render = (() => {
     const col = d.kind === "T" ? "#ffb347" : "#6fd0ff";
     ctx.save();
     const on = shut !== warn; // flickers to its next state just before the change
+    // Built like the plate doors (dark iron rails, iron bars) so it shares their look; its colour sits on the rail edge
+    // and a band across the bars. Rails only on the outer sides, so a wide block of clock door reads as one door.
+    const at = (G.L && G.L.timedAt) || {}, same = (dx) => { const q = at[d.ty * COLS + d.tx + dx]; return q && q.kind === d.kind; };
+    const edgeL = !same(-1), edgeR = !same(1);
+    ctx.fillStyle = "#1a1d26";
+    if (edgeL) ctx.fillRect(d.x, d.y, 3, TILE);
+    if (edgeR) ctx.fillRect(d.x + 17, d.y, 3, TILE);
+    ctx.fillStyle = col;
+    ctx.globalAlpha = on ? 0.8 : 0.35;
+    if (edgeL) ctx.fillRect(d.x, d.y, 1, TILE);
+    if (edgeR) ctx.fillRect(d.x + 19, d.y, 1, TILE);
+    ctx.globalAlpha = 1;
     if (on) {
-      ctx.fillStyle = rgba(col, 0.22);
-      ctx.fillRect(d.x, d.y, TILE, TILE);
-      ctx.fillStyle = rgba(col, 0.9);
-      ctx.fillRect(d.x + 2, d.y, 3, TILE);
-      ctx.fillRect(d.x + 8, d.y, 3, TILE);
-      ctx.fillRect(d.x + 14, d.y, 3, TILE);
-      ctx.fillStyle = "rgba(255,255,255,0.45)";
-      ctx.fillRect(d.x + 2, d.y, 1, TILE);
-      ctx.fillRect(d.x + 8, d.y, 1, TILE);
-      ctx.fillRect(d.x + 14, d.y, 1, TILE);
+      const x0 = edgeL ? d.x + 4 : d.x, x1 = edgeR ? d.x + 16 : d.x + TILE;
+      for (let bx = edgeL ? 4 : 0; bx < (edgeR ? 16 : TILE); bx += 5) {
+        ctx.fillStyle = "#4a5160"; ctx.fillRect(d.x + bx, d.y, 3, TILE);
+        ctx.fillStyle = "#7c8598"; ctx.fillRect(d.x + bx, d.y, 1, TILE);
+      }
+      ctx.fillStyle = tint(col, -0.1);
+      ctx.fillRect(x0, d.y + 9, x1 - x0, 2);
       ctx.globalCompositeOperation = "lighter";
-      glowAt(ctx, d.x + 10, d.y + 10, 16, col, 0.16);
-    } else {
-      ctx.fillStyle = rgba(col, 0.18);
-      ctx.fillRect(d.x + 3, d.y + 1, 1, 3); ctx.fillRect(d.x + 9, d.y + 1, 1, 3); ctx.fillRect(d.x + 15, d.y + 1, 1, 3);
-      ctx.fillRect(d.x + 3, d.y + 16, 1, 3); ctx.fillRect(d.x + 9, d.y + 16, 1, 3); ctx.fillRect(d.x + 15, d.y + 16, 1, 3);
+      glowAt(ctx, d.x + 10, d.y + 10, 14, col, 0.08);
     }
     ctx.restore();
   }
@@ -2084,11 +2089,20 @@ const Render = (() => {
           if (bw >= 30) Font.draw(ctx, Font.width(full, 1) <= bw - 4 ? full : k.name.slice(0, bw >= 44 ? 4 : 3) + num, x + Math.round(bw / 2), y0 + 15, { scale: 1, color: sc, shadow: null, align: "center" });
           continue;
         }
-        slotIcon(ctx, x + 14, y0 + 13, kind, T, have || recording);
+        // A long name (REFLECTOR) moves in a little with its icon; if it still runs past the box, the name is shortened.
+        let ix = x + 14, lx = x + 24, lab = label;
+        if (Font.width(lab, 1) > bw - 26) {
+          ix = x + 13; lx = x + 20;
+          const suf = label.slice(k.name.length);
+          let nm = k.name;
+          while (nm.length > 3 && Font.width(nm + suf, 1) > x + bw - 2 - lx) nm = nm.slice(0, -1);
+          lab = nm + suf;
+        }
+        slotIcon(ctx, ix, y0 + 13, kind, T, have || recording);
         Font.draw(ctx, keyLabel, x + 4, y0 + 3, { scale: 1, color: "#9fa7b8", shadow: null });
-        Font.draw(ctx, label, x + 24, y0 + 4, { scale: 1, color: sel ? "#ffffff" : "#b6bdcc", shadow: null });
+        Font.draw(ctx, lab, lx, y0 + 4, { scale: 1, color: sel ? "#ffffff" : "#b6bdcc", shadow: null });
         const status = recording ? "REC" : have ? "READY" : "EMPTY";
-        Font.draw(ctx, status, x + 24, y0 + 14, { scale: 1, color: sc, shadow: null });
+        Font.draw(ctx, status, lx, y0 + 14, { scale: 1, color: sc, shadow: null });
       }
       ctx.restore();
       if (G.rec) {
@@ -2107,12 +2121,18 @@ const Render = (() => {
       const kn = (name) => keyName(Input.bind[name][0]);
       // The clear hint only appears once there is an echo to clear.
       const keys = kn("record") + " " + (G.rec ? "STOP" : "RECORD") + "   " + kn("restart") + " RESTART" + (L.swap ? "   " + kn("swap") + " SWAP" : "") + (Object.keys(G.echoes).length ? "   " + kn("clear") + " CLEAR" : "") + "   " + kn("camera") + " VIEW";
+      if (!touchOn()) {
+        // a faint strip behind the line so it reads over busy level art
+        const kw = Font.width(keys, 1);
+        ctx.fillStyle = "rgba(6,8,16,0.45)";
+        ctx.fillRect(Math.round(SCREEN_W / 2 - kw / 2) - 4, SCREEN_H - 43, kw + 8, 11);
+      }
       if (!touchOn()) Font.draw(ctx, keys, SCREEN_W / 2, SCREEN_H - 41, { scale: 1, color: "rgba(220,226,240,0.55)", align: "center", shadow: null });
     } else if (!touchOn()) {
       Font.draw(ctx, keyName(Input.bind.restart[0]) + " RESTART   " + keyName(Input.bind.camera[0]) + " VIEW", SCREEN_W / 2, SCREEN_H - 14, { scale: 1, color: "rgba(220,226,240,0.45)", align: "center", shadow: null });
     }
     if (!touchOn()) Font.draw(ctx, keyName(Input.bind.pause[0]) + " MENU", SCREEN_W - 8, 6, { scale: 1, color: "rgba(220,226,240,0.45)", align: "right", shadow: null });
-    if (L.lanterns.length) drawLanternIcon(ctx, SCREEN_W - 14, 28, G.lanternsGot > 0);
+    if (L.lanterns.length) drawLanternIcon(ctx, SCREEN_W - 14, 37, G.lanternsGot > 0);
   }
 
   return { world, hud, slots, cam, camReset, camStep, camToggle, solutionMap, bake, drawSwapIcon, drawActor, drawFlame, glowAt, drawLanternIcon, slotIcon, EMBLEMS, PLAYER_LOOK, rgba, tint, mulberry, hash };

@@ -223,7 +223,7 @@ SOLUTIONS["THE LENS"] = () => {
   Bot.jumpTo(580, 24);
   Bot.expect(G.p.stand === G.echoes[keys[3]], "on the hanging reflection " + Math.round(G.echoes[keys[3]].x) + "," + Math.round(G.echoes[keys[3]].y));
   Bot.jumpKey(true);
-  for (let i = 0; i < 50 && !G.L.lanterns[0].got; i++) { Bot.dir(Bot.px() < 588 ? 1 : Bot.px() > 592 ? -1 : 0); Bot.tick(); }
+  for (let i = 0; i < 50 && !G.L.lanterns[0].got; i++) { Bot.dir(Bot.px() < 568 ? 1 : Bot.px() > 572 ? -1 : 0); Bot.tick(); }
   Bot.jumpKey(false);
   Bot.dir(0);
   Bot.expect(G.L.lanterns[0].got, "the lantern");
