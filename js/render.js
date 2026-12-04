@@ -48,7 +48,7 @@ const Render = (() => {
   // Levels open WIDE. The toggle key switches to CLOSE (k eases 0 to 1, drawn without smoothing so pixels stay sharp); the choice
   // holds for later levels until the game is reloaded, and a level opened while it is CLOSE starts wide and eases in after CAM_WAIT ticks.
   const CAM_ZOOM = 2, CAM_DZ_X = 16, CAM_DZ_Y = 10, CAM_EASE = 0.12, CAM_WAIT = 150, CAM_IN = 24, CAM_OUT = 18;
-  const cam = { close: false, k: 0, wait: 0, pref: false, x: 0, y: 0, ox: 0, oy: 0, sx: 0, sy: 0, sw: W, sh: H };
+  const cam = { close: false, k: 0, wait: 0, pref: false, used: false, x: 0, y: 0, ox: 0, oy: 0, sx: 0, sy: 0, sw: W, sh: H };
   function camSet() {
     const vw = SCREEN_W / CAM_ZOOM, vh = SCREEN_H / CAM_ZOOM;
     cam.ox = Math.max(0, Math.min(W - vw, Math.round(cam.x - vw / 2)));
@@ -64,7 +64,7 @@ const Render = (() => {
     cam.wait = cam.pref ? CAM_WAIT : 0;
     camSnap(); camSet();
   }
-  function camToggle() { cam.wait = 0; cam.close = !cam.close; cam.pref = cam.close; }
+  function camToggle() { cam.wait = 0; cam.close = !cam.close; cam.pref = cam.close; cam.used = true; }
   // One step per game tick: the window stays put while the player is inside the dead zone, then eases after them.
   function camStep() {
     if (cam.wait > 0 && --cam.wait === 0) cam.close = true;
@@ -2044,12 +2044,16 @@ const Render = (() => {
       const n = L.echoes.length, compact = n > 8;
       const gap = compact ? 2 : n > 5 ? 3 : 6, bw = compact ? Math.floor((SCREEN_W - 12 - (n - 1) * gap) / n) : n > 5 ? 72 : 76;
       const total = n * bw + (n - 1) * gap;
-      let x0 = Math.round((SCREEN_W - total) / 2);
-      const y0 = SCREEN_H - 30;
+      // Touch draws the bar at 2x when it fits (sharp whole pixels, bigger targets) and lifts it clear of the home-indicator strip.
+      const zoom = touchOn() && total * 2 <= SCREEN_W - 16 ? 2 : 1, bottom = SCREEN_H - 6 - (touchOn() ? 6 : 0);
+      const x0 = Math.round(-total / 2), y0 = -24;
+      ctx.save();
+      ctx.translate(SCREEN_W / 2, bottom);
+      ctx.scale(zoom, zoom);
       for (let i = 0; i < n; i++) {
         const kind = L.echoes[i], k = KINDS[kind], key = L.slotKeys[i];
         const x = x0 + i * (bw + gap);
-        slots.push({ x, y: y0, w: bw, h: 24 });
+        slots.push({ x: SCREEN_W / 2 + x * zoom, y: bottom + y0 * zoom, w: bw * zoom, h: 24 * zoom });
         const sel = G.sel === i;
         const recording = G.rec && G.rec.key === key;
         const have = !!G.echoes[key];
@@ -2075,6 +2079,7 @@ const Render = (() => {
         const status = recording ? "REC" : have ? "READY" : "EMPTY";
         Font.draw(ctx, status, x + 24, y0 + 14, { scale: 1, color: sc, shadow: null });
       }
+      ctx.restore();
       if (G.rec) {
         const frac = G.rec.trace.length / (L.recMax * 60);
         const bwid = 200, bx = Math.round((SCREEN_W - bwid) / 2);
@@ -2086,7 +2091,7 @@ const Render = (() => {
       }
       if (G.notice && G.notice.t > 0) {
         const a = Math.min(1, G.notice.t / 30);
-        Font.draw(ctx, G.notice.text, SCREEN_W / 2, SCREEN_H - 54, { scale: 1, color: "#ffb0b0", align: "center", alpha: a });
+        Font.draw(ctx, G.notice.text, SCREEN_W / 2, bottom - 24 * zoom - 24, { scale: 1, color: "#ffb0b0", align: "center", alpha: a });
       }
       const kn = (name) => keyName(Input.bind[name][0]);
       // The clear hint only appears once there is an echo to clear.

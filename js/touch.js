@@ -5,7 +5,7 @@ const TouchUI = (() => {
   const DEAD = 12, HINT_KEY = "afterglow.touchHints";
   const T = { active: false };
   const touches = new Map(); // identifier -> { role, ox, x }
-  let seen = 0, fsTried = false, lastT = 0, lastL = null, wasWon = false;
+  let seen = 0, fsTried = false, lastT = 0, lastL = null, wasWon = false, lastTouch = 0, camSeeded = false;
   const hintGone = { move: false, jump: false };
   try { seen = Number(localStorage.getItem(HINT_KEY)) || 0; } catch (e) { /* ignore */ }
 
@@ -21,11 +21,13 @@ const TouchUI = (() => {
   const hintJump = el("div", "tui-hint tui-jump", "JUMP", root);
   const mk = (id, cls, html) => { const b = el("div", "tui-btn " + cls, html, root); b.dataset.btn = id; return b; };
   const bRestart = mk("restart", "tui-restart", '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 3v5h-5"/></svg>');
-  const bPause = mk("pause", "tui-pause", "II");
+  const bClear = mk("clear", "tui-clear", '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg>');
+  const bPause = mk("pause", "tui-pause", '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>');
+  const bView = mk("camera", "tui-view", '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="6"/><path d="M15 15l5.5 5.5"/></svg>');
   const bRec = mk("record", "tui-rec", "REC");
   const bSwap = mk("swap", "tui-swap", "SWAP");
   const portrait = el("div", "tui-portrait", "TURN YOUR PHONE SIDEWAYS");
-  const btns = [bRestart, bPause, bRec, bSwap];
+  const btns = [bRestart, bClear, bPause, bView, bRec, bSwap];
 
   const press = (name) => { const c = B[name][0]; if (c) { if (!Input.down[c]) Input.pressed[c] = true; } };
   const setHeld = (name, v) => { const c = B[name][0]; if (c) Input.down[c] = v; };
@@ -52,7 +54,11 @@ const TouchUI = (() => {
     const cv = document.getElementById("game"), r = cv.getBoundingClientRect();
     const x = (cx - r.left) * SCREEN_W / r.width, y = (cy - r.top) * SCREEN_H / r.height;
     const s = Render.slots || [];
-    for (let i = 0; i < s.length; i++) if (x >= s[i].x - 3 && x < s[i].x + s[i].w + 3 && y >= s[i].y - 8 && y < s[i].y + s[i].h + 8) return i;
+    // Each slot owns its column (gaps split halfway), from just above the bar to the bottom of the screen.
+    for (let i = 0; i < s.length; i++) {
+      const lo = i ? (s[i - 1].x + s[i - 1].w + s[i].x) / 2 : s[i].x, hi = i < s.length - 1 ? (s[i].x + s[i].w + s[i + 1].x) / 2 : s[i].x + s[i].w;
+      if (x >= lo && x < hi && y >= s[i].y - 14) return i;
+    }
     return -1;
   }
 
@@ -66,7 +72,13 @@ const TouchUI = (() => {
   const playing = () => A.state === "play" && !(T.active && innerHeight > innerWidth);
 
   window.addEventListener("touchstart", (e) => {
+    if (!T.active && !camSeeded) {
+      // Phones start in the close view unless the player has already picked one this load.
+      camSeeded = true;
+      if (!Render.cam.used) Render.cam.pref = true;
+    }
     T.active = true;
+    lastTouch = performance.now();
     Sfx.resume();
     if (!playing()) return; // menus use the synthesized mouse events
     if (e.cancelable) e.preventDefault();
@@ -145,6 +157,12 @@ const TouchUI = (() => {
     const rec = !!G.rec;
     if (bRec.dataset.rec !== String(rec)) { bRec.dataset.rec = String(rec); bRec.textContent = rec ? "STOP" : "REC"; bRec.classList.toggle("live", rec); }
     const hints = on && seen < 3 && !G.won;
+    // Hints return after four idle seconds, so a player who tapped twice and lost them is not left guessing.
+    const now = performance.now();
+    if (!on || touches.size) lastTouch = now;
+    if (hints && now - lastTouch > 4000) hintGone.move = hintGone.jump = false;
+    shown(bClear, on && Object.keys(G.echoes).length > 0);
+    bView.classList.toggle("lit", Render.cam.close);
     hintMove.classList.toggle("off", !hints || hintGone.move);
     hintJump.classList.toggle("off", !hints || hintGone.jump);
     requestAnimationFrame(poll);

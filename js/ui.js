@@ -421,18 +421,22 @@ const App = (() => {
     ];
   }
 
+  // How to lose the browser bars, shown on the title screen while the page is not already full screen or installed.
+  const isIos = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  function fsTip() {
+    const mm = (q) => !!(window.matchMedia && window.matchMedia(q).matches);
+    if (navigator.standalone || document.fullscreenElement || document.webkitFullscreenElement || mm("(display-mode: standalone)") || mm("(display-mode: fullscreen)")) return null;
+    return isIos ? ["FOR FULL SCREEN: SHARE, THEN ADD TO HOME SCREEN", "OR TAP THE PAGE ICON IN THE ADDRESS BAR AND HIDE TOOLBAR"] : ["FOR FULL SCREEN: BROWSER MENU, THEN ADD TO HOME SCREEN"];
+  }
+
   const hasSolMap = () => typeof SOLMAP !== "undefined" && !!(SOLMAP[LEVELS[A.idx].name] || []).length;
 
   function pauseItems() {
     return [
       { label: "RESUME", act: () => { A.state = "play"; } },
-      { label: "RESTART LEVEL", act: () => startLevel(A.idx) },
-      // No keys on a touch screen, so clear and view live here.
-      ...(touchOn() ? [
-        { label: "CLEAR ECHOES", act: () => { A.state = "play"; Input.pressed[Input.bind.clear[0]] = true; } },
-        { label: Render.cam.close ? "VIEW: CLOSE" : "VIEW: WIDE", act: () => { Render.camToggle(); A.state = "play"; } },
-        ...(G.L && G.L.hint ? [{ label: "HINT", act: () => { A.state = "play"; A.hintForce = 480; } }] : []),
-      ] : []),
+      // Touch has on-screen buttons for restart, clear and view, so its menu stays short.
+      ...(touchOn() ? (G.L && G.L.hint ? [{ label: "HINT", act: () => { A.state = "play"; A.hintForce = 480; } }] : [])
+        : [{ label: "RESTART LEVEL", act: () => startLevel(A.idx) }]),
       ...(hasSolMap() ? [{ label: "SOLUTION MAP", act: () => { A.state = "solmap"; } }] : []),
       { label: "SETTINGS", act: () => openSettings("pause") },
       { label: "LEVELS", act: goSelect },
@@ -895,7 +899,9 @@ const App = (() => {
     ctx.restore();
     Font.draw(ctx, "YOUR PAST SELVES CAN HELP", 200, 78, { scale: 1, color: "#aab8dd", align: "center" });
     menu(titleItems(), hits, 200, 150, 28);
-    Font.draw(ctx, touchOn() ? "TAP TO CHOOSE" : "ARROWS OR WASD + ENTER   F FULLSCREEN", 200, SCREEN_H - 22, { scale: 1, color: "rgba(200,210,235,0.5)", align: "center" });
+    const tip = touchOn() ? fsTip() : null;
+    if (tip) tip.forEach((ln, i) => Font.draw(ctx, ln, 200, SCREEN_H - 22 - (tip.length - 1 - i) * 12, { scale: 1, color: "rgba(200,210,235,0.5)", align: "center" }));
+    else Font.draw(ctx, touchOn() ? "TAP TO CHOOSE" : "ARROWS OR WASD + ENTER   F FULLSCREEN", 200, SCREEN_H - 22, { scale: 1, color: "rgba(200,210,235,0.5)", align: "center" });
     Font.draw(ctx, "A GAME BY CUBICOBELUS", SCREEN_W - 8, SCREEN_H - 12, { scale: 1, color: "rgba(200,210,235,0.45)", align: "right" });
     const sx = totalStars(), lx = totalLanternsGot();
     if (sx || lx) Font.draw(ctx, "STARS " + sx + "/" + (gameLevels * 3) + "   LANTERNS " + lx + "/" + totalLanterns, 200, 96, { scale: 1, color: "#ffd35a", align: "center" });
