@@ -118,6 +118,7 @@ function def(chapter, name, opts, build) {
 def(0, "FIRST STEPS", {
   echoes: [],
   hint: "ARROWS OR A AND D TO MOVE. SPACE TO JUMP. REACH THE DOOR OF LIGHT.",
+  touchHint: "HOLD THE LEFT HALF TO WALK: LEFT OR RIGHT OF THE RING. TAP THE RIGHT HALF TO JUMP. REACH THE DOOR OF LIGHT.",
 }, (g) => {
   g.base();
   g.set(2, 14, "@");
@@ -135,6 +136,7 @@ def(0, "FIRST STEPS", {
 def(0, "THE PLATE", {
   unlock: "shade", echoes: ["shade"], recMax: 8,
   hint: "PRESS E TO RECORD. WALK TO THE PLATE. PRESS E AGAIN. YOUR ECHO WILL HOLD IT FOR YOU.",
+  touchHint: "TAP REC TO RECORD. WALK TO THE PLATE. TAP STOP. YOUR ECHO WILL HOLD IT FOR YOU.",
 }, (g) => {
   g.base();
   g.set(2, 14, "@");
@@ -162,6 +164,7 @@ def(0, "STEPPING STONE", {
 def(0, "TWIN PLATES", {
   echoes: ["shade", "shade"], recMax: 10,
   hint: "TWO SHADE SLOTS: PRESS 1 OR 2 TO CHOOSE. THE DOOR NEEDS BOTH PLATES HELD, AND AN ECHO IS ALSO A STEP.",
+  touchHint: "TWO SHADE SLOTS: TAP ONE AT THE BOTTOM TO CHOOSE IT. THE DOOR NEEDS BOTH PLATES HELD, AND AN ECHO IS ALSO A STEP.",
 }, (g) => {
   g.base();
   g.set(2, 14, "@");
@@ -721,6 +724,7 @@ def(4, "OTHER SIDE", {
 def(4, "LEAPFROG", {
   unlock: "swap", echoes: ["glow"], recMax: 8, swap: true,
   hint: "THE BRIDGE IS LONGER THAN ONE LIGHT. WALK TO THE EDGE OF THE LIGHT, THEN PRESS Q.",
+  touchHint: "THE BRIDGE IS LONGER THAN ONE LIGHT. WALK TO THE EDGE OF THE LIGHT, THEN TAP SWAP.",
 }, (g) => {
   g.base();
   g.set(2, 14, "@");
@@ -1550,6 +1554,7 @@ def(9, "GOLDEN HOUR", {
 def(10, "THE LONG WAY", {
   cols: 48, rows: 27, echoes: ["glow", "phase", "calm", "glow", "vine", "shade", "shift", "pull"], recMax: 90,
   hint: "EIGHT ECHOES, AND EACH ONE IS RECORDED GETTING PAST EVERYTHING THE ONES BEFORE IT OPENED. THE TWO FLOORS MEET ONLY IN THE SHAFT ON THE RIGHT. KEYS 1 TO 8 PICK A SLOT, AND TAB STEPS TO THE NEXT.",
+  touchHint: "EIGHT ECHOES, AND EACH ONE IS RECORDED GETTING PAST EVERYTHING THE ONES BEFORE IT OPENED. THE TWO FLOORS MEET ONLY IN THE SHAFT ON THE RIGHT. TAP A SLOT TO PICK IT.",
 }, (g) => {
   g.base();
   g.set(2, 21, "@");

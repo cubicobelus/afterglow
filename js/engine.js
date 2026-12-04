@@ -174,7 +174,7 @@ function parseLevel(which) {
   const rows = g.rows();
   const L = {
     idx, def, name: def.name, chapter: def.chapter, dark: !!def.dark,
-    echoes: (def.echoes || []).slice().sort((a, b) => KIND_ORDER.indexOf(a) - KIND_ORDER.indexOf(b)), recMax: def.recMax || 10, swap: !!def.swap, hint: def.hint || "", clockOpen: def.clockOpen || 0,
+    echoes: (def.echoes || []).slice().sort((a, b) => KIND_ORDER.indexOf(a) - KIND_ORDER.indexOf(b)), recMax: def.recMax || 10, swap: !!def.swap, hint: def.hint || "", touchHint: def.touchHint || "", clockOpen: def.clockOpen || 0,
     rows, walls: [], doorTiles: [], plates: [], planks: [], crystals: [], spikes: [], thorns: [], lamps: [],
     oneways: [], gates: [], lanterns: [], halves: [], vents: [], emitters: [], shiftL: [], shiftD: [],
     updrafts: [], mushrooms: [], roots: [], timed: [], movers: [], blades: [],

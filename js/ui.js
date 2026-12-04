@@ -431,6 +431,7 @@ const App = (() => {
       ...(touchOn() ? [
         { label: "CLEAR ECHOES", act: () => { A.state = "play"; Input.pressed[Input.bind.clear[0]] = true; } },
         { label: Render.cam.close ? "VIEW: CLOSE" : "VIEW: WIDE", act: () => { Render.camToggle(); A.state = "play"; } },
+        ...(G.L && G.L.hint ? [{ label: "HINT", act: () => { A.state = "play"; A.hintForce = 480; } }] : []),
       ] : []),
       ...(hasSolMap() ? [{ label: "SOLUTION MAP", act: () => { A.state = "solmap"; } }] : []),
       { label: "SETTINGS", act: () => openSettings("pause") },
@@ -516,7 +517,7 @@ const App = (() => {
       { label: "SCREEN SHAKE", type: "toggle", get: () => Settings.shake, adjust: () => { Settings.shake = !Settings.shake; persistSettings(); }, act: () => { Settings.shake = !Settings.shake; persistSettings(); } },
       { label: "SOUND", type: "toggle", get: () => !Sfx.isMuted(), adjust: toggleSound, act: toggleSound },
       { label: "FULLSCREEN", type: "toggle", get: () => !!fsElement(), fsToggle: true, adjust: () => {}, act: () => {} },
-      { label: "KEYS", type: "link", act: () => { A.state = "keys"; A.sel = 0; A.rebind = null; } },
+      ...(touchOn() ? [] : [{ label: "KEYS", type: "link", act: () => { A.state = "keys"; A.sel = 0; A.rebind = null; } }]),
       { label: resetArmed() ? "SURE? PRESS AGAIN" : "RESET ALL DATA", type: "danger", act: () => { if (resetArmed()) wipeAllData(); else A.resetArm = A.T; } },
       { label: "BACK", type: "link", act: () => { A.state = A.settingsBack; A.sel = 0; } },
     ];
@@ -941,7 +942,7 @@ const App = (() => {
     if (A.diaryPage === lastPage() && totalLanterns > 0 && totalLanternsGot() === totalLanterns) {
       Font.draw(ctx, LAST_LANTERN, SCREEN_W / 2, Math.max(y + 10, 300), { scale: 1, color: "#fff3b0", align: "center" });
     }
-    Font.draw(ctx, "LEFT AND RIGHT TURN THE PAGE   ESC BACK", SCREEN_W / 2, SCREEN_H - 16, { scale: 1, color: "rgba(200,210,235,0.5)", align: "center" });
+    if (!touchOn()) Font.draw(ctx, "LEFT AND RIGHT TURN THE PAGE   ESC BACK", SCREEN_W / 2, SCREEN_H - 16, { scale: 1, color: "rgba(200,210,235,0.5)", align: "center" });
     const bw = Font.width("BACK", 1), bx = SCREEN_W - 14 - bw, over = A.mouse.x >= bx - 6 && A.mouse.x < bx + bw + 6 && A.mouse.y >= SCREEN_H - 22 && A.mouse.y < SCREEN_H - 4;
     Font.draw(ctx, "BACK", bx, SCREEN_H - 16, { scale: 1, color: over ? "#ffe9a8" : "#aab2c5", shadow: null });
     hits.push({ x: bx - 6, y: SCREEN_H - 22, w: bw + 12, h: 18, i: 99, act: goTitle });
@@ -965,7 +966,7 @@ const App = (() => {
       else if (it.type === "toggle") Font.draw(ctx, it.get() ? "ON" : "OFF", 380, y, { scale: 2, color: it.get() ? "#8fe39a" : "#ff8f8f" });
       hits.push({ x: 140, y: y - 4, w: 360, h: 24, i, act: it.act });
     });
-    Font.draw(ctx, resetArmed() ? "THIS ERASES ALL TIMES, STARS, LANTERNS AND SETTINGS" : "UP AND DOWN PICK   LEFT AND RIGHT CHANGE   ESC BACK", SCREEN_W / 2, SCREEN_H - 24, { scale: 1, color: resetArmed() ? "#ff8f8f" : "rgba(200,210,235,0.5)", align: "center" });
+    Font.draw(ctx, resetArmed() ? "THIS ERASES ALL TIMES, STARS, LANTERNS AND SETTINGS" : (touchOn() ? "" : "UP AND DOWN PICK   LEFT AND RIGHT CHANGE   ESC BACK"), SCREEN_W / 2, SCREEN_H - 24, { scale: 1, color: resetArmed() ? "#ff8f8f" : "rgba(200,210,235,0.5)", align: "center" });
   }
 
   function drawKeys(hits) {
@@ -1074,7 +1075,7 @@ const App = (() => {
     if (pageShut) {
       drawCalmWater(12, 42, SCREEN_W - 24, SCREEN_H - 100);
       Font.draw(ctx, A.page === 1 ? "FINISH PAGE ONE TO CROSS THE WATER" : "FINISH PAGE TWO TO SEE THE AFTERGLOW", SCREEN_W / 2, 150, { scale: 1, color: "#9fb8c0", align: "center" });
-      Font.draw(ctx, "ARROWS MOVE   1 2 3 OR CLICK FOR PAGES   ESC BACK", SCREEN_W / 2, SCREEN_H - 20, { scale: 1, color: "rgba(200,210,235,0.5)", align: "center" });
+      if (!touchOn()) Font.draw(ctx, "ARROWS MOVE   1 2 3 OR CLICK FOR PAGES   ESC BACK", SCREEN_W / 2, SCREEN_H - 20, { scale: 1, color: "rgba(200,210,235,0.5)", align: "center" });
       return;
     }
     const pageTiers = tiersOnPage(A.page), soloTier = pageTiers.length === 1 && tierLevels[pageTiers[0]].length ? pageTiers[0] : -1;
@@ -1139,7 +1140,7 @@ const App = (() => {
     }
     Font.draw(ctx, line, SCREEN_W / 2, SCREEN_H - 38, { scale: 1, color: "#e8e2d0", align: "center" });
     Font.draw(ctx, "STARS " + totalStars() + "/" + (gameLevels * 3) + "   LANTERNS " + totalLanternsGot() + "/" + totalLanterns, SCREEN_W - 10, 10, { scale: 1, color: "#ffd35a", align: "right" });
-    Font.draw(ctx, "ARROWS MOVE   ENTER PLAY   1 2 3 OR CLICK FOR PAGES   ESC BACK", SCREEN_W / 2, SCREEN_H - 20, { scale: 1, color: "rgba(200,210,235,0.5)", align: "center" });
+    if (!touchOn()) Font.draw(ctx, "ARROWS MOVE   ENTER PLAY   1 2 3 OR CLICK FOR PAGES   ESC BACK", SCREEN_W / 2, SCREEN_H - 20, { scale: 1, color: "rgba(200,210,235,0.5)", align: "center" });
   }
 
   function drawCard() {
@@ -1198,7 +1199,7 @@ const App = (() => {
     const autoHint = !!L.def.unlock || !!L.def.autoHint || L.chapter === 0;
     const hintOn = A.hintForce > 0 || (autoHint && A.hintT > 90 && A.hintT < 90 + 720 && L.hint);
     if (hintOn && L.hint) {
-      const lines = Font.wrap(L.hint, 380, 1);
+      const lines = Font.wrap(touchOn() && L.touchHint ? L.touchHint : L.hint, 380, 1);
       const h = lines.length * 10 + 8, w = 392;
       const fadeIn = Math.min(1, (A.hintT - 90) / 20), fadeOut = A.hintForce > 0 ? 1 : Math.max(0, Math.min(1, (90 + 720 - A.hintT) / 30));
       const a = A.hintForce > 0 ? 1 : Math.min(fadeIn, fadeOut);
@@ -1207,7 +1208,7 @@ const App = (() => {
       ctx.fillRect((SCREEN_W - w) / 2, 28, w, h);
       lines.forEach((l, i) => Font.draw(ctx, l, SCREEN_W / 2, 32 + i * 10, { scale: 1, color: "#ffe9a8", align: "center", shadow: null }));
       ctx.globalAlpha = 1;
-    } else if (L.hint && (A.hintT >= 90 + 720 || (!autoHint && A.hintT > 90))) {
+    } else if (L.hint && !touchOn() && (A.hintT >= 90 + 720 || (!autoHint && A.hintT > 90))) {
       Font.draw(ctx, keyName(Input.bind.hint[0]) + " HINT", SCREEN_W - 8, 18, { scale: 1, color: "rgba(220,226,240,0.35)", align: "right", shadow: null });
     }
     if (G.won) {

@@ -2,7 +2,7 @@
 // It drives the game through Input.down / Input.pressed, so the engine needs no change.
 const TouchUI = (() => {
   const A = App.state, B = Input.bind;
-  const DEAD = 14, HINT_KEY = "afterglow.touchHints";
+  const DEAD = 12, HINT_KEY = "afterglow.touchHints";
   const T = { active: false };
   const touches = new Map(); // identifier -> { role, ox, x }
   let seen = 0, fsTried = false, lastT = 0, lastL = null, wasWon = false;
@@ -85,7 +85,9 @@ const TouchUI = (() => {
         continue;
       }
       if (t.clientX < innerWidth / 2) {
-        touches.set(t.identifier, { role: "move", ox: t.clientX, x: t.clientX });
+        // The ring is the centre: a thumb held left of it walks left, right of it walks right (sliding works too).
+        const ring = hintMove.getBoundingClientRect();
+        touches.set(t.identifier, { role: "move", ox: ring.left + ring.width / 2, x: t.clientX });
         hintGone.move = true;
       } else {
         touches.set(t.identifier, { role: "jump" });

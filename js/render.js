@@ -1628,7 +1628,7 @@ const Render = (() => {
       Font.draw(ctx, String(G.L.slotKeys.indexOf(e.key) + 1), e.x + PW / 2, e.y - 24, { scale: 1, color: k.color, align: "center", shadow: null });
     }
     if (G.L.swap && G.L.slotKeys[G.sel] === e.key && !(rec && rec.key === e.key)) {
-      Font.draw(ctx, "Q", e.x + PW / 2, e.y - 17, { scale: 1, color: k.color, align: "center", alpha: 0.7 + 0.3 * Math.sin(t * 0.1) });
+      Font.draw(ctx, touchOn() ? "SWAP" : keyName(Input.bind.swap[0]), e.x + PW / 2, e.y - 17, { scale: 1, color: k.color, align: "center", alpha: 0.7 + 0.3 * Math.sin(t * 0.1) });
     }
   }
 
