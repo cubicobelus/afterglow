@@ -3,7 +3,9 @@
 const TouchUI = (() => {
   const A = App.state, B = Input.bind;
   const DEAD = 12, HINT_KEY = "afterglow.touchHints";
-  const T = { active: false };
+  // A quick tap is hard to stretch on glass, so a jump counts as held for at least this long (ms); holding still goes higher.
+  const T = { active: false, minJump: 160 };
+  let jumpUntil = 0;
   const touches = new Map(); // identifier -> { role, ox, x }
   let seen = 0, fsTried = false, lastT = 0, lastL = null, wasWon = false, lastTouch = 0, camSeeded = false;
   const hintGone = { move: false, jump: false };
@@ -41,7 +43,7 @@ const TouchUI = (() => {
     }
     setHeld("left", dx < -DEAD);
     setHeld("right", dx > DEAD);
-    setHeld("jump", jump);
+    setHeld("jump", jump || performance.now() < jumpUntil);
   }
   function releaseAll() {
     touches.clear();
@@ -109,6 +111,7 @@ const TouchUI = (() => {
       } else {
         touches.set(t.identifier, { role: "jump" });
         press("jump");
+        jumpUntil = performance.now() + T.minJump;
         hintGone.jump = true;
       }
     }
@@ -142,6 +145,7 @@ const TouchUI = (() => {
 
   const shown = (e, on, d) => { const v = on ? d || "flex" : "none"; if (e.style.display !== v) e.style.display = v; };
   function poll() {
+    if (jumpUntil && T.active && A.state === "play") sync(); // lets the minimum hold run out between touch events
     const port = T.active && innerHeight > innerWidth;
     if (port && A.state === "play") { A.state = "pause"; A.sel = 0; }
     if (!T.active || A.state !== "play") { if (touches.size) releaseAll(); }
@@ -161,7 +165,7 @@ const TouchUI = (() => {
     shown(bRec, on && !!(G.L && G.L.echoes && G.L.echoes.length)); // first levels have no echoes to record
     const rec = !!G.rec;
     if (bRec.dataset.rec !== String(rec)) { bRec.dataset.rec = String(rec); bRec.textContent = rec ? "STOP" : "REC"; bRec.classList.toggle("live", rec); }
-    const hints = on && seen < 3 && !G.won;
+    const hints = on && !G.won; // at each level start and after idle seconds, every level
     // Hints return after four idle seconds, so a player who tapped twice and lost them is not left guessing.
     const now = performance.now();
     if (!on || touches.size) lastTouch = now;

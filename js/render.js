@@ -2041,11 +2041,20 @@ const Render = (() => {
     }
     if (L.echoes.length) {
       // Up to eight slots fit with their names; more than that get narrow slots with a short name, or only the icon.
-      const n = L.echoes.length, compact = n > 8;
-      const gap = compact ? 2 : n > 5 ? 3 : 6, bw = compact ? Math.floor((SCREEN_W - 12 - (n - 1) * gap) / n) : n > 5 ? 72 : 76;
-      const total = n * bw + (n - 1) * gap;
-      // Touch draws the bar at 2x when it fits (sharp whole pixels, bigger targets) and lifts it clear of the home-indicator strip.
-      const zoom = touchOn() && total * 2 <= SCREEN_W - 16 ? 2 : 1, bottom = SCREEN_H - 6 - (touchOn() ? 6 : 0);
+      const n = L.echoes.length;
+      let compact = n > 8;
+      let gap = compact ? 2 : n > 5 ? 3 : 6, bw = compact ? Math.floor((SCREEN_W - 12 - (n - 1) * gap) / n) : n > 5 ? 72 : 76;
+      // Touch draws the bar at 2x (sharp whole pixels, bigger targets): full slots when they fit, otherwise narrow
+      // icon slots, and 1x only when even those would be too thin. It also lifts the bar clear of the home-indicator strip.
+      let zoom = 1;
+      if (touchOn()) {
+        if (n * bw + (n - 1) * gap <= (SCREEN_W - 16) / 2) zoom = 2;
+        else {
+          const w = Math.floor(((SCREEN_W - 16) / 2 - (n - 1) * 2) / n);
+          if (w >= 26) { compact = true; gap = 2; bw = Math.min(w, 60); zoom = 2; }
+        }
+      }
+      const total = n * bw + (n - 1) * gap, bottom = SCREEN_H - 6 - (touchOn() ? 6 : 0);
       const x0 = Math.round(-total / 2), y0 = -24;
       ctx.save();
       ctx.translate(SCREEN_W / 2, bottom);
@@ -2065,12 +2074,14 @@ const Render = (() => {
         ctx.strokeRect(x + 0.5, y0 + 0.5, bw - 1, 23);
         if (sel) { ctx.fillStyle = rgba(k.color, 0.14); ctx.fillRect(x + 1, y0 + 1, bw - 2, 22); }
         const sc = recording ? (Math.floor(T / 15) % 2 ? "#ff6b6b" : "#ffb0b0") : have ? k.color : "#6b7385";
-        const keyLabel = i < 9 ? String(i + 1) : i === 9 ? "0" : "";
+        const keyLabel = touchOn() ? "" : i < 9 ? String(i + 1) : i === 9 ? "0" : "";
         if (compact) {
           // the name's colour says the state: red while recording, the echo's colour when ready, grey when empty
           slotIcon(ctx, x + Math.round(bw / 2), y0 + 8, kind, T, have || recording);
           if (keyLabel) Font.draw(ctx, keyLabel, x + 2, y0 + 2, { scale: 1, color: "#9fa7b8", shadow: null });
-          if (bw >= 30) Font.draw(ctx, k.name.slice(0, bw >= 44 ? 4 : 3) + (L.dupKinds.has(kind) ? L.slotNum[i] : ""), x + Math.round(bw / 2), y0 + 15, { scale: 1, color: sc, shadow: null, align: "center" });
+          // the whole name when it fits (wide touch slots), else a short one
+          const num = L.dupKinds.has(kind) ? L.slotNum[i] : "", full = k.name + num;
+          if (bw >= 30) Font.draw(ctx, Font.width(full, 1) <= bw - 4 ? full : k.name.slice(0, bw >= 44 ? 4 : 3) + num, x + Math.round(bw / 2), y0 + 15, { scale: 1, color: sc, shadow: null, align: "center" });
           continue;
         }
         slotIcon(ctx, x + 14, y0 + 13, kind, T, have || recording);
