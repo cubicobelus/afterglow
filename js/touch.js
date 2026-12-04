@@ -23,13 +23,27 @@ const TouchUI = (() => {
   const hintJump = el("div", "tui-hint tui-jump", "JUMP", root);
   const mk = (id, cls, html) => { const b = el("div", "tui-btn " + cls, html, root); b.dataset.btn = id; return b; };
   const bRestart = mk("restart", "tui-restart", '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 3v5h-5"/></svg>');
-  const bClear = mk("clear", "tui-clear", '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg>');
   const bPause = mk("pause", "tui-pause", '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>');
   const bView = mk("camera", "tui-view", '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="6"/><path d="M15 15l5.5 5.5"/></svg>');
   const bRec = mk("record", "tui-rec", "REC");
   const bSwap = mk("swap", "tui-swap", "SWAP");
-  const portrait = el("div", "tui-portrait", "TURN YOUR PHONE SIDEWAYS");
-  const btns = [bRestart, bClear, bPause, bView, bRec, bSwap];
+  const portrait = el("div", "tui-portrait", "");
+  const pc = el("canvas", "tui-portrait-art", "", portrait);
+  // The sideways notice in the game's own pixel font, drawn small and scaled up whole.
+  let pcSize = "";
+  function drawPortrait() {
+    const size = innerWidth + "x" + innerHeight;
+    if (size === pcSize) return;
+    pcSize = size;
+    const w = 180, h = Math.round(w * innerHeight / innerWidth), x = pc.getContext("2d");
+    pc.width = w; pc.height = h;
+    x.fillStyle = "#05060e"; x.fillRect(0, 0, w, h);
+    Font.draw(x, "AFTERGLOW", w / 2, Math.round(h * 0.22), { scale: 2, color: "#ffe9a8", align: "center" });
+    Font.draw(x, "YOUR PAST SELVES CAN HELP", w / 2, Math.round(h * 0.22) + 22, { scale: 1, color: "#aab8dd", align: "center", shadow: null });
+    Font.draw(x, "TURN YOUR PHONE", w / 2, Math.round(h * 0.55), { scale: 1, color: "#ffe9a8", align: "center" });
+    Font.draw(x, "SIDEWAYS", w / 2, Math.round(h * 0.55) + 12, { scale: 1, color: "#ffe9a8", align: "center" });
+  }
+  const btns = [bRestart, bPause, bView, bRec, bSwap];
 
   const press = (name) => { const c = B[name][0]; if (c) { if (!Input.down[c]) Input.pressed[c] = true; } };
   const setHeld = (name, v) => { const c = B[name][0]; if (c) Input.down[c] = v; };
@@ -99,7 +113,7 @@ const TouchUI = (() => {
       }
       const slot = slotAt(t.clientX, t.clientY);
       if (slot >= 0) {
-        touches.set(t.identifier, { role: "slot" });
+        touches.set(t.identifier, { role: "slot", at: performance.now() });
         if (G.sel !== slot) { G.sel = slot; Sfx.play("ui"); }
         continue;
       }
@@ -159,6 +173,7 @@ const TouchUI = (() => {
     wasWon = G.won;
     const on = T.active && A.state === "play" && !port;
     shown(root, T.active, "block");
+    if (port) drawPortrait();
     shown(portrait, port);
     for (const b of btns) shown(b, on);
     shown(bSwap, on && !!(G.L && G.L.swap));
@@ -169,11 +184,18 @@ const TouchUI = (() => {
     // Hints return after four idle seconds, so a player who tapped twice and lost them is not left guessing.
     const now = performance.now();
     if (!on || touches.size) lastTouch = now;
-    if (hints && now - lastTouch > 4000) hintGone.move = hintGone.jump = false;
-    shown(bClear, on && Object.keys(G.echoes).length > 0);
+    // Holding a slot for half a second clears its echo (recording again already replaces it).
+    for (const t of touches.values()) {
+      if (t.role === "slot" && !t.done && now - t.at > 500) { t.done = true; tap("clear"); }
+    }
     bView.classList.toggle("lit", Render.cam.close);
-    hintMove.classList.toggle("off", !hints || hintGone.move);
-    hintJump.classList.toggle("off", !hints || hintGone.jump);
+    // A hidden hint starts fading back in after 3 idle seconds and is fully back at 5.
+    const idle = now - lastTouch;
+    for (const [h, key] of [[hintMove, "move"], [hintJump, "jump"]]) {
+      if (hints && hintGone[key] && idle >= 5000) hintGone[key] = false;
+      const o = !hints ? 0 : !hintGone[key] ? 1 : idle > 3000 ? (idle - 3000) / 2000 : 0;
+      if (h.style.opacity !== String(o)) h.style.opacity = String(o);
+    }
     requestAnimationFrame(poll);
   }
   requestAnimationFrame(poll);

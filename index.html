@@ -21,10 +21,9 @@
   .tui-btn.on { background: rgba(255,233,168,0.4); color: #05060e; }
   .tui-btn.lit { background: rgba(255,233,168,0.4); color: #05060e; }
   .tui-restart { top: calc(env(safe-area-inset-top) + 64px); left: calc(env(safe-area-inset-left) + 8px); }
-  .tui-clear { top: calc(env(safe-area-inset-top) + 120px); left: calc(env(safe-area-inset-left) + 8px); }
   .tui-pause { top: calc(env(safe-area-inset-top) + 8px); left: calc(env(safe-area-inset-left) + 8px); }
-  .tui-view { top: calc(env(safe-area-inset-top) + 64px); right: calc(env(safe-area-inset-right) + 8px); }
-  .tui-rec { top: calc(env(safe-area-inset-top) + 8px); right: calc(env(safe-area-inset-right) + 8px); font-size: 11px; border-color: rgba(255,107,107,0.7); color: rgba(255,150,150,0.95); background: rgba(255,60,60,0.12); }
+  .tui-view { top: calc(env(safe-area-inset-top) + 8px); right: calc(env(safe-area-inset-right) + 8px); }
+  .tui-rec { top: calc(env(safe-area-inset-top) + 64px); right: calc(env(safe-area-inset-right) + 8px); font-size: 11px; border-color: rgba(255,107,107,0.7); color: rgba(255,150,150,0.95); background: rgba(255,60,60,0.12); }
   .tui-rec.live { background: rgba(255,60,60,0.45); color: #fff; }
   .tui-rec.on { background: rgba(255,107,107,0.7); color: #05060e; }
   .tui-swap { top: calc(env(safe-area-inset-top) + 120px); right: calc(env(safe-area-inset-right) + 8px); font-size: 10px; }
@@ -32,18 +31,19 @@
   .tui-move { left: 14%; padding: 0 8px; }
   .tui-jump { right: 14%; font-size: 14px; justify-content: center; }
   .tui-hint.off { opacity: 0; }
-  .tui-portrait { position: fixed; inset: 0; z-index: 10; background: #05060e; color: #ffe9a8; font: bold 22px monospace; letter-spacing: 2px; text-align: center; display: none; align-items: center; justify-content: center; padding: 24px; touch-action: none; -webkit-user-select: none; user-select: none; }
+  .tui-portrait { position: fixed; inset: 0; z-index: 10; background: #05060e; color: #ffe9a8; font: bold 22px monospace; letter-spacing: 2px; text-align: center; display: none; align-items: center; justify-content: center; padding: 0; touch-action: none; -webkit-user-select: none; user-select: none; }
+  .tui-portrait-art { width: 100%; height: 100%; image-rendering: pixelated; display: block; }
 </style>
 </head>
 <body>
 <canvas id="game" width="640" height="360" tabindex="0"></canvas>
-<script src="js/levels.js?v=20261204"></script>
-<script src="js/solmap.js?v=20261204"></script>
-<script src="js/font.js?v=20261204"></script>
-<script src="js/audio.js?v=20261204"></script>
-<script src="js/engine.js?v=20261204"></script>
-<script src="js/render.js?v=20261204"></script>
-<script src="js/ui.js?v=20261204"></script>
-<script src="js/touch.js?v=20261204"></script>
+<script src="js/levels.js?v=20261204c"></script>
+<script src="js/solmap.js?v=20261204c"></script>
+<script src="js/font.js?v=20261204c"></script>
+<script src="js/audio.js?v=20261204c"></script>
+<script src="js/engine.js?v=20261204c"></script>
+<script src="js/render.js?v=20261204c"></script>
+<script src="js/ui.js?v=20261204c"></script>
+<script src="js/touch.js?v=20261204c"></script>
 </body>
 </html>
