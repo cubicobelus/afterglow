@@ -6,6 +6,8 @@ your path and then holds the spot where you stopped. Echoes press plates, carry 
 gravity, bounce you, ferry you and blow you across gaps. Plain HTML and JavaScript on a canvas, no build step,
 no dependencies. Every picture and sound is drawn or synthesized in code.
 
+![Afterglow title screen: a lighthouse at night over dark water.](preview.jpg)
+
 ## Play
 
 **[▶ Play in your browser](https://cubicobelus.github.io/afterglow/)**: nothing to download or install. It works on a
