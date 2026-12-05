@@ -8,7 +8,8 @@ no dependencies. Every picture and sound is drawn or synthesized in code.
 
 ## Play
 
-**[▶ Play in your browser](https://cubicobelus.github.io/afterglow/)**: nothing to download or install.
+**[▶ Play in your browser](https://cubicobelus.github.io/afterglow/)**: nothing to download or install. It works on a
+computer with a keyboard, and on phones and tablets held sideways with on-screen touch controls.
 
 To run it offline, download the repo and open `index.html` from a local web server (for example
 `python -m http.server` in the folder). Progress and settings are saved in your browser only.
@@ -37,7 +38,7 @@ what you recorded earlier can carry you or lead you through doors.
 | Calm | Silences every other echo power, and the wind vents, inside its ring. |
 | Mirror | Replays your path flipped left to right, starting on the other side of the room. |
 | Beam | Shoots a ray of light the way it faced: it opens gates, withers thorns and lights planks along its whole length. |
-| Reflector | A mirror that turns a beam round a corner, from an echo or from a turret in the wall. |
+| Reflector | Turns a beam round a corner, from an echo or from a turret in the wall. |
 | Pull | Draws you in and holds you, like a well, even in mid-air. |
 | Swing | Hangs a rope below itself. Swing on it and let go to be thrown far. |
 | Vine | Grows a column up from its feet. Hold jump to climb. |
@@ -51,6 +52,9 @@ what you recorded earlier can carry you or lead you through doors.
 
 Every level also scores up to three stars: finishing it, beating its par time, and using no more recordings than
 its par. A few levels hide a lantern worth finding.
+
+Stuck? **H** shows the level's hint, and the pause menu has a solution map for every level that shows where each
+echo ends up, in order. If you spend a long time on one level, the game points you to both.
 
 ## Controls
 
@@ -70,12 +74,18 @@ its par. A few levels hide a lantern worth finding.
 Every key above can be changed in Settings, which also has music and effects volume, a screen-shake switch, and a
 reset button that erases all saved times, stars, lanterns and settings.
 
+On a phone or tablet: hold the left half of the screen to walk (left or right of the ring) and tap or hold the right
+half to jump. The buttons in the corners are the menu, restart, view (zoom in or out), record and, where it is on,
+swap. Tap a slot at the bottom to pick it, or hold it to clear that echo. Hold your phone sideways.
+
 ## Checking the levels
 
 `tests/index.html` runs, through the real game engine, small checks of each mechanic, a layout check on every
 level, and a scripted solution for every level that must reach the exit (and pick up the level's lantern, if it
 has one). `tests/shortcuts.html` makes sure no level can be won by a bot that only runs right and jumps. Open them
-from a local web server. Adding or changing a level means writing or re-running its solution in `tests/solutions.js`.
+from a local web server. Adding or changing a level means writing or re-running its solution in `tests/solutions.js`
+or `tests/solutions2.js`, then opening `tests/solmap.html` and saving its text as `js/solmap.js` (the solution maps
+shown in the game); the tests fail on a level whose map is out of date.
 
 `tests/cheese.html` is a cheese hunt: a random player records a few random echoes and plays a random final run, and the page lists any level it manages to win (open it with `?only=3,5&secs=10`, and `?trial=SEED&only=3` replays one trial). A win in fewer recordings than the level's par is a candidate shortcut to look at.
 

@@ -183,7 +183,7 @@ const App = (() => {
     const LANTERN_MOVED = { "TRAMPOLINE": 6, "SUNKEN GATE": 8, "UNDER GLASS": 15 };
     const from = save.v || 1;
     const order = ORDERS[from] || ORDERS[2];
-    const redesigned = Object.assign({ "HALL OF MIRRORS": true }, REDESIGNED[from] || REDESIGNED[2]); // rebuilt in v14
+    const redesigned = Object.assign(from < 14 ? { "HALL OF MIRRORS": true } : {}, REDESIGNED[from] || REDESIGNED[2]); // rebuilt in v14
     const where = {};
     LEVELS.forEach((l, i) => { where[l.name] = i; });
     const moved = { v: SAVE_VERSION, done: [], best: {}, stars: {}, lanterns: {}, seen: save.seen || {} };
