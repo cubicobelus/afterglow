@@ -100,4 +100,8 @@ progress and settings in your browser's local storage.
 
 ## License
 
-MIT, see `LICENSE`.
+PolyForm Noncommercial 1.0.0, see `LICENSE`. You are welcome to play it, read the code, learn from it, fork it
+and share it for any noncommercial purpose. Commercial use, such as hosting it with ads or selling it, needs my
+permission.
+
+Versions up to and including the `last-mit` tag were released under the MIT License, and those versions stay MIT.
