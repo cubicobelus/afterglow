@@ -105,3 +105,4 @@ and share it for any noncommercial purpose. Commercial use, such as hosting it w
 permission.
 
 Versions up to and including the `last-mit` tag were released under the MIT License, and those versions stay MIT.
+Everything after it is under PolyForm Noncommercial, from 2026-12-13.
