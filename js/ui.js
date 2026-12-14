@@ -452,6 +452,44 @@ const App = (() => {
     return isIos ? ["FOR FULL SCREEN: SHARE, THEN ADD TO HOME SCREEN", "OR TAP THE PAGE ICON IN THE ADDRESS BAR AND HIDE TOOLBAR"] : ["FOR FULL SCREEN: BROWSER MENU, THEN ADD TO HOME SCREEN"];
   }
 
+  // The first screen on a fresh load that is not full screen yet. Browsers only allow full screen from a click or key,
+  // so the press that starts the game also asks for it: most players never see the game boxed inside the tab.
+  // Esc (or clicking the bottom line) plays in the window. Not shown in a frame (portals have their own full screen
+  // button), on iPhones and iPads (pages cannot go full screen), when installed, or under test automation
+  // (?start shows it anyway).
+  const coarse = () => !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+  function wantsStart() {
+    if (/[?&]start\b/.test(location.search)) return true;
+    if (navigator.webdriver || isIos) return false;
+    try { if (window.self !== window.top) return false; } catch (e) { return false; }
+    const mm = (q) => !!(window.matchMedia && window.matchMedia(q).matches);
+    return !(navigator.standalone || document.fullscreenElement || document.webkitFullscreenElement || mm("(display-mode: standalone)") || mm("(display-mode: fullscreen)"));
+  }
+
+  function leaveStart(full) {
+    if (full) enterFullscreen();
+    Sfx.play("ok");
+    A.state = "title";
+    A.sel = 0;
+    Input.clear();
+  }
+
+  function drawStart() {
+    drawTitleScene();
+    Font.draw(ctx, TITLE, 200, 30, { scale: 5, color: "#ffe9a8", align: "center" });
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    Render.glowAt(ctx, 200, 50, 120, "#ffb347", 0.12);
+    ctx.restore();
+    Font.draw(ctx, "YOUR PAST SELVES CAN HELP", 200, 78, { scale: 1, color: "#aab8dd", align: "center" });
+    const pulse = 0.75 + 0.25 * Math.sin(A.T * 0.06);
+    Font.draw(ctx, coarse() ? "TAP TO PLAY" : "CLICK TO PLAY", 200, 146, { scale: 2, color: "rgba(255,233,168," + pulse + ")", align: "center" });
+    if (!coarse()) Font.draw(ctx, "OR PRESS ENTER", 200, 170, { scale: 1, color: "#aab8dd", align: "center" });
+    Font.draw(ctx, "THE GAME GOES FULL SCREEN", 200, coarse() ? 170 : 184, { scale: 1, color: "rgba(200,210,235,0.6)", align: "center" });
+    if (!coarse()) Font.draw(ctx, "ESC: PLAY IN THE WINDOW", 200, SCREEN_H - 22, { scale: 1, color: "rgba(200,210,235,0.5)", align: "center" });
+    Font.draw(ctx, "A GAME BY CUBICOBELUS", SCREEN_W - 8, SCREEN_H - 12, { scale: 1, color: "rgba(200,210,235,0.45)", align: "right" });
+  }
+
   const hasSolMap = () => typeof SOLMAP !== "undefined" && !!(SOLMAP[LEVELS[A.idx].name] || []).length;
 
   function pauseItems() {
@@ -1339,6 +1377,7 @@ const App = (() => {
     ctx.imageSmoothingEnabled = false;
     switch (A.state) {
       case "title": drawTitle(A.hits); break;
+      case "start": drawStart(); break;
       case "settings": drawSettings(A.hits); break;
       case "diary": drawDiary(A.hits); break;
       case "keys": drawKeys(A.hits); break;
@@ -1361,13 +1400,14 @@ const App = (() => {
       ctx.globalAlpha = 1;
     }
     drawEscRing(ctx);
+    tintStrips();
     if (A.fade > 0) {
       ctx.fillStyle = "rgba(0,0,0," + A.fade + ")";
       ctx.fillRect(0, 0, SCREEN_W, SCREEN_H);
     }
     // A hand over anything that can be clicked, worked out every frame so it follows screen changes under a still mouse.
     const m = A.mouse, over = A.hits.some((h) => (h.act || h.level !== undefined) && m.x >= h.x && m.x < h.x + h.w && m.y >= h.y && m.y < h.y + h.h);
-    const cur = A.state === "play" ? "none" : over ? "pointer" : "";
+    const cur = A.state === "play" ? "none" : over || A.state === "start" ? "pointer" : "";
     if (canvas.style.cursor !== cur) canvas.style.cursor = cur;
   }
 
@@ -1390,6 +1430,7 @@ const App = (() => {
   canvas.addEventListener("mousedown", (e) => {
     Sfx.resume();
     const p = toCanvas(e);
+    if (A.state === "start") { if (e.button === 0) leaveStart(!(p.y > SCREEN_H - 36 && !coarse())); return; }
     for (const h of A.hits) {
       if (p.x >= h.x && p.x < h.x + h.w && p.y >= h.y && p.y < h.y + h.h) {
         if (A.fadeTarget === 1 || A.rebind) return;
@@ -1496,6 +1537,10 @@ const App = (() => {
     Sfx.resume();
     if (e.code === "Escape" && !e.repeat && escLocked && fsElement()) escDownAt = performance.now();
     if (e.repeat || A.rebind) return;
+    if (A.state === "start") {
+      if (!["ShiftLeft", "ShiftRight", "ControlLeft", "ControlRight", "AltLeft", "AltRight", "MetaLeft", "MetaRight", "Tab"].includes(e.code)) leaveStart(e.code !== "Escape");
+      return;
+    }
     if (Input.bind.fullscreen.includes(e.code)) { toggleFullscreen(); return; }
     if (e.code === "Escape" && fsElement() && !escLocked) {
       Input.pressed.Escape = false;
@@ -1520,6 +1565,21 @@ const App = (() => {
   }
   window.addEventListener("resize", fit);
   fit();
+  if (wantsStart()) A.state = "start";
+
+  // In a window the game sits in a box. The strips around it take the scene's own sky, darkened, so they read as part
+  // of the picture instead of black bars. The page style is only touched when the colours change.
+  const dimHex = (h, k) => "rgb(" + [1, 3, 5].map((i) => Math.round(parseInt(h.slice(i, i + 2), 16) * k)).join(",") + ")";
+  const PLAY_STATES = ["play", "pause", "complete", "chapter", "solmap"];
+  const PLAIN_STATES = ["settings", "diary", "keys", "select"];
+  let stripBg = "";
+  function tintStrips() {
+    let top = "#050827", bot = "#2c4a80"; // the title sky
+    if (PLAY_STATES.includes(A.state) && LEVELS[A.idx]) { const p = CHAPTERS[LEVELS[A.idx].chapter].pal; top = p.bg1; bot = p.bg2; }
+    else if (PLAIN_STATES.includes(A.state)) { top = "#0a0e22"; bot = "#18284a"; }
+    const bg = "linear-gradient(" + dimHex(top, 0.6) + "," + dimHex(bot, 0.6) + ")";
+    if (bg !== stripBg) { stripBg = bg; document.body.style.background = bg; }
+  }
 
   // Leaving fullscreen with Esc never reaches the game, so pause instead of losing the moment.
   function onFullscreenChange() {
