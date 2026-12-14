@@ -15,13 +15,45 @@ const App = (() => {
   const SAVE_VERSION = 22;
   let save = { done: [], best: {}, stars: {}, lanterns: {}, seen: {} };
   let hadSave = false;
+  // A save that is damaged or edited by hand loads with its broken parts emptied rather than stopping the game.
+  const isObj = (o) => !!o && typeof o === "object" && !Array.isArray(o);
+  function cleanSave(s) {
+    if (!isObj(s)) return null;
+    if (!Array.isArray(s.done)) s.done = isObj(s.done) ? Object.keys(s.done).reduce((a, k) => { if (s.done[k]) a[k] = true; return a; }, []) : [];
+    for (const k of ["best", "stars", "lanterns", "seen"]) if (!isObj(s[k])) s[k] = {};
+    for (const i in s.best) if (typeof s.best[i] !== "number" || !isFinite(s.best[i])) delete s.best[i];
+    for (const i in s.stars) if (!Array.isArray(s.stars[i])) delete s.stars[i];
+    if (s.v !== undefined && typeof s.v !== "number") delete s.v;
+    return s;
+  }
   try {
     const raw = localStorage.getItem(SAVE_KEY);
-    if (raw) { save = Object.assign(save, JSON.parse(raw)); hadSave = true; }
-  } catch (e) { /* storage unavailable */ }
+    const s = raw ? cleanSave(JSON.parse(raw)) : null;
+    if (s) { save = Object.assign(save, s); hadSave = true; }
+  } catch (e) { /* storage unavailable or not JSON */ }
+  // Two tabs of the game share one save. Each write first takes in what the other tab has stored (progress only ever
+  // grows: done, stars and lanterns add up, the best time is the lower), so neither tab wipes the other's results.
+  function mergeSave(o) {
+    if (!o || o.v !== save.v) return false;
+    let changed = false;
+    o.done.forEach((d, i) => { if (d && !save.done[i]) { save.done[i] = true; changed = true; } });
+    for (const i in o.best) if (save.best[i] === undefined || o.best[i] < save.best[i]) { save.best[i] = o.best[i]; changed = true; }
+    for (const i in o.stars) {
+      const a = save.stars[i] || [], m = o.stars[i].map((v, k) => !!v || !!a[k]);
+      if (m.some((v, k) => v !== !!a[k])) { save.stars[i] = m; changed = true; }
+    }
+    for (const k of ["lanterns", "seen"]) for (const i in o[k]) if (o[k][i] && !save[k][i]) { save[k][i] = true; changed = true; }
+    return changed;
+  }
+  function storedSave() {
+    try { const raw = localStorage.getItem(SAVE_KEY); return raw ? cleanSave(JSON.parse(raw)) : null; } catch (e) { return null; }
+  }
   function persist() {
+    mergeSave(storedSave());
     try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { /* ignore */ }
   }
+  // Results won in another tab show up here at once.
+  window.addEventListener("storage", (e) => { if (e.key === SAVE_KEY && e.newValue) { try { mergeSave(cleanSave(JSON.parse(e.newValue))); } catch (err) { /* ignore */ } } });
   // Saves are keyed by level number, so when the level list changes the old result has to follow its level by name.
   if (hadSave && (!save.v || save.v < SAVE_VERSION)) {
     const ORDERS = {
@@ -214,7 +246,9 @@ const App = (() => {
     save = moved;
     persist();
   }
-  save.v = SAVE_VERSION;
+  // A save from a newer version of the game (an old copy still cached) keeps its number, so the newer game can still
+  // read it the right way later.
+  if (!(save.v > SAVE_VERSION)) save.v = SAVE_VERSION;
   // A best time that shows the same as par earns the time star; saves from before that rule get it here.
   let parFixed = false;
   LEVELS.forEach((l, i) => {
@@ -251,7 +285,10 @@ const App = (() => {
       if (typeof s.music === "number") Settings.music = Math.max(0, Math.min(1, s.music));
       if (typeof s.sfx === "number") Settings.sfx = Math.max(0, Math.min(1, s.sfx));
       if (typeof s.shake === "boolean") Settings.shake = s.shake;
-      if (s.keys) for (const k in DEFAULT_BIND) if (Array.isArray(s.keys[k]) && s.keys[k].length) Input.bind[k] = s.keys[k].slice(0, 3);
+      if (s.keys) for (const k in DEFAULT_BIND) {
+        const codes = Array.isArray(s.keys[k]) ? s.keys[k].filter((c) => typeof c === "string" && c) : [];
+        if (codes.length) Input.bind[k] = codes.slice(0, 3);
+      }
       // Saved settings from before click and K were added: an untouched record key picks up the new defaults.
       if (s.keys && Array.isArray(s.keys.record) && s.keys.record.length === 1 && s.keys.record[0] === "KeyE") Input.bind.record = DEFAULT_BIND.record.slice();
     }
@@ -1457,6 +1494,9 @@ const App = (() => {
     if (A.state === "pageturn" && A.turnT > 60) finishPageTurn();
   });
 
+  // On the start screen a click in the strips beside the game counts too.
+  document.addEventListener("mousedown", (e) => { if (A.state === "start" && e.button === 0 && e.target !== canvas) { Sfx.resume(); leaveStart(true); } });
+
   // ---------------------------------------------------------------- fullscreen
   // Browsers only allow fullscreen from a key press or click, so it is requested straight from the event handlers.
   const fsElement = () => document.fullscreenElement || document.webkitFullscreenElement;
@@ -1538,7 +1578,9 @@ const App = (() => {
     if (e.code === "Escape" && !e.repeat && escLocked && fsElement()) escDownAt = performance.now();
     if (e.repeat || A.rebind) return;
     if (A.state === "start") {
-      if (!["ShiftLeft", "ShiftRight", "ControlLeft", "ControlRight", "AltLeft", "AltRight", "MetaLeft", "MetaRight", "Tab"].includes(e.code)) leaveStart(e.code !== "Escape");
+      // Only a plain key starts: browser shortcuts (Ctrl+R, F5, F12), modifiers and media keys are left alone.
+      if (e.code === "Escape") leaveStart(false);
+      else if (!e.ctrlKey && !e.metaKey && !e.altKey && /^(Key|Digit|Arrow|Numpad)|^(Space|Enter)$/.test(e.code)) leaveStart(true);
       return;
     }
     if (Input.bind.fullscreen.includes(e.code)) { toggleFullscreen(); return; }

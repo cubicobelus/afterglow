@@ -153,7 +153,9 @@ const TouchUI = (() => {
   window.addEventListener("touchcancel", end, { capture: true });
   window.addEventListener("blur", releaseAll);
   document.addEventListener("visibilitychange", releaseAll);
-  window.addEventListener("keydown", () => { T.active = false; releaseAll(); }, true);
+  // A key press switches back to keyboard play. Releasing only when touch was in use matters: releaseAll() lifts the
+  // first left, right and jump keys, which would drop an arrow key the player is still holding.
+  window.addEventListener("keydown", () => { if (!T.active) return; T.active = false; releaseAll(); }, true);
   for (const ev of ["contextmenu", "gesturestart", "dragstart"]) document.addEventListener(ev, (e) => { if (T.active) e.preventDefault(); });
 
   // Buttons stand in columns in the dark strips beside the game (phones). When the game fills the width (iPad), they
