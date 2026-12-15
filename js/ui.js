@@ -531,7 +531,7 @@ const App = (() => {
   const hasSolMap = () => typeof SOLMAP !== "undefined" && !!(SOLMAP[LEVELS[A.idx].name] || []).length;
 
   // Hints may hold {record} and {swap}: the player's own keys for those actions.
-  const hintText = (h) => h.replace("{record}", () => keyName(Input.bind.record[0])).replace("{swap}", () => keyName(Input.bind.swap[0]));
+  const hintText = (h) => h.replace(/{record}/g, () => keyName(Input.bind.record[0])).replace(/{swap}/g, () => keyName(Input.bind.swap[0]));
 
   function pauseItems() {
     return [
@@ -1533,7 +1533,7 @@ const App = (() => {
       if (p && p.then) {
         p.then(() => lockEsc()).then(() => {
           const f = keyName(Input.bind.fullscreen[0]);
-          A.toast = { text: escLocked ? "HOLD ESC OR PRESS " + f + " TO LEAVE FULLSCREEN" : f + " OR ESC LEAVE FULLSCREEN", t: A.T };
+          A.toast = { text: escLocked ? "HOLD ESC OR PRESS " + f + " TO LEAVE FULLSCREEN" : "PRESS " + f + " OR ESC TO LEAVE FULLSCREEN", t: A.T };
         }).catch(() => { /* refused: stay windowed */ });
       }
     } catch (e) { /* refused: stay windowed */ }
