@@ -135,7 +135,7 @@ def(0, "FIRST STEPS", {
 
 def(0, "THE PLATE", {
   unlock: "shade", echoes: ["shade"], recMax: 8,
-  hint: "PRESS E TO RECORD. WALK TO THE PLATE. PRESS E AGAIN. YOUR ECHO WILL HOLD IT FOR YOU.",
+  hint: "PRESS {record} TO RECORD. WALK TO THE PLATE. PRESS {record} AGAIN. YOUR ECHO WILL HOLD IT FOR YOU.",
   touchHint: "TAP REC TO RECORD. WALK TO THE PLATE. TAP STOP. YOUR ECHO WILL HOLD IT FOR YOU.",
 }, (g) => {
   g.base();
@@ -301,7 +301,7 @@ def(1, "UNDER GLASS", {
 
 def(1, "THREE PANES", {
   echoes: ["phase", "phase"], recMax: 16,
-  hint: "THREE WALLS AND TWO PHASES. ONE CIRCLE IS WIDE ENOUGH FOR TWO WALLS IF YOU STAND BETWEEN THEM.",
+  hint: "THREE WALLS AND TWO PHASES. ONE RING IS WIDE ENOUGH FOR TWO WALLS IF YOU STAND BETWEEN THEM.",
 }, (g) => {
   g.base();
   g.set(2, 14, "@");
@@ -435,7 +435,7 @@ def(2, "TRAMPOLINE", {
 
 def(2, "SKYHOOK", {
   echoes: ["spring"], recMax: 8,
-  hint: "A SPRING CAN HANG IN THE AIR TOO. RECORD ONE IN MID JUMP AND LAND ON IT.",
+  hint: "A SPRING CAN HANG IN THE AIR TOO. RECORD ONE IN MID-AIR AND LAND ON IT.",
 }, (g) => {
   g.base();
   g.set(2, 14, "@");
@@ -696,7 +696,7 @@ def(3, "CHORUS", {
 // The puppet comes first (it needs no swap). Swap (Q) is on in the levels that show the swap sign, which are the ones after Other Side.
 def(4, "REFLECTION", {
   unlock: "mirror", echoes: ["mirror"], recMax: 8,
-  hint: "THE PLATE IS IN A ROOM YOU CANNOT ENTER. YOUR PUPPET STARTS ON THE OTHER SIDE OF THE ROOM AND WALKS THE OPPOSITE WAY.",
+  hint: "THE PLATE IS IN A ROOM YOU CANNOT ENTER. YOUR MIRROR STARTS ON THE OTHER SIDE OF THE ROOM AND WALKS THE OPPOSITE WAY.",
 }, (g) => {
   g.base();
   g.set(3, 14, "@");
@@ -709,7 +709,7 @@ def(4, "REFLECTION", {
 
 def(4, "OTHER SIDE", {
   echoes: ["shade", "mirror"], recMax: 24,
-  hint: "THE PLATE IS ON TOP OF THE FAR BLOCK, WHICH YOU CANNOT REACH. WHEREVER YOU STAND, YOUR PUPPET STANDS ON THE OTHER SIDE OF THE ROOM AT THE SAME HEIGHT.",
+  hint: "THE PLATE IS ON TOP OF THE FAR BLOCK, WHICH YOU CANNOT REACH. WHEREVER YOU STAND, YOUR MIRROR STANDS ON THE OTHER SIDE OF THE ROOM AT THE SAME HEIGHT.",
 }, (g) => {
   g.base();
   g.set(3, 14, "@");
@@ -723,7 +723,7 @@ def(4, "OTHER SIDE", {
 
 def(4, "LEAPFROG", {
   unlock: "swap", echoes: ["glow"], recMax: 8, swap: true,
-  hint: "THE BRIDGE IS LONGER THAN ONE LIGHT. WALK TO THE EDGE OF THE LIGHT, THEN PRESS Q.",
+  hint: "THE BRIDGE IS LONGER THAN ONE LIGHT. WALK TO THE EDGE OF THE LIGHT, THEN PRESS {swap}.",
   touchHint: "THE BRIDGE IS LONGER THAN ONE LIGHT. WALK TO THE EDGE OF THE LIGHT, THEN TAP SWAP.",
 }, (g) => {
   g.base();
@@ -778,7 +778,7 @@ def(4, "GLASS CEILING", {
 
 def(4, "STEP THROUGH", {
   echoes: ["mirror"], recMax: 12, swap: true,
-  hint: "THE WALL GOES ALL THE WAY UP, AND YOUR PUPPET IS ON THE OTHER SIDE OF IT. WHAT YOU SWAP WITH TAKES YOUR PLACE, AND STAYS THERE.",
+  hint: "THE WALL GOES ALL THE WAY UP, AND YOUR MIRROR IS ON THE OTHER SIDE OF IT. WHAT YOU SWAP WITH TAKES YOUR PLACE, AND STAYS THERE.",
 }, (g) => {
   g.base();
   // The block on the left keeps you from standing anywhere whose mirror image is past the door.
@@ -793,7 +793,7 @@ def(4, "STEP THROUGH", {
 
 def(4, "PASSENGER", {
   echoes: ["shade", "mirror"], recMax: 24,
-  hint: "THE DOOR ANSWERS TO THE PLATE BY THE WALL, AND NOTHING STANDS ON THE SPIKES. YOUR PUPPET WALKS WHERE YOU WALK, SEEN IN THE GLASS, AND IT DOES NOT NEED A FLOOR. ANYTHING THAT WALKS CAN CARRY YOU.",
+  hint: "THE DOOR ANSWERS TO THE PLATE BY THE WALL, AND NOTHING STANDS ON THE SPIKES. YOUR MIRROR WALKS WHERE YOU WALK, SEEN IN THE GLASS, AND IT DOES NOT NEED A FLOOR. ANYTHING THAT WALKS CAN CARRY YOU.",
 }, (g) => {
   g.base();
   g.set(4, 14, "@");
@@ -807,7 +807,7 @@ def(4, "PASSENGER", {
 
 def(4, "THE LENS", {
   echoes: ["mirror", "mirror", "mirror", "mirror"], recMax: 40, swap: true,
-  hint: "THE WALL SPLITS THE TOWER IN TWO AND NO LEDGE CAN BE JUMPED TO FROM THE ONE BELOW IT. EACH PUPPET IS RECORDED BY CLIMBING AS HIGH AS THE LAST ONE TAKES YOU, THEN ONE JUMP MORE. WHERE YOU JUMP FROM DECIDES WHERE YOU LAND.",
+  hint: "THE WALL SPLITS THE TOWER IN TWO AND NO LEDGE CAN BE JUMPED TO FROM THE ONE BELOW IT. EACH MIRROR IS RECORDED BY CLIMBING AS HIGH AS THE LAST ONE TAKES YOU, THEN ONE JUMP MORE. WHERE YOU JUMP FROM DECIDES WHERE YOU LAND.",
 }, (g) => {
   g.base();
   g.set(2, 14, "@");
@@ -824,7 +824,7 @@ def(4, "THE LENS", {
 
 def(4, "OVER THE WALL", {
   bonus: 20, echoes: ["spring", "mirror"], recMax: 24, swap: true,
-  hint: "THE WALL GOES TO THE CEILING AND THE LEDGE IS HIGH, AND THE DOOR UP THERE WANTS THE PLATE UNDER THE LOW ROOF. YOUR PUPPET HANGS WHEREVER YOU STOP, SEEN IN THE GLASS, AND IT STAYS THERE AFTER WHATEVER LIFTED YOU HAS GONE.",
+  hint: "THE WALL GOES TO THE CEILING AND THE LEDGE IS HIGH, AND THE DOOR UP THERE WANTS THE PLATE UNDER THE LOW ROOF. YOUR MIRROR HANGS WHEREVER YOU STOP, SEEN IN THE GLASS, AND IT STAYS THERE AFTER WHATEVER LIFTED YOU HAS GONE.",
 }, (g) => {
   g.base();
   g.set(2, 14, "@");
@@ -980,7 +980,7 @@ def(5, "PULSE", {
 // ================================================================ tier 7: the wreck (pull, cargo platforms)
 def(6, "GRAPPLE", {
   unlock: "pull", echoes: ["pull"], recMax: 8,
-  hint: "THE GAP IS TOO WIDE TO JUMP. RECORD A PULL IN THE AIR OVER THE MIDDLE: IT CATCHES YOU MID JUMP AND HOLDS YOU THERE.",
+  hint: "THE GAP IS TOO WIDE TO JUMP. RECORD A PULL IN THE AIR OVER THE MIDDLE: IT CATCHES YOU MID-AIR AND HOLDS YOU THERE.",
 }, (g) => {
   g.base();
   g.set(2, 14, "@");
@@ -1062,7 +1062,7 @@ def(6, "HAUL ACROSS", {
 
 def(6, "FLING", {
   echoes: ["pull", "swing"], recMax: 16,
-  hint: "THE FAR BANK IS FURTHER THAN ANY ROPE YOU CAN HANG FROM THE EDGE CAN THROW YOU. A WELL CARRIES YOU OUT TO WHERE A ROPE CAN HANG.",
+  hint: "THE FAR BANK IS FARTHER THAN A ROPE HUNG FROM THE EDGE CAN THROW YOU. A WELL CARRIES YOU OUT TO WHERE A ROPE CAN HANG.",
 }, (g) => {
   g.base();
   g.set(2, 14, "@");
@@ -1491,7 +1491,7 @@ def(9, "GOLD SEAL", {
 
 def(9, "GILDED GLASS", {
   echoes: ["phase", "beam", "shift"], recMax: 40,
-  hint: "GLASS, THORNS AND A BRIDGE THAT ISN'T THERE. LIGHT GOES THROUGH GLASS, AND SO DO YOU, IF YOU OPEN IT FIRST.",
+  hint: "GLASS, THORNS AND A BRIDGE THAT IS NOT THERE. LIGHT GOES THROUGH GLASS, AND SO DO YOU, IF YOU OPEN IT FIRST.",
 }, (g) => {
   g.base();
   g.set(2, 14, "@");
@@ -1643,7 +1643,7 @@ def(10, "THE OTHER HALF", {
 });
 def(10, "CROSSCURRENT", {
   cols: 48, rows: 27, echoes: ["mirror", "spring", "tide"], recMax: 60, swap: true,
-  hint: "A SWAP MADE WHILE RECORDING STAYS IN THE RECORDING. THE PUPPET CANNOT BE IN TWO PLACES.",
+  hint: "A SWAP MADE WHILE RECORDING STAYS IN THE RECORDING. THE MIRROR CANNOT BE IN TWO PLACES.",
 }, (g) => {
   g.base();
   g.set(2, 21, "@");
@@ -1658,7 +1658,7 @@ def(10, "CROSSCURRENT", {
 });
 def(10, "HANDOFF", {
   cols: 48, rows: 27, echoes: ["mirror", "spring", "phase"], recMax: 40, swap: true,
-  hint: "THE PUPPET GOES WHERE YOUR PATH GOES, FLIPPED, BUT ONLY FOR A MOMENT. WHAT A SWAP TAKES YOU TO DEPENDS ON WHEN YOU MAKE IT.",
+  hint: "THE MIRROR GOES WHERE YOUR PATH GOES, FLIPPED, BUT ONLY FOR A MOMENT. WHAT A SWAP TAKES YOU TO DEPENDS ON WHEN YOU MAKE IT.",
 }, (g) => {
   g.base();
   g.set(2, 21, "@");

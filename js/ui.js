@@ -12,6 +12,7 @@ const App = (() => {
   // ---------------------------------------------------------------- save
   const SAVE_KEY = "afterglow.save";
   const SETTINGS_KEY = "afterglow.settings";
+  // Saves are keyed by level index. If LEVELS names or order change, bump this and add ORDERS[n]; tests/mechanics.js (save order) checks it.
   const SAVE_VERSION = 22;
   let save = { done: [], best: {}, stars: {}, lanterns: {}, seen: {} };
   let hadSave = false;
@@ -367,7 +368,7 @@ const App = (() => {
   // ---------------------------------------------------------------- cards
   // Cards show once ever: a tier card on its first level, and an echo card on the level that unlocks it.
   const ABILITIES = {
-    swap: { name: "SWAP", color: "#ffffff", blurb: "PRESS Q TO TRADE PLACES WITH THE SELECTED ECHO. IT TAKES YOUR SPOT.", emblem: null },
+    swap: { name: "SWAP", color: "#ffffff", emblem: null },
   };
 
   function cardsFor(i) {
@@ -486,7 +487,7 @@ const App = (() => {
   function fsTip() {
     const mm = (q) => !!(window.matchMedia && window.matchMedia(q).matches);
     if (navigator.standalone || document.fullscreenElement || document.webkitFullscreenElement || mm("(display-mode: standalone)") || mm("(display-mode: fullscreen)")) return null;
-    return isIos ? ["FOR FULL SCREEN: SHARE, THEN ADD TO HOME SCREEN", "OR TAP THE PAGE ICON IN THE ADDRESS BAR AND HIDE TOOLBAR"] : ["FOR FULL SCREEN: BROWSER MENU, THEN ADD TO HOME SCREEN"];
+    return isIos ? ["FOR FULLSCREEN: SHARE, THEN ADD TO HOME SCREEN", "OR TAP THE PAGE ICON IN THE ADDRESS BAR AND HIDE TOOLBAR"] : ["FOR FULLSCREEN: BROWSER MENU, THEN ADD TO HOME SCREEN"];
   }
 
   // The first screen on a fresh load that is not full screen yet. Browsers only allow full screen from a click or key,
@@ -522,12 +523,15 @@ const App = (() => {
     const pulse = 0.75 + 0.25 * Math.sin(A.T * 0.06);
     Font.draw(ctx, coarse() ? "TAP TO PLAY" : "CLICK TO PLAY", 200, 146, { scale: 2, color: "rgba(255,233,168," + pulse + ")", align: "center" });
     if (!coarse()) Font.draw(ctx, "OR PRESS ENTER", 200, 170, { scale: 1, color: "#aab8dd", align: "center" });
-    Font.draw(ctx, "THE GAME GOES FULL SCREEN", 200, coarse() ? 170 : 184, { scale: 1, color: "rgba(200,210,235,0.6)", align: "center" });
+    Font.draw(ctx, "THE GAME GOES FULLSCREEN", 200, coarse() ? 170 : 184, { scale: 1, color: "rgba(200,210,235,0.6)", align: "center" });
     if (!coarse()) Font.draw(ctx, "ESC: PLAY IN THE WINDOW", 200, SCREEN_H - 22, { scale: 1, color: "rgba(200,210,235,0.5)", align: "center" });
     Font.draw(ctx, "A GAME BY CUBICOBELUS", SCREEN_W - 8, SCREEN_H - 12, { scale: 1, color: "rgba(200,210,235,0.45)", align: "right" });
   }
 
   const hasSolMap = () => typeof SOLMAP !== "undefined" && !!(SOLMAP[LEVELS[A.idx].name] || []).length;
+
+  // Hints may hold {record} and {swap}: the player's own keys for those actions.
+  const hintText = (h) => h.replace("{record}", () => keyName(Input.bind.record[0])).replace("{swap}", () => keyName(Input.bind.swap[0]));
 
   function pauseItems() {
     return [
@@ -627,7 +631,7 @@ const App = (() => {
 
   const KEY_ROWS = [
     ["left", "MOVE LEFT"], ["right", "MOVE RIGHT"], ["jump", "JUMP"], ["record", "RECORD"], ["swap", "SWAP"],
-    ["restart", "RESTART"], ["clear", "CLEAR ECHO"], ["hint", "HINT"], ["pause", "PAUSE"], ["fullscreen", "FULLSCREEN"], ["camera", "CAMERA"],
+    ["restart", "RESTART"], ["clear", "CLEAR"], ["hint", "HINT"], ["pause", "MENU"], ["fullscreen", "FULLSCREEN"], ["camera", "VIEW"],
   ];
 
   function keyItems() {
@@ -999,7 +1003,7 @@ const App = (() => {
     menu(titleItems(), hits, 200, 150, 28);
     const tip = touchOn() ? fsTip() : null;
     if (tip) tip.forEach((ln, i) => Font.draw(ctx, ln, 200, SCREEN_H - 22 - (tip.length - 1 - i) * 12, { scale: 1, color: "rgba(200,210,235,0.5)", align: "center" }));
-    else Font.draw(ctx, touchOn() ? "TAP TO CHOOSE" : "ARROWS OR WASD + ENTER   F FULLSCREEN", 200, SCREEN_H - 22, { scale: 1, color: "rgba(200,210,235,0.5)", align: "center" });
+    else Font.draw(ctx, touchOn() ? "TAP TO CHOOSE" : "ARROWS OR WASD + ENTER   " + keyName(Input.bind.fullscreen[0]) + " FULLSCREEN", 200, SCREEN_H - 22, { scale: 1, color: "rgba(200,210,235,0.5)", align: "center" });
     Font.draw(ctx, "A GAME BY CUBICOBELUS", SCREEN_W - 8, SCREEN_H - 12, { scale: 1, color: "rgba(200,210,235,0.45)", align: "right" });
     const sx = totalStars(), lx = totalLanternsGot();
     if (sx || lx) Font.draw(ctx, "STARS " + sx + "/" + (gameLevels * 3) + "   LANTERNS " + lx + "/" + totalLanterns, 200, 96, { scale: 1, color: "#ffd35a", align: "center" });
@@ -1179,7 +1183,7 @@ const App = (() => {
     if (pageShut) {
       drawCalmWater(12, 42, SCREEN_W - 24, SCREEN_H - 100);
       Font.draw(ctx, A.page === 1 ? "FINISH PAGE ONE TO CROSS THE WATER" : "FINISH PAGE TWO TO SEE THE AFTERGLOW", SCREEN_W / 2, 150, { scale: 1, color: "#9fb8c0", align: "center" });
-      if (!touchOn()) Font.draw(ctx, "ARROWS MOVE   1 2 3 OR CLICK FOR PAGES   ESC BACK", SCREEN_W / 2, SCREEN_H - 20, { scale: 1, color: "rgba(200,210,235,0.5)", align: "center" });
+      if (!touchOn()) Font.draw(ctx, "ARROWS MOVE   Q E 1 2 3 OR CLICK FOR PAGES   ESC BACK", SCREEN_W / 2, SCREEN_H - 20, { scale: 1, color: "rgba(200,210,235,0.5)", align: "center" });
       return;
     }
     const pageTiers = tiersOnPage(A.page), soloTier = pageTiers.length === 1 && tierLevels[pageTiers[0]].length ? pageTiers[0] : -1;
@@ -1244,7 +1248,7 @@ const App = (() => {
     }
     Font.draw(ctx, line, SCREEN_W / 2, SCREEN_H - 38, { scale: 1, color: "#e8e2d0", align: "center" });
     Font.draw(ctx, "STARS " + totalStars() + "/" + (gameLevels * 3) + "   LANTERNS " + totalLanternsGot() + "/" + totalLanterns, SCREEN_W - 10, 10, { scale: 1, color: "#ffd35a", align: "right" });
-    if (!touchOn()) Font.draw(ctx, "ARROWS MOVE   ENTER PLAY   1 2 3 OR CLICK FOR PAGES   ESC BACK", SCREEN_W / 2, SCREEN_H - 20, { scale: 1, color: "rgba(200,210,235,0.5)", align: "center" });
+    if (!touchOn()) Font.draw(ctx, "ARROWS MOVE   ENTER PLAY   Q E 1 2 3 OR CLICK FOR PAGES   ESC BACK", SCREEN_W / 2, SCREEN_H - 20, { scale: 1, color: "rgba(200,210,235,0.5)", align: "center" });
   }
 
   function drawCard() {
@@ -1303,7 +1307,7 @@ const App = (() => {
     const autoHint = !!L.def.unlock || !!L.def.autoHint || L.chapter === 0;
     const hintOn = A.hintForce > 0 || (autoHint && A.hintT > 90 && A.hintT < 90 + 720 && L.hint);
     if (hintOn && L.hint) {
-      const lines = Font.wrap(touchOn() && L.touchHint ? L.touchHint : L.hint, 380, 1);
+      const lines = Font.wrap(hintText(touchOn() && L.touchHint ? L.touchHint : L.hint), 380, 1);
       const h = lines.length * 10 + 8, w = 392;
       const fadeIn = Math.min(1, (A.hintT - 90) / 20), fadeOut = A.hintForce > 0 ? 1 : Math.max(0, Math.min(1, (90 + 720 - A.hintT) / 30));
       const a = A.hintForce > 0 ? 1 : Math.min(fadeIn, fadeOut);
@@ -1529,7 +1533,7 @@ const App = (() => {
       if (p && p.then) {
         p.then(() => lockEsc()).then(() => {
           const f = keyName(Input.bind.fullscreen[0]);
-          A.toast = { text: escLocked ? "HOLD ESC OR PRESS " + f + " TO LEAVE FULLSCREEN" : f + " OR ESC LEAVES FULLSCREEN", t: A.T };
+          A.toast = { text: escLocked ? "HOLD ESC OR PRESS " + f + " TO LEAVE FULLSCREEN" : f + " OR ESC LEAVE FULLSCREEN", t: A.T };
         }).catch(() => { /* refused: stay windowed */ });
       }
     } catch (e) { /* refused: stay windowed */ }
@@ -1656,5 +1660,5 @@ const App = (() => {
   A.fade = 0;
   requestAnimationFrame(frame);
 
-  return { state: A, startLevel, update, render, save, isUnlocked, levelNum };
+  return { SAVE_VERSION, state: A, startLevel, update, render, save, isUnlocked, levelNum };
 })();

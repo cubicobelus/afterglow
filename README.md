@@ -24,7 +24,7 @@ Each slot along the bottom of the screen holds one echo, and an echo's power swi
 Later levels give you several slots, sometimes two or three of the same kind. An echo does not care about walls or
 glass, so one you no longer need can be recorded again somewhere else.
 
-The game has 100 levels in ten tiers on two pages: The Tower climbs to the lamp, The Reflection goes down through the drowned half of it. Each tier has its own scenery, teaches two new echoes (or one and an ability), and ends with a bonus level that opens once you have 20 stars in that tier. After the ending a third page, The Afterglow, opens: big rooms drawn at a smaller scale that need many echoes at once, ending with a tower that needs one of every echo. Every echo gets one or two easy levels, then the
+The game has 110 levels. The first 100 are in ten tiers on two pages: The Tower climbs to the lamp, The Reflection goes down through the drowned half of it. Each tier has its own scenery, teaches two new echoes (or one and an ability), and ends with a bonus level that opens once you have 20 stars in that tier. After the ending a third page, The Afterglow, opens: big rooms drawn at a smaller scale that need many echoes at once, ending with a tower that needs one of every echo. Every echo gets one or two easy levels, then the
 tiers mix them and climb to levels where the order matters, an echo has to be recorded again halfway through, and
 what you recorded earlier can carry you or lead you through doors.
 
