@@ -767,7 +767,6 @@ const App = (() => {
         if (Input.hitBind("camera")) Render.camToggle();
         if (A.hintForce > 0) A.hintForce--;
         if (Input.hitBind("pause")) { A.state = "pause"; A.sel = 0; Sfx.play("ui"); break; }
-        if (Input.hit("KeyM")) toggleSound();
         Game.tick();
         Render.camStep();
         if (G.won && G.winT > 55 && A.state === "play") {
@@ -1587,6 +1586,8 @@ const App = (() => {
       else if (!e.ctrlKey && !e.metaKey && !e.altKey && /^(Key|Digit|Arrow|Numpad)|^(Space|Enter)$/.test(e.code)) leaveStart(true);
       return;
     }
+    // M mutes on every screen, unless the player has bound M to a game action.
+    if (e.code === "KeyM" && !Object.values(Input.bind).some((codes) => codes.includes("KeyM"))) { toggleSound(); return; }
     if (Input.bind.fullscreen.includes(e.code)) { toggleFullscreen(); return; }
     if (e.code === "Escape" && fsElement() && !escLocked) {
       Input.pressed.Escape = false;

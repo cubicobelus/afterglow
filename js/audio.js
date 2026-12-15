@@ -124,11 +124,17 @@ const Sfx = (() => {
     }
   }
 
+  // A hidden tab goes quiet (its timers are throttled, so the music would stutter) and picks up again on return.
+  if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => {
+    if (!ac) return;
+    try { if (document.hidden) ac.suspend(); else if (ac.state !== "running") ac.resume(); } catch (e) { /* ignore */ }
+  });
+
   return {
     // Call from a user gesture; safe to call repeatedly.
     resume() {
       if (!ensure()) return;
-      if (ac.state === "suspended") ac.resume();
+      if (ac.state !== "running") ac.resume(); // also iOS "interrupted"
       if (!timer) {
         nextT = ac.currentTime + 0.1;
         timer = setInterval(musicLoop, 150);
